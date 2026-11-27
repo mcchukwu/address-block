@@ -2,24 +2,24 @@ import { decodeCellCode, encodeCellCode } from "./cell-url";
 
 const CELLS = [
   {
-    cell: "333854:274660",
-    url: "default.snuck.nozzle.ditto",
-    base32: "1WVMB-9WD19-Q",
+    cell: "333854:274662",
+    url: "default.jargon.ninja.patient",
+    base32: "1WTYV-9REM1-T",
   },
   {
-    cell: "240476:124585",
-    url: "decks.plates.excited.frills",
-    base32: "1WFBH-54HEZ-A",
+    cell: "240476:124453",
+    url: "decks.piccolo.window.railway",
+    base32: "1WFB0-FNJVZ-7",
   },
   {
-    cell: "442377:311878",
-    url: "demand.sigma.pungent.anymore",
-    base32: "1XHK6-V986G-G",
+    cell: "442377:311726",
+    url: "demand.screams.novel.sauteed",
+    base32: "1XHHP-SW32G-P",
   },
   {
     cell: "0:0",
-    url: "debts.damsel.nodding.above",
-    base32: "1W6EP-SS00D-Y",
+    url: "debts.curb.moped.through",
+    base32: "1W6E6-SCBGD-H",
   },
 ] as const;
 
@@ -45,13 +45,15 @@ describe("cell URL code", () => {
   });
 
   it("reads mixed case dotted words", () => {
-    expect(decodeCellCode("Default.Snuck.NOZZLE.ditto")).toBe("333854:274660");
+    expect(decodeCellCode("Default.Jargon.NINJA.patient")).toBe(
+      "333854:274662",
+    );
   });
 
   it("rejects empty and malformed input", () => {
     expect(decodeCellCode("")).toBeNull();
     expect(decodeCellCode("not-a-code")).toBeNull();
-    expect(decodeCellCode("default.snuck.nozzle")).toBeNull();
-    expect(decodeCellCode("default.snuck.nozzle.notaword")).toBeNull();
+    expect(decodeCellCode("default.jargon.ninja")).toBeNull();
+    expect(decodeCellCode("default.jargon.ninja.notaword")).toBeNull();
   });
 });

@@ -3,21 +3,23 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#spec/grid": "./spec/grid.ts",
-    "#spec/grid-lines": "./spec/grid-lines.ts",
-    "#spec/address": "./spec/address.ts"
+    "#spec/grid": "./spec/grid-2.ts",
+    "#spec/grid-lines": "./spec/grid-lines-2.ts",
+    "#spec/address": "./spec/address-2.ts"
   },
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
     "typecheck": "react-router typegen && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run --exclude spec/spec.verify.test.ts",
+    "test": "vitest run --exclude spec/spec.verify.test.ts --exclude spec/spec.verify-2.test.ts",
     "spec:verify": "vitest run spec/spec.verify.test.ts",
+    "spec:verify2": "vitest run spec/spec.verify-2.test.ts",
     "spec:go": "go run spec/verify.go -grid spec/bands-1.json -vectors spec/vectors-1.json -words spec/words-3.txt",
+    "spec:go2": "go run spec/verify-2.go -grid spec/bands-2.json -grid-vectors spec/grid-vectors-3.json,spec/grid-vectors-4.json -vectors spec/vectors-2.json -words spec/words-3.txt",
     "knip": "knip",
     "guard": "node scripts/guard.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run knip && npm run spec:verify && npm run guard",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run knip && npm run spec:verify && npm run spec:verify2 && npm run spec:go && npm run spec:go2 && npm run guard",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -49,7 +51,10 @@
       "go"
     ],
     "ignore": [
-      "e2e/google-maps.stub.js"
+      "e2e/google-maps.stub.js",
+      "spec/grid.ts",
+      "spec/grid-lines.ts",
+      "spec/address.ts"
     ]
   }
 }

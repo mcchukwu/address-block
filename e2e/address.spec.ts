@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeCellAddress, formatBase32 } from "../spec/address";
-import { cellIdFor } from "../spec/grid";
+import { encodeCellAddress, formatBase32 } from "../spec/address-2";
+import { cellIdFor } from "../spec/grid-2";
 import { openMap } from "./support";
 
 async function selectCentre(page: Page): Promise<{

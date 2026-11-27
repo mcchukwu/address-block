@@ -1,0 +1,170 @@
+import {
+  GRID_MAX_COLUMN,
+  GRID_MAX_ROW,
+  GRID_MIN_COLUMN,
+  GRID_MIN_ROW,
+} from "./grid-2";
+import { columnRangeForRow as gridColumnRangeForRow } from "./grid-2-bands";
+import { deinterleave, interleave, packCell, unpackCell } from "./address-bits";
+import { fail } from "./address-error-2";
+
+export { CellAddressError, fail } from "./address-error-2";
+export type { CellAddressErrorCode } from "./address-error-2";
+
+export const CELL_ADDRESS_VERSION = "cell-address-2";
+export const CELL_ADDRESS_GRID_VERSION = "grid-2";
+
+export const MIN_ROW = GRID_MIN_ROW;
+export const MAX_ROW = GRID_MAX_ROW;
+export const MIN_COL = GRID_MIN_COLUMN;
+export const MAX_COL = GRID_MAX_COLUMN;
+
+const DISTRICT_ROWS = 2_048;
+const DISTRICT_COLS = 4_096;
+const BLOCK_ROWS = 32;
+const BLOCK_COLS = 64;
+export const DISTRICT_ROW_COUNT = Math.ceil(
+  (MAX_ROW - MIN_ROW + 1) / DISTRICT_ROWS,
+);
+export const DISTRICT_COL_COUNT = Math.ceil(
+  (MAX_COL - MIN_COL + 1) / DISTRICT_COLS,
+);
+
+const DISTRICT_ROW_BITS = 12;
+const BLOCK_BITS = 6;
+const CANONICAL_BITS = 48;
+const CELL_VERSION_BIT = 1n << 11n;
+export const MAX_CANONICAL = (1n << BigInt(CANONICAL_BITS)) - 1n;
+
+function floorDiv(value: number, divisor: number): number {
+  return Math.floor(value / divisor);
+}
+
+export function columnRangeForRow(row: number): readonly [number, number] {
+  try {
+    return gridColumnRangeForRow(row);
+  } catch {
+    return fail("row-out-of-range", `Row ${row} has no band range.`);
+  }
+}
+
+function parseCellId(cellId: string): { row: number; column: number } {
+  const match = /^(-?\d+):(-?\d+)$/.exec(cellId);
+  if (!match) {
+    fail("invalid-cell-id", `Invalid cell id: ${cellId}`);
+  }
+  const row = Number(match[1]);
+  const column = Number(match[2]);
+  if (
+    !Number.isSafeInteger(row) ||
+    !Number.isSafeInteger(column) ||
+    String(row) !== match[1] ||
+    String(column) !== match[2]
+  ) {
+    fail("invalid-cell-id", `Invalid cell id: ${cellId}`);
+  }
+  return { row, column };
+}
+
+function assertRow(row: number): void {
+  if (row < MIN_ROW || row > MAX_ROW) {
+    fail("row-out-of-range", `Row ${row} is outside ${MIN_ROW}..${MAX_ROW}.`);
+  }
+}
+
+function assertColumn(row: number, column: number): void {
+  const [min, max] = columnRangeForRow(row);
+  if (column < min || column > max) {
+    fail(
+      "column-out-of-range",
+      `Column ${column} is outside ${min}..${max} at row ${row}.`,
+    );
+  }
+}
+
+interface CellParts {
+  districtRow: number;
+  districtCol: number;
+  districtIndex: number;
+  blockIndex: number;
+  cellIndex: number;
+}
+
+function partsForCell(cellId: string): CellParts {
+  const { row, column } = parseCellId(cellId);
+  assertRow(row);
+  assertColumn(row, column);
+  const rowIndex = row - MIN_ROW;
+  const columnIndex = column - MIN_COL;
+  const districtRow = floorDiv(rowIndex, DISTRICT_ROWS);
+  const districtCol = floorDiv(columnIndex, DISTRICT_COLS);
+  if (districtRow >= DISTRICT_ROW_COUNT || districtCol >= DISTRICT_COL_COUNT) {
+    fail("district-out-of-range", `Cell ${cellId} is outside the district grid.`);
+  }
+  const localRow = rowIndex - districtRow * DISTRICT_ROWS;
+  const localCol = columnIndex - districtCol * DISTRICT_COLS;
+  const blockRow = floorDiv(localRow, BLOCK_ROWS);
+  const blockCol = floorDiv(localCol, BLOCK_COLS);
+  const cellRow = localRow - blockRow * BLOCK_ROWS;
+  const cellCol = localCol - blockCol * BLOCK_COLS;
+  return {
+    districtRow,
+    districtCol,
+    districtIndex: interleave(districtRow, districtCol, DISTRICT_ROW_BITS),
+    blockIndex: interleave(blockRow, blockCol, BLOCK_BITS),
+    cellIndex: packCell(cellRow, cellCol),
+  };
+}
+
+export function canonicalForCell(cellId: string): bigint {
+  const parts = partsForCell(cellId);
+  return (
+    (BigInt(parts.districtIndex) << 24n) |
+    (BigInt(parts.blockIndex) << 12n) |
+    BigInt(parts.cellIndex) |
+    CELL_VERSION_BIT
+  );
+}
+
+export function cellForCanonical(canonical: bigint): string {
+  if (canonical < 0n || canonical > MAX_CANONICAL) {
+    fail("invalid-base32-canonical", "Canonical value is outside 48 bits.");
+  }
+  const version = Number((canonical >> 11n) & 1n);
+  if (version !== 1) {
+    fail("unsupported-version", `Unsupported cell address version: ${version}`);
+  }
+  const cellIndex = Number(canonical & 0x7ffn);
+  const blockIndex = Number((canonical >> 12n) & 0xfffn);
+  const districtIndex = Number((canonical >> 24n) & 0xffffffn);
+  const [districtRow, districtCol] = deinterleave(
+    districtIndex,
+    DISTRICT_ROW_BITS,
+  );
+  const [blockRow, blockCol] = deinterleave(blockIndex, BLOCK_BITS);
+  const [cellRow, cellCol] = unpackCell(cellIndex);
+  if (districtRow >= DISTRICT_ROW_COUNT || districtCol >= DISTRICT_COL_COUNT) {
+    fail("district-out-of-range", "District is outside the grid-2 bounds.");
+  }
+  const row =
+    MIN_ROW + districtRow * DISTRICT_ROWS + blockRow * BLOCK_ROWS + cellRow;
+  const column =
+    MIN_COL + districtCol * DISTRICT_COLS + blockCol * BLOCK_COLS + cellCol;
+  assertRow(row);
+  assertColumn(row, column);
+  return `${row}:${column}`;
+}
+
+export function wordIndicesForCanonical(
+  canonical: bigint,
+): readonly [number, number, number, number] {
+  if (canonical < 0n || canonical > MAX_CANONICAL) {
+    fail("invalid-base32-canonical", "Canonical value is outside 48 bits.");
+  }
+  return [
+    Number((canonical >> 36n) & 0xfffn),
+    Number((canonical >> 24n) & 0xfffn),
+    Number((canonical >> 12n) & 0xfffn),
+    Number(canonical & 0xfffn),
+  ];
+}

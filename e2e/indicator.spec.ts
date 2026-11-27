@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid";
+import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid-2";
 import { expectNoAxeViolations, openMap } from "./support";
 
 function ringFor(cellId: string): number[][] {

@@ -1,0 +1,326 @@
+{
+  "addressVersion": "cell-address-2",
+  "gridVersion": "grid-2",
+  "wordListVersion": "words-3",
+  "wordListSha256": "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+  "vectors": [
+    {
+      "label": "abuja",
+      "cellId": "333854:274662",
+      "canonicalHex": "0x3cd7b69c3a81",
+      "base32": "1WTYV9REM1T",
+      "words": [
+        "default",
+        "jargon",
+        "ninja",
+        "patient"
+      ],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495072179195909,
+        "north": 9.057870747191926,
+        "east": 7.495099467543694
+      }
+    },
+    {
+      "label": "lagos",
+      "cellId": "240476:124453",
+      "canonicalHex": "0x3c7ac0facb7f",
+      "base32": "1WFB0FNJVZ7",
+      "words": [
+        "decks",
+        "piccolo",
+        "window",
+        "railway"
+      ],
+      "bounds": {
+        "south": 6.524390905637853,
+        "west": 3.3791789008920268,
+        "north": 6.524418036789842,
+        "east": 3.3792060531414774
+      }
+    },
+    {
+      "label": "kano",
+      "cellId": "442377:311726",
+      "canonicalHex": "0x3d8c6d9e0c50",
+      "base32": "1XHHPSW32GP",
+      "words": [
+        "demand",
+        "screams",
+        "novel",
+        "sauteed"
+      ],
+      "bounds": {
+        "south": 12.002197623311085,
+        "west": 8.591977141422138,
+        "north": 12.002224754463073,
+        "east": 8.592004704016023
+      }
+    },
+    {
+      "label": "bonny",
+      "cellId": "164018:265390",
+      "canonicalHex": "0x3cc68f3d1d11",
+      "base32": "1WRT7KT78HB",
+      "words": [
+        "deemed",
+        "grog",
+        "defuse",
+        "sniffs"
+      ],
+      "bounds": {
+        "south": 4.449997286884801,
+        "west": 7.169996190627142,
+        "north": 4.45002441803679,
+        "east": 7.170023207455924
+      }
+    },
+    {
+      "label": "origin",
+      "cellId": "0:0",
+      "canonicalHex": "0x3c338d962e0d",
+      "base32": "1W6E6SCBGDH",
+      "words": [
+        "debts",
+        "curb",
+        "moped",
+        "through"
+      ],
+      "bounds": {
+        "south": 0,
+        "west": 0,
+        "north": 0.00002713115198871344,
+        "east": 0.00002701682878264871
+      }
+    },
+    {
+      "label": "negative-small",
+      "cellId": "-2:-2",
+      "canonicalHex": "0x3c338d962e01",
+      "base32": "1W6E6SCBG18",
+      "words": [
+        "debts",
+        "curb",
+        "moped",
+        "theirs"
+      ],
+      "bounds": {
+        "south": -0.00005426230397742688,
+        "west": -0.00005403365756529742,
+        "north": -0.00002713115198871344,
+        "east": -0.00002701682878264871
+      }
+    },
+    {
+      "label": "seam-west",
+      "cellId": "0:-6662514",
+      "canonicalHex": "0x141105140805",
+      "base32": "0M242H82050",
+      "words": [
+        "awesome",
+        "asgard",
+        "awash",
+        "keyed"
+      ],
+      "bounds": {
+        "south": 0,
+        "west": -180,
+        "north": 0.00002713115198871344,
+        "east": -179.9999729831712
+      }
+    },
+    {
+      "label": "seam-east",
+      "cellId": "0:6662513",
+      "canonicalHex": "0xb49b271cac0f",
+      "base32": "5MKCKHSB0FM",
+      "words": [
+        "punch",
+        "prix",
+        "biology",
+        "ronin"
+      ],
+      "bounds": {
+        "south": 0,
+        "west": 179.9999729831712,
+        "north": 0.00002713115198871344,
+        "east": 180
+      }
+    },
+    {
+      "label": "high-north",
+      "cellId": "3316114:0",
+      "canonicalHex": "0x78669cc32f19",
+      "base32": "3RCTEC6BRS4",
+      "words": [
+        "inject",
+        "guard",
+        "safari",
+        "vector"
+      ],
+      "bounds": {
+        "south": 89.96999294590047,
+        "west": 0,
+        "north": 89.97002007705247,
+        "east": 0.05135520684736091
+      }
+    },
+    {
+      "label": "high-south",
+      "cellId": "-3316115:0",
+      "canonicalHex": "0x282288867f08",
+      "base32": "184A48CZR8S",
+      "words": [
+        "cancer",
+        "canvas",
+        "least",
+        "vacant"
+      ],
+      "bounds": {
+        "south": -89.97002007705247,
+        "west": 0,
+        "north": -89.96999294590047,
+        "east": 0.05135520684736091
+      }
+    },
+    {
+      "label": "former-abuja-seam",
+      "cellId": "333824:274662",
+      "canonicalHex": "0x3cd7b69c2a85",
+      "base32": "1WTYV9RAM5$",
+      "words": [
+        "default",
+        "jargon",
+        "nine",
+        "pause"
+      ],
+      "bounds": {
+        "south": 9.057029681480275,
+        "west": 7.495072179195909,
+        "north": 9.057056812632263,
+        "east": 7.495099467543694
+      }
+    },
+    {
+      "label": "max-row",
+      "cellId": "3316482:-2337",
+      "canonicalHex": "0x78669c502a13",
+      "base32": "3RCTE50AGK2",
+      "words": [
+        "inject",
+        "guard",
+        "error",
+        "often"
+      ],
+      "bounds": {
+        "south": 89.97997720983233,
+        "west": -180,
+        "north": 89.98000434098432,
+        "east": -179.92297817715018
+      }
+    },
+    {
+      "label": "min-row",
+      "cellId": "-3316483:-2337",
+      "canonicalHex": "0x282288002a02",
+      "base32": "184A400AG20",
+      "words": [
+        "cancer",
+        "canvas",
+        "abandon",
+        "occur"
+      ],
+      "bounds": {
+        "south": -89.98000434098431,
+        "west": -180,
+        "north": -89.97997720983231,
+        "east": -179.92297817715018
+      }
+    }
+  ],
+  "normalisation": [
+    {
+      "kind": "words",
+      "value": "\tDEFAULT  jargon-ninja\npatient\r\n",
+      "cellId": "333854:274662"
+    },
+    {
+      "kind": "words",
+      "value": "default jargon ninja patient",
+      "cellId": "333854:274662"
+    },
+    {
+      "kind": "base32",
+      "value": " 1wtyv-9rem1-t\r\n",
+      "cellId": "333854:274662"
+    },
+    {
+      "kind": "base32",
+      "value": "1WTYV 9REM1-T",
+      "cellId": "333854:274662"
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "words",
+      "value": "deliver sonic object",
+      "code": "invalid-word-count"
+    },
+    {
+      "kind": "words",
+      "value": "deliver sonic object notaword",
+      "code": "unknown-word"
+    },
+    {
+      "kind": "words",
+      "value": "default jargon ninja canal",
+      "code": "unsupported-version"
+    },
+    {
+      "kind": "base32",
+      "value": "1WTYV9REM1",
+      "code": "invalid-base32-length"
+    },
+    {
+      "kind": "base32",
+      "value": "1UTYV9REM1T",
+      "code": "invalid-base32-symbol"
+    },
+    {
+      "kind": "base32",
+      "value": "8WTYV9REM1T",
+      "code": "invalid-base32-canonical"
+    },
+    {
+      "kind": "base32",
+      "value": "1WTYV9REM1V",
+      "code": "invalid-check-character"
+    },
+    {
+      "kind": "cell",
+      "value": "3316483:0",
+      "code": "row-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "-3316484:0",
+      "code": "row-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "3316482:6662514",
+      "code": "column-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "0:-6662515",
+      "code": "column-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "03:1",
+      "code": "invalid-cell-id"
+    }
+  ]
+}

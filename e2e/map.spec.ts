@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeCellAddress, formatBase32 } from "../spec/address";
-import { cellBoundsFor, cellIdFor } from "../spec/grid";
+import { encodeCellAddress, formatBase32 } from "../spec/address-2";
+import { cellBoundsFor, cellIdFor } from "../spec/grid-2";
 import {
   expectNoAxeViolations,
   expectNoHorizontalScroll,

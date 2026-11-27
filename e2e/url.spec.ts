@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeCellAddress, formatBase32 } from "../spec/address";
-import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid";
+import { encodeCellAddress, formatBase32 } from "../spec/address-2";
+import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid-2";
 import { openMap } from "./support";
 
 const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;

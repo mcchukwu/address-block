@@ -73,6 +73,7 @@ describe("guard", () => {
     expect(rulesFor("app/__tests__/a.ts", long)).toEqual([]);
     expect(rulesFor("api/main_test.go", long)).toEqual([]);
     expect(rulesFor("spec/verify.go", long)).toEqual([]);
+    expect(rulesFor("spec/verify-2.go", long)).toEqual([]);
     expect(rulesFor("spec/words-3.ts", long)).toEqual([]);
     expect(rulesFor("app/data/cells.ts", long)).toEqual([]);
     expect(rulesFor("app/map/cells.data.ts", long)).toEqual([]);
