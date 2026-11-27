@@ -9,6 +9,7 @@ import {
   cellIdFor,
   type GridBounds,
 } from "#spec/grid";
+import { mapsApiKey, mapsMapId } from "../config";
 import { AddressPanel } from "./address-panel";
 import {
   EDGE_NUDGE_DURATION_MS,
@@ -64,8 +65,8 @@ export function MapScreen({ code }: { code?: string }) {
       .mount(host, {
         center: ABUJA_FALLBACK,
         zoom: 20,
-        mapId: import.meta.env.VITE_MAPS_MAP_ID ?? "DEMO_MAP_ID",
-        apiKey: import.meta.env.VITE_MAPS_API_KEY ?? "",
+        mapId: mapsMapId,
+        apiKey: mapsApiKey,
         gridZoomThreshold: 19,
       })
       .then(() => {

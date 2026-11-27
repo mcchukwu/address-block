@@ -83,6 +83,59 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+export async function expectNoPageScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(() => ({
+    horizontal:
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+    vertical:
+      document.documentElement.scrollHeight -
+      document.documentElement.clientHeight,
+  }));
+  expect(overflow.horizontal, "horizontal overflow").toBeLessThanOrEqual(1);
+  expect(overflow.vertical, "vertical overflow").toBeLessThanOrEqual(1);
+}
+
+export async function expectContentEdgesOnGrid(
+  page: Page,
+  selector: string,
+): Promise<void> {
+  const boxes = await page.evaluate((target) => {
+    return Array.from(
+      document.querySelectorAll<HTMLElement>(target),
+    ).map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        label:
+          element.getAttribute("data-testid") ??
+          element.className ??
+          element.tagName.toLowerCase(),
+        edges: {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+        },
+      };
+    });
+  }, selector);
+
+  expect(boxes.length, `No content matched ${selector}`).toBeGreaterThan(0);
+
+  const offenders = boxes.flatMap((box) =>
+    Object.entries(box.edges).flatMap(([edge, value]) => {
+      const offset = Math.abs(value - Math.round(value / 4) * 4);
+      return offset > 0.5
+        ? [
+            `${box.label} ${edge} edge at ${value.toFixed(2)} px, ${offset.toFixed(2)} px off grid`,
+          ]
+        : [];
+    }),
+  );
+
+  expect(offenders, `Content edges off the 4 px grid`).toEqual([]);
+}
+
 export async function expectNoAxeViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).analyze();
   const details = results.violations
