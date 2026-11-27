@@ -1,0 +1,248 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { THEME_STORAGE_KEY } from "./theme";
+
+const STORE_KEY = "address-block:store";
+
+interface FakeStorage {
+  values: Map<string, string>;
+}
+
+function installStorage(
+  entries: Record<string, string> = {},
+): FakeStorage {
+  const values = new Map(Object.entries(entries));
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+  };
+  vi.stubGlobal("localStorage", storage);
+  return { values };
+}
+
+async function loadStore(
+  entries: Record<string, string> = {},
+  legacyTheme?: string,
+) {
+  const storage = installStorage({
+    ...entries,
+    ...(legacyTheme === undefined
+      ? {}
+      : { [THEME_STORAGE_KEY]: legacyTheme }),
+  });
+  const module = await import("./store");
+  return { ...module, storage };
+}
+
+function snapshot(state: {
+  settings: unknown;
+  selectedCell: unknown;
+  camera: unknown;
+}) {
+  return {
+    settings: state.settings,
+    selectedCell: state.selectedCell,
+    camera: state.camera,
+  };
+}
+
+const defaults = {
+  settings: {
+    theme: "system",
+    accent: "green",
+    mapType: "roadmap",
+    gridVisible: true,
+    gridStrength: 1,
+    controls: {
+      zoom: { visible: true, side: "right" },
+      mapType: { visible: true, side: "right" },
+    },
+    motion: "system",
+  },
+  selectedCell: null,
+  camera: null,
+};
+
+describe("app store", () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("starts from the defaults when storage is empty", async () => {
+    const { useAppStore } = await loadStore();
+
+    expect(snapshot(useAppStore.getState())).toEqual(defaults);
+  });
+
+  it("migrates a version 0 snapshot to the current schema", async () => {
+    const older = {
+      theme: "dark",
+      accent: "blue",
+      mapType: "satellite",
+      gridVisible: false,
+      gridStrength: 0.4,
+      controls: { zoom: { visible: false, side: "left" } },
+      motion: "reduced",
+      selectedCell: "333854:274662",
+      center: { lat: 6.5244, lng: 3.3792 },
+      zoom: 18,
+    };
+    const { migratePersisted, useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({ version: 0, state: older }),
+    });
+
+    expect(migratePersisted(older, 0)).toEqual({
+      settings: {
+        theme: "dark",
+        accent: "blue",
+        mapType: "satellite",
+        gridVisible: false,
+        gridStrength: 0.4,
+        controls: {
+          zoom: { visible: false, side: "left" },
+          mapType: { visible: true, side: "right" },
+        },
+        motion: "reduced",
+      },
+      selectedCell: "333854:274662",
+      camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
+    });
+    expect(snapshot(useAppStore.getState())).toEqual({
+      settings: {
+        theme: "dark",
+        accent: "blue",
+        mapType: "satellite",
+        gridVisible: false,
+        gridStrength: 0.4,
+        controls: {
+          zoom: { visible: false, side: "left" },
+          mapType: { visible: true, side: "right" },
+        },
+        motion: "reduced",
+      },
+      selectedCell: "333854:274662",
+      camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
+    });
+  });
+
+  it("migrates the old theme key when the store has no theme", async () => {
+    const { useAppStore } = await loadStore({}, "dark");
+
+    expect(useAppStore.getState().settings.theme).toBe("dark");
+  });
+
+  it("keeps the legacy theme ahead of a stored theme", async () => {
+    const { useAppStore } = await loadStore(
+      {
+        [STORE_KEY]: JSON.stringify({
+          version: 1,
+          state: {
+            settings: { ...defaults.settings, theme: "dark" },
+            selectedCell: null,
+            camera: null,
+          },
+        }),
+      },
+      "light",
+    );
+
+    expect(useAppStore.getState().settings.theme).toBe("light");
+  });
+
+  it("falls back to defaults when the stored JSON is corrupt", async () => {
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: "{not json",
+    });
+
+    expect(snapshot(useAppStore.getState())).toEqual(defaults);
+  });
+
+  it("falls back to defaults when the stored fields are corrupt", async () => {
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({
+        version: 1,
+        state: {
+          settings: {
+            theme: "neon",
+            accent: 7,
+            mapType: "moon",
+            gridVisible: "yes",
+            gridStrength: 99,
+            controls: null,
+            motion: "fast",
+          },
+          selectedCell: 42,
+          camera: { center: { lat: "north", lng: null }, zoom: "far" },
+        },
+      }),
+    });
+
+    expect(snapshot(useAppStore.getState())).toEqual(defaults);
+  });
+
+  it("remembers the selection and camera in storage", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    useAppStore.getState().rememberSelection("333854:274662");
+    useAppStore.getState().rememberCamera({
+      center: { lat: 6.5, lng: 3.3 },
+      zoom: 18,
+    });
+
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.selectedCell).toBe("333854:274662");
+    expect(saved.state.camera).toEqual({
+      center: { lat: 6.5, lng: 3.3 },
+      zoom: 18,
+    });
+  });
+
+  it("keeps valid fields and defaults the rest of a current snapshot", async () => {
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({
+        version: 1,
+        state: {
+          settings: {
+            theme: "light",
+            accent: "green",
+            mapType: "terrain",
+            gridVisible: false,
+            gridStrength: 0.6,
+            controls: {
+              zoom: { visible: false, side: "left" },
+              mapType: { visible: true, side: "right" },
+            },
+            motion: "full",
+          },
+          selectedCell: "333854:274662",
+          camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 19 },
+        },
+      }),
+    });
+
+    expect(snapshot(useAppStore.getState())).toEqual({
+      settings: {
+        theme: "light",
+        accent: "green",
+        mapType: "terrain",
+        gridVisible: false,
+        gridStrength: 0.6,
+        controls: {
+          zoom: { visible: false, side: "left" },
+          mapType: { visible: true, side: "right" },
+        },
+        motion: "full",
+      },
+      selectedCell: "333854:274662",
+      camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 19 },
+    });
+  });
+});

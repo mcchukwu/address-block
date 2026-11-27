@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { cellCenterFor, type CellId } from "#spec/grid";
+import { useAppStore } from "../store";
 import { decodeCellCode, encodeCellCode } from "./cell-url";
 import type { GoogleMapAdapter } from "./google-adapter";
-import type { LatLng } from "./types";
-
-export const ABUJA_FALLBACK: LatLng = { lat: 9.05785, lng: 7.49508 };
+import type { StartView } from "./start-view";
 
 export interface SelectionUrl {
   selectedCell: CellId | null;
@@ -17,21 +16,49 @@ export interface SelectionUrl {
 export function useSelectionUrl(
   code: string | undefined,
   adapter: GoogleMapAdapter | null,
+  start: StartView,
 ): SelectionUrl {
   const navigate = useNavigate();
-  const [selectedCell, setSelectedCell] = useState<CellId | null>(null);
-  const [invalidCode, setInvalidCode] = useState(false);
+  const [selectedCell, setSelectedCell] = useState<CellId | null>(
+    start.selectedCell,
+  );
+  const [invalidCode, setInvalidCode] = useState(start.invalidCode);
   const guard = useRef<string | null>(null);
+  const started = useRef(false);
 
   useEffect(() => {
     if (!adapter) {
       return;
     }
+
+    if (!started.current) {
+      started.current = true;
+      setSelectedCell(start.selectedCell);
+      setInvalidCode(start.invalidCode);
+      adapter.setSelectedCell(start.selectedCell);
+      adapter.setCenter(start.camera.center);
+      adapter.setZoom(start.camera.zoom);
+      if (start.selectedCell !== null) {
+        useAppStore.getState().rememberSelection(start.selectedCell);
+      }
+      if (
+        code !== undefined &&
+        !start.invalidCode &&
+        start.selectedCell !== null
+      ) {
+        const canonical = encodeCellCode(start.selectedCell);
+        if (code !== canonical) {
+          navigate(`/${canonical}`, { replace: true });
+        }
+      }
+      return;
+    }
+
     if (code === undefined) {
       setSelectedCell(null);
       setInvalidCode(false);
       adapter.setSelectedCell(null);
-      adapter.setCenter(ABUJA_FALLBACK);
+      useAppStore.getState().rememberSelection(null);
       return;
     }
     if (guard.current === code) {
@@ -49,11 +76,12 @@ export function useSelectionUrl(
     setInvalidCode(false);
     adapter.setCenter(cellCenterFor(cell));
     adapter.setSelectedCell(cell);
+    useAppStore.getState().rememberSelection(cell);
     const canonical = encodeCellCode(cell);
     if (code !== canonical) {
       navigate(`/${canonical}`, { replace: true });
     }
-  }, [adapter, code, navigate]);
+  }, [adapter, code, navigate, start]);
 
   const selectCell = useCallback(
     (cell: CellId) => {
@@ -61,6 +89,7 @@ export function useSelectionUrl(
       setSelectedCell(cell);
       setInvalidCode(false);
       adapter?.setSelectedCell(cell);
+      useAppStore.getState().rememberSelection(cell);
       if (code === next) {
         return;
       }

@@ -10,6 +10,7 @@ import {
   type GridBounds,
 } from "#spec/grid";
 import { mapsApiKey, mapsMapId } from "../config";
+import { useAppStore } from "../store";
 import { AddressPanel } from "./address-panel";
 import {
   EDGE_NUDGE_DURATION_MS,
@@ -18,8 +19,9 @@ import {
 } from "./cell-view";
 import { GoogleMapAdapter } from "./google-adapter";
 import { MapCellIndicator } from "./map-cell-indicator";
+import { startViewFor } from "./start-view";
 import type { MapFailureKind } from "./types";
-import { ABUJA_FALLBACK, useSelectionUrl } from "./use-selection-url";
+import { useSelectionUrl } from "./use-selection-url";
 
 const FAILURE_COPY: Record<MapFailureKind, string> = {
   "missing-key": "The map key is missing. The map cannot be shown.",
@@ -35,7 +37,14 @@ export function MapScreen({ code }: { code?: string }) {
   const [adapter, setAdapter] = useState<GoogleMapAdapter | null>(null);
   const [failure, setFailure] = useState<MapFailureKind | null>(null);
   const [boundsParts, setBoundsParts] = useState<GridBounds[]>([]);
-  const selection = useSelectionUrl(code, adapter);
+  const [startView] = useState(() => {
+    const stored = useAppStore.getState();
+    return startViewFor(code, {
+      selectedCell: stored.selectedCell,
+      camera: stored.camera,
+    });
+  });
+  const selection = useSelectionUrl(code, adapter, startView);
   const selectRef = useRef(selection.selectCell);
   selectRef.current = selection.selectCell;
 
@@ -44,6 +53,7 @@ export function MapScreen({ code }: { code?: string }) {
     if (!host) {
       return;
     }
+    const settings = useAppStore.getState().settings;
     const map = new GoogleMapAdapter();
     let disposed = false;
     const offError = map.on("error", (error) => {
@@ -51,10 +61,14 @@ export function MapScreen({ code }: { code?: string }) {
         setFailure(error.kind);
       }
     });
-    const offIdle = map.on("idle", () => {
+    const offIdle = map.on("idle", (viewport) => {
       if (!disposed) {
         setBoundsParts(map.getBoundsParts());
+        useAppStore.getState().rememberCamera(viewport);
       }
+    });
+    const offMapType = map.on("mapTypeChanged", (type) => {
+      useAppStore.getState().setMapType(type);
     });
     const offClick = map.on("click", (point) => {
       if (!disposed) {
@@ -63,10 +77,11 @@ export function MapScreen({ code }: { code?: string }) {
     });
     void map
       .mount(host, {
-        center: ABUJA_FALLBACK,
-        zoom: 20,
+        center: startView.camera.center,
+        zoom: startView.camera.zoom,
         mapId: mapsMapId,
         apiKey: mapsApiKey,
+        mapType: settings.mapType,
         gridZoomThreshold: 19,
       })
       .then(() => {
@@ -75,7 +90,7 @@ export function MapScreen({ code }: { code?: string }) {
           host.replaceChildren();
           return;
         }
-        map.setGridVisible(true);
+        map.setGridVisible(settings.gridVisible);
         setAdapter(map);
         setBoundsParts(map.getBoundsParts());
       });
@@ -83,12 +98,13 @@ export function MapScreen({ code }: { code?: string }) {
       disposed = true;
       offError();
       offIdle();
+      offMapType();
       offClick();
       map.destroy();
       host.replaceChildren();
       setAdapter(null);
     };
-  }, []);
+  }, [startView]);
 
   const selectedView =
     selection.selectedCell && boundsParts.length > 0
@@ -101,9 +117,10 @@ export function MapScreen({ code }: { code?: string }) {
     }
     event.preventDefault();
     const part = boundsParts[0];
-    selection.selectCell(
-      cellIdFor(part ? viewportCenter(part) : ABUJA_FALLBACK),
-    );
+    const point = part
+      ? viewportCenter(part)
+      : (adapter?.getCenter() ?? startView.camera.center);
+    selection.selectCell(cellIdFor(point));
   }
 
   function activateIndicator(): void {
