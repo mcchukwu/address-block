@@ -49,6 +49,26 @@ test("a clean visit opens at the cell at the centre of Lagos", async ({
   expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
 });
 
+test("a stored selection puts its dotted words in the URL", async ({ page }) => {
+  await openMap(page);
+  const center = await page.evaluate(() => window.__map.getCenter());
+  if (!center) throw new Error("no map center");
+  const words = encodeCellAddress(cellIdFor(center)).words.join(".");
+  await page.evaluate((point) => {
+    window.__map.clickAt(point.lat, point.lng);
+  }, center);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+
+  await page.goto("/");
+  await waitForMap(page);
+  await expect
+    .poll(() => new URL(page.url()).pathname.slice(1), { timeout: 10_000 })
+    .toBe(words);
+  await expect(page.getByTestId("cell-address")).toHaveText(words);
+});
+
 test("a URL code beats the stored selection and camera", async ({ page }) => {
   await openMap(page);
   const center = await page.evaluate(() => window.__map.getCenter());
@@ -68,7 +88,7 @@ test("a URL code beats the stored selection and camera", async ({ page }) => {
   await waitForMap(page);
 
   await expect(page.getByTestId("address-panel")).toContainText(
-    words.replaceAll(".", " "),
+    words,
   );
   expect(
     await page.evaluate(() => window.__gridLog.selected?.geometry.coordinates),
@@ -124,7 +144,7 @@ test("selection and camera survive reload", async ({ page }) => {
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
   await expect(page.getByTestId("address-panel")).toContainText(
-    words.join(" "),
+    words.join("."),
   );
   expect(
     near(await page.evaluate(() => window.__map.getCenter()), moved),

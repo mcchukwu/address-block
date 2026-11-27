@@ -11,7 +11,6 @@ import {
 } from "#spec/grid";
 import { mapsApiKey, mapsMapId } from "../config";
 import { useAppStore } from "../store";
-import { AddressPanel } from "./address-panel";
 import {
   EDGE_NUDGE_DURATION_MS,
   selectedCellViewInParts,
@@ -19,6 +18,7 @@ import {
 } from "./cell-view";
 import { GoogleMapAdapter } from "./google-adapter";
 import { MapCellIndicator } from "./map-cell-indicator";
+import { MapChrome } from "./map-chrome";
 import { startViewFor } from "./start-view";
 import type { MapFailureKind } from "./types";
 import { useSelectionUrl } from "./use-selection-url";
@@ -165,7 +165,7 @@ export function MapScreen({ code }: { code?: string }) {
           </div>
         </div>
       ) : null}
-      <div className="pointer-events-none absolute top-[calc(0.75rem_+_env(safe-area-inset-top))] right-[calc(0.75rem_+_env(safe-area-inset-right))] z-10 [&>*]:pointer-events-auto">
+      <div className="pointer-events-none absolute top-[calc(7.5rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-20 [&>*]:pointer-events-auto md:top-[calc(4.75rem_+_env(safe-area-inset-top))] md:left-auto md:right-[calc(1rem_+_env(safe-area-inset-right))]">
         {selectedView?.offscreen ? (
           <MapCellIndicator
             angle={selectedView.offscreen.angle}
@@ -174,10 +174,9 @@ export function MapScreen({ code }: { code?: string }) {
           />
         ) : null}
       </div>
-      <AddressPanel
+      <MapChrome
         selectedCell={selection.selectedCell}
         invalidCode={selection.invalidCode}
-        copyLink={selection.copyLink}
       />
     </main>
   );

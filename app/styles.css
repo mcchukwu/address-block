@@ -47,6 +47,39 @@
   --ease-exit: var(--motion-ease-exit);
 }
 
+@keyframes address-word-resolve {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes copy-icon-morph {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@layer utilities {
+  .address-word {
+    animation: address-word-resolve var(--motion-fast) var(--motion-ease-enter)
+      both;
+  }
+
+  .copy-check {
+    animation: copy-icon-morph var(--motion-fast) var(--motion-ease-enter);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

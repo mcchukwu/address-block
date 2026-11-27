@@ -189,7 +189,7 @@ test("the design route is absent from the production build", async ({
   page,
 }) => {
   await stubGoogleMaps(page);
-  await page.goto("http://127.0.0.1:4173/design");
+  await page.goto("http://127.0.0.1:4273/design");
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: "UI kit" }),

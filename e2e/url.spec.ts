@@ -4,7 +4,7 @@ import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid-2";
 import { openMap } from "./support";
 
 const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
-const PRODUCTION = "http://127.0.0.1:4173";
+const PRODUCTION = "http://127.0.0.1:4273";
 
 function ringFor(cellId: string): number[][] {
   const bounds = cellBoundsFor(cellId);
@@ -67,7 +67,7 @@ test("selection updates the URL with the dotted words and reload restores it", a
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
   await expect(page.getByTestId("address-panel")).toContainText(
-    selected.words.join(" "),
+    selected.words.join("."),
   );
   expect(
     await page.evaluate(() => window.__gridLog.selected?.geometry.coordinates),
@@ -96,7 +96,7 @@ test("a base32 visit redirects to the canonical dotted words", async ({
     .poll(() => pathname(page), { timeout: 10_000 })
     .toBe(selected.url);
   await expect(page.getByTestId("address-panel")).toContainText(
-    selected.words.join(" "),
+    selected.words.join("."),
   );
 });
 
@@ -148,7 +148,7 @@ test("an invalid code shows a panel error and leaves the map usable", async ({
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
   await expect(page.getByTestId("cell-address")).toHaveText(
-    expected.words.join(" "),
+    expected.words.join("."),
   );
   expect(pathname(page)).toBe(expected.words.join("."));
 });
@@ -163,7 +163,7 @@ test("a dotted path reloads on a production style server", async ({ page }) => {
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
   await expect(page.getByTestId("address-panel")).toContainText(
-    selected.words.join(" "),
+    selected.words.join("."),
   );
 
   await page.reload();
@@ -172,7 +172,7 @@ test("a dotted path reloads on a production style server", async ({ page }) => {
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
   await expect(page.getByTestId("address-panel")).toContainText(
-    selected.words.join(" "),
+    selected.words.join("."),
   );
   expect(new URL(page.url()).pathname).toBe(`/${selected.url}`);
 });

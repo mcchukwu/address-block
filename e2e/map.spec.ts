@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { encodeCellAddress, formatBase32 } from "../spec/address-2";
+import { encodeCellAddress } from "../spec/address-2";
 import { cellBoundsFor, cellIdFor } from "../spec/grid-2";
 import {
   expectNoAxeViolations,
@@ -60,7 +60,7 @@ async function readGrid(page: Page): Promise<{
 test("cold load shows the map and the empty address panel", async ({ page }) => {
   await openMap(page);
   await expect(page.getByTestId("address-panel")).toContainText(
-    "Select a 3 m cell on the map to get its cell address.",
+    "Select a cell on the map.",
   );
   await expect(page.locator("h1")).toHaveCount(1);
 });
@@ -135,11 +135,9 @@ test("a click near the viewport centre selects without moving the camera", async
   ).toBe(true);
   const expected = encodeCellAddress(cellIdFor(center));
   await expect(page.getByTestId("cell-address")).toHaveText(
-    expected.words.join(" "),
+    expected.words.join("."),
   );
-  await expect(page.getByTestId("short-code")).toHaveText(
-    formatBase32(expected.base32),
-  );
+  await expect(page.getByTestId("short-code")).toHaveCount(0);
   const path = new URL(page.url()).pathname.slice(1);
   expect(path).toMatch(WORDS);
   expect(path).toBe(expected.words.join("."));

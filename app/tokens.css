@@ -42,6 +42,7 @@
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-slow: 320ms;
+  --motion-stagger: 60ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);

@@ -40,14 +40,9 @@ export function useSelectionUrl(
       adapter.setZoom(start.camera.zoom);
       if (start.selectedCell !== null) {
         useAppStore.getState().rememberSelection(start.selectedCell);
-      }
-      if (
-        code !== undefined &&
-        !start.invalidCode &&
-        start.selectedCell !== null
-      ) {
         const canonical = encodeCellCode(start.selectedCell);
         if (code !== canonical) {
+          guard.current = canonical;
           navigate(`/${canonical}`, { replace: true });
         }
       }
