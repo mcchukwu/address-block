@@ -8,7 +8,7 @@ import {
   openMap,
 } from "./support";
 
-const CODE = /^[0-9A-Z*~$=]{5}-[0-9A-Z*~$=]{5}-[0-9A-Z*~$=]$/;
+const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
 
 function ringFor(cellId: string): number[][] {
   const bounds = cellBoundsFor(cellId);
@@ -141,8 +141,8 @@ test("a click near the viewport centre selects without moving the camera", async
     formatBase32(expected.base32),
   );
   const path = new URL(page.url()).pathname.slice(1);
-  expect(path).toMatch(CODE);
-  expect(path).toBe(formatBase32(expected.base32));
+  expect(path).toMatch(WORDS);
+  expect(path).toBe(expected.words.join("."));
 });
 
 test("selection survives a pan", async ({ page }) => {

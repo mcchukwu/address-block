@@ -3,7 +3,8 @@ import { encodeCellAddress, formatBase32 } from "../spec/address";
 import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid";
 import { openMap } from "./support";
 
-const CODE = /^[0-9A-Z*~$=]{5}-[0-9A-Z*~$=]{5}-[0-9A-Z*~$=]$/;
+const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
+const PRODUCTION = "http://127.0.0.1:4173";
 
 function ringFor(cellId: string): number[][] {
   const bounds = cellBoundsFor(cellId);
@@ -23,6 +24,7 @@ function pathname(page: Page): string {
 async function selectCentre(page: Page): Promise<{
   point: { lat: number; lng: number };
   code: string;
+  url: string;
   words: readonly [string, string, string, string];
 }> {
   const point = await page.evaluate(() => window.__map.getCenter());
@@ -37,6 +39,7 @@ async function selectCentre(page: Page): Promise<{
   return {
     point,
     code: formatBase32(address.base32),
+    url: address.words.join("."),
     words: address.words,
   };
 }
@@ -48,14 +51,14 @@ async function waitForMap(page: Page): Promise<void> {
     .toBe(true);
 }
 
-test("selection updates the URL with replace and reload restores it", async ({
+test("selection updates the URL with the dotted words and reload restores it", async ({
   page,
 }) => {
   await openMap(page);
   const beforeHistory = await page.evaluate(() => history.length);
   const selected = await selectCentre(page);
-  expect(pathname(page)).toMatch(CODE);
-  expect(pathname(page)).toBe(selected.code);
+  expect(pathname(page)).toMatch(WORDS);
+  expect(pathname(page)).toBe(selected.url);
   expect(await page.evaluate(() => history.length)).toBe(beforeHistory);
 
   await page.reload();
@@ -82,20 +85,24 @@ test("selection updates the URL with replace and reload restores it", async ({
     .toBe(true);
 });
 
-test("dotted words redirect to the canonical base32 URL", async ({ page }) => {
+test("a base32 visit redirects to the canonical dotted words", async ({
+  page,
+}) => {
   await openMap(page);
   const selected = await selectCentre(page);
-  await page.goto(`/${selected.words.join(".")}`);
+  await page.goto(`/${selected.code}`);
   await waitForMap(page);
   await expect
     .poll(() => pathname(page), { timeout: 10_000 })
-    .toBe(selected.code);
+    .toBe(selected.url);
   await expect(page.getByTestId("address-panel")).toContainText(
     selected.words.join(" "),
   );
 });
 
-test("lowercase and unformatted base32 canonicalises", async ({ page }) => {
+test("lowercase and unformatted base32 canonicalises to the dotted words", async ({
+  page,
+}) => {
   await openMap(page);
   const selected = await selectCentre(page);
   const loose = selected.code.replaceAll("-", "").toLowerCase();
@@ -103,10 +110,23 @@ test("lowercase and unformatted base32 canonicalises", async ({ page }) => {
   await waitForMap(page);
   await expect
     .poll(() => pathname(page), { timeout: 10_000 })
-    .toBe(selected.code);
+    .toBe(selected.url);
 });
 
-test("an invalid code shows a panel error and leaves the cell unselected", async ({
+test("mixed case dotted words canonicalise", async ({ page }) => {
+  await openMap(page);
+  const selected = await selectCentre(page);
+  const mixed = selected.words
+    .map((word, index) => (index % 2 === 0 ? word : word.toUpperCase()))
+    .join(".");
+  await page.goto(`/${mixed}`);
+  await waitForMap(page);
+  await expect
+    .poll(() => pathname(page), { timeout: 10_000 })
+    .toBe(selected.url);
+});
+
+test("an invalid code shows a panel error and leaves the map usable", async ({
   page,
 }) => {
   await openMap(page);
@@ -117,4 +137,42 @@ test("an invalid code shows a panel error and leaves the cell unselected", async
   );
   expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
   expect(pathname(page)).toBe("not-a-code");
+
+  const point = await page.evaluate(() => window.__map.getCenter());
+  if (!point) throw new Error("no map center");
+  const expected = encodeCellAddress(cellIdFor(point));
+  await page.evaluate((next) => {
+    window.__map.clickAt(next.lat, next.lng);
+  }, point);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+  await expect(page.getByTestId("cell-address")).toHaveText(
+    expected.words.join(" "),
+  );
+  expect(pathname(page)).toBe(expected.words.join("."));
+});
+
+test("a dotted path reloads on a production style server", async ({ page }) => {
+  await openMap(page);
+  const selected = await selectCentre(page);
+
+  await page.goto(`${PRODUCTION}/${selected.url}`);
+  await waitForMap(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+  await expect(page.getByTestId("address-panel")).toContainText(
+    selected.words.join(" "),
+  );
+
+  await page.reload();
+  await waitForMap(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+  await expect(page.getByTestId("address-panel")).toContainText(
+    selected.words.join(" "),
+  );
+  expect(new URL(page.url()).pathname).toBe(`/${selected.url}`);
 });

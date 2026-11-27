@@ -1,16 +1,15 @@
 import {
-  cellAddressBase32,
+  cellAddressWords,
   decodeCellAddressBase32,
   decodeCellAddressWords,
-  formatBase32,
 } from "#spec/address";
 import type { CellId } from "#spec/grid";
 
 export function encodeCellCode(cellId: CellId): string {
-  return formatBase32(cellAddressBase32(cellId));
+  return cellAddressWords(cellId).join(".");
 }
 
-/** Accepts canonical base32 or the dotted four-word form. */
+/** Accepts the canonical dotted four-word form or a base32 short code. */
 export function decodeCellCode(code: string): CellId | null {
   const text = code.trim();
   if (!text) {

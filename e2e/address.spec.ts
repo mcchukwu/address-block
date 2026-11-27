@@ -5,6 +5,7 @@ import { openMap } from "./support";
 
 async function selectCentre(page: Page): Promise<{
   code: string;
+  url: string;
   words: readonly [string, string, string, string];
 }> {
   const point = await page.evaluate(() => window.__map.getCenter());
@@ -18,6 +19,7 @@ async function selectCentre(page: Page): Promise<{
     .toBe(true);
   return {
     code: formatBase32(address.base32),
+    url: address.words.join("."),
     words: address.words,
   };
 }
@@ -52,7 +54,7 @@ test.describe("address panel", () => {
 
     await page.getByRole("button", { name: "Copy link" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      `${new URL(page.url()).origin}/${selected.code}`,
+      `${new URL(page.url()).origin}/${selected.url}`,
     );
     await expect(
       page.getByRole("status").filter({ hasText: "Location link copied." }),
@@ -74,7 +76,7 @@ test("a clipboard failure shows a selected fallback field", async ({ page }) => 
   const field = page.locator("#copy-fallback");
   await expect(field).toBeVisible();
   await expect(field).toHaveValue(
-    `${new URL(page.url()).origin}/${selected.code}`,
+    `${new URL(page.url()).origin}/${selected.url}`,
   );
   await expect(field).toBeFocused();
   expect(
