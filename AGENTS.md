@@ -3,7 +3,7 @@
 - Files: app/spec source ≤200 lines. Tests, data, and `spec/verify.go` are exempt; split by contract.
 - No barrel files. Import the module that owns the symbol.
 - No abstraction before its third real use. Two copies beat a wrong interface.
-- No dependency without a stated reason. Dependencies: React, React DOM, React Router, `@react-router/node`, `@react-router/dev`, Vite, TypeScript, Vitest, `@playwright/test`, `@axe-core/playwright`, ESLint, `typescript-eslint`, Knip, and type packages for React, Node and Google Maps. Google Maps JS is external and keyed.
+- No dependency without a stated reason. Dependencies: React, React DOM, React Router, `@react-router/node`, `@react-router/dev`, `isbot` (SPA root prerender), Vite, TypeScript, Vitest, `@playwright/test`, `@axe-core/playwright`, ESLint, `@eslint/js`, `globals`, `typescript-eslint`, Knip, and type packages for React, Node and Google Maps. Google Maps JS is external and keyed.
 - No process artifacts in the repo: no plans, reviews, handoffs, playbooks, reports or screenshots.
 - Extract primitives from working code, never from imagined reuse.
 - React Router framework mode, `ssr: false`, one route `/:code?`; the URL code is cell-address base32; dotted four-word input redirects to canonical; selection uses `replace`; load/reload selects and centres; no `window` during render.
