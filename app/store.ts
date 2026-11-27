@@ -10,22 +10,18 @@ import {
   defaultPersistedState,
   migratePersisted,
   normalizePersisted,
-  type AccentPreset,
   type AppCamera,
   type ControlSide,
   type MapControlName,
   type MotionPreference,
   type PersistedState,
-  type ThemePreference,
 } from "./store-schema";
-import { STORE_KEY, THEME_STORAGE_KEY } from "./storage-keys";
+import { STORE_KEY } from "./storage-keys";
 
 export { STORE_KEY } from "./storage-keys";
 export { migratePersisted } from "./store-schema";
 
 export interface AppState extends PersistedState {
-  setTheme: (theme: ThemePreference) => void;
-  setAccent: (accent: AccentPreset) => void;
   setMapType: (mapType: MapType) => void;
   setGridVisible: (visible: boolean) => void;
   setGridStrength: (strength: number) => void;
@@ -94,20 +90,6 @@ export const storeStorage: PersistStorage<PersistedState> = {
   },
 };
 
-function legacyTheme(): ThemePreference | null {
-  const value = readRaw(THEME_STORAGE_KEY);
-  return value === "light" || value === "dark" ? value : null;
-}
-
-function initialState(): PersistedState {
-  const state = defaultPersistedState();
-  const theme = legacyTheme();
-  if (theme !== null) {
-    state.settings.theme = theme;
-  }
-  return state;
-}
-
 function sameCamera(current: AppCamera | null, next: AppCamera): boolean {
   return (
     current !== null &&
@@ -120,17 +102,7 @@ function sameCamera(current: AppCamera | null, next: AppCamera): boolean {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
-      ...initialState(),
-      setTheme: (theme) => {
-        if (theme === "system") {
-          removeRaw(THEME_STORAGE_KEY);
-        } else {
-          writeRaw(THEME_STORAGE_KEY, theme);
-        }
-        set((state) => ({ settings: { ...state.settings, theme } }));
-      },
-      setAccent: (accent) =>
-        set((state) => ({ settings: { ...state.settings, accent } })),
+      ...defaultPersistedState(),
       setMapType: (mapType) =>
         set((state) => ({ settings: { ...state.settings, mapType } })),
       setGridVisible: (gridVisible) =>
@@ -165,7 +137,6 @@ export const useAppStore = create<AppState>()(
       setMotion: (motion) =>
         set((state) => ({ settings: { ...state.settings, motion } })),
       resetSettings: () => {
-        removeRaw(THEME_STORAGE_KEY);
         set({ settings: defaultPersistedState().settings });
       },
       rememberSelection: (selectedCell) => set({ selectedCell }),
@@ -184,16 +155,10 @@ export const useAppStore = create<AppState>()(
         camera: state.camera,
       }),
       migrate: migratePersisted,
-      merge: (persisted, current) => {
-        const merged =
-          persisted === undefined
-            ? current
-            : { ...current, ...normalizePersisted(persisted) };
-        const theme = legacyTheme();
-        return theme === null
-          ? merged
-          : { ...merged, settings: { ...merged.settings, theme } };
-      },
+      merge: (persisted, current) =>
+        persisted === undefined
+          ? current
+          : { ...current, ...normalizePersisted(persisted) },
     },
   ),
 );

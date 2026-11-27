@@ -1,45 +1,65 @@
 import type { MapType } from "./types";
 
-interface Palette {
+export interface MapPalette {
   grid: string;
   hoverFill: string;
   hoverStroke: string;
   selected: string;
 }
 
-const PALETTES: Record<MapType, Palette> = {
+const TOKENS: Record<MapType, Record<keyof MapPalette, string>> = {
   roadmap: {
-    grid: "rgba(15, 23, 42, 0.16)",
-    hoverFill: "rgba(15, 23, 42, 0.14)",
-    hoverStroke: "rgba(15, 23, 42, 0.55)",
-    selected: "rgba(21, 128, 61, 1)",
+    grid: "--map-grid-roadmap",
+    hoverFill: "--map-hover-fill-roadmap",
+    hoverStroke: "--map-hover-stroke-roadmap",
+    selected: "--map-selected-roadmap",
   },
   terrain: {
-    grid: "rgba(20, 83, 45, 0.22)",
-    hoverFill: "rgba(20, 83, 45, 0.16)",
-    hoverStroke: "rgba(20, 83, 45, 0.55)",
-    selected: "rgba(21, 128, 61, 1)",
+    grid: "--map-grid-terrain",
+    hoverFill: "--map-hover-fill-terrain",
+    hoverStroke: "--map-hover-stroke-terrain",
+    selected: "--map-selected-terrain",
   },
   satellite: {
-    grid: "rgba(255, 255, 255, 0.30)",
-    hoverFill: "rgba(255, 255, 255, 0.22)",
-    hoverStroke: "rgba(255, 255, 255, 0.70)",
-    selected: "rgba(187, 247, 208, 1)",
+    grid: "--map-grid-satellite",
+    hoverFill: "--map-hover-fill-satellite",
+    hoverStroke: "--map-hover-stroke-satellite",
+    selected: "--map-selected-satellite",
   },
   hybrid: {
-    grid: "rgba(187, 247, 208, 0.35)",
-    hoverFill: "rgba(187, 247, 208, 0.18)",
-    hoverStroke: "rgba(187, 247, 208, 0.75)",
-    selected: "rgba(187, 247, 208, 1)",
+    grid: "--map-grid-hybrid",
+    hoverFill: "--map-hover-fill-hybrid",
+    hoverStroke: "--map-hover-stroke-hybrid",
+    selected: "--map-selected-hybrid",
   },
 };
+
+function readToken(style: CSSStyleDeclaration, name: string): string {
+  const value = style.getPropertyValue(name).trim();
+  if (value.length === 0) {
+    throw new Error(`Missing map colour token ${name}`);
+  }
+  return value;
+}
+
+export function readMapPalette(type: MapType): MapPalette {
+  const names = TOKENS[type];
+  const style = getComputedStyle(document.documentElement);
+  return {
+    grid: readToken(style, names.grid),
+    hoverFill: readToken(style, names.hoverFill),
+    hoverStroke: readToken(style, names.hoverStroke),
+    selected: readToken(style, names.selected),
+  };
+}
 
 export function gridStyleFor(
   type: MapType,
   strength = 1,
+  palette = readMapPalette(type),
 ): google.maps.Data.StyleOptions {
   return {
-    strokeColor: PALETTES[type].grid,
+    strokeColor: palette.grid,
     strokeOpacity: Math.min(1, Math.max(0, strength)),
     strokeWeight: 0.5,
     fillOpacity: 0,
@@ -48,9 +68,12 @@ export function gridStyleFor(
   };
 }
 
-export function selectedStyleFor(type: MapType): google.maps.Data.StyleOptions {
+export function selectedStyleFor(
+  type: MapType,
+  palette = readMapPalette(type),
+): google.maps.Data.StyleOptions {
   return {
-    strokeColor: PALETTES[type].selected,
+    strokeColor: palette.selected,
     strokeOpacity: 1,
     strokeWeight: 2.3,
     fillOpacity: 0,
@@ -59,12 +82,15 @@ export function selectedStyleFor(type: MapType): google.maps.Data.StyleOptions {
   };
 }
 
-export function hoverStyleFor(type: MapType): google.maps.PolygonOptions {
+export function hoverStyleFor(
+  type: MapType,
+  palette = readMapPalette(type),
+): google.maps.PolygonOptions {
   return {
-    strokeColor: PALETTES[type].hoverStroke,
+    strokeColor: palette.hoverStroke,
     strokeOpacity: 1,
     strokeWeight: 1,
-    fillColor: PALETTES[type].hoverFill,
+    fillColor: palette.hoverFill,
     fillOpacity: 1,
     clickable: false,
     zIndex: 2,

@@ -1,7 +1,6 @@
 import { useAppStore } from "../store";
 import { LabeledSlider } from "@/ui/labeled-slider";
 import {
-  ACCENTS,
   Heading,
   MAP_TYPES,
   MOTIONS,
@@ -9,13 +8,10 @@ import {
   SelectRow,
   SIDES,
   SwitchRow,
-  THEMES,
 } from "./settings-field";
 
 export function SettingsForm() {
   const settings = useAppStore((state) => state.settings);
-  const setTheme = useAppStore((state) => state.setTheme);
-  const setAccent = useAppStore((state) => state.setAccent);
   const setMotion = useAppStore((state) => state.setMotion);
   const setMapType = useAppStore((state) => state.setMapType);
   const setGridVisible = useAppStore((state) => state.setGridVisible);
@@ -25,19 +21,7 @@ export function SettingsForm() {
 
   return (
     <div className="grid gap-1">
-      <Heading>Appearance</Heading>
-      <SelectRow
-        label="Theme"
-        value={settings.theme}
-        options={THEMES}
-        onChange={setTheme}
-      />
-      <SelectRow
-        label="Accent"
-        value={settings.accent}
-        options={ACCENTS}
-        onChange={setAccent}
-      />
+      <Heading>Accessibility</Heading>
       <SelectRow
         label="Motion"
         value={settings.motion}

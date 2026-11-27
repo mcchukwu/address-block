@@ -14,6 +14,7 @@ import {
 import {
   gridStyleFor,
   hoverStyleFor,
+  readMapPalette,
   selectedStyleFor,
 } from "./grid-styles";
 import type { MapType } from "./types";
@@ -42,7 +43,8 @@ export class GridLayer {
     this.mapType = options.mapType;
     this.strength = options.strength ?? 1;
     this.zoomThreshold = options.zoomThreshold;
-    this.data.setStyle(gridStyleFor(this.mapType, this.strength));
+    const palette = readMapPalette(this.mapType);
+    this.data.setStyle(gridStyleFor(this.mapType, this.strength, palette));
     this.data.setMap(this.map);
   }
   public setVisible(visible: boolean): void {
@@ -71,16 +73,17 @@ export class GridLayer {
       return;
     }
     const path = cellPath(cell);
+    const palette = readMapPalette(this.mapType);
     if (!this.hoverPolygon) {
       this.hoverPolygon = new google.maps.Polygon({
         map: this.map,
         paths: path,
-        ...hoverStyleFor(this.mapType),
+        ...hoverStyleFor(this.mapType, palette),
       });
       return;
     }
     this.hoverPolygon.setPaths(path);
-    this.hoverPolygon.setOptions(hoverStyleFor(this.mapType));
+    this.hoverPolygon.setOptions(hoverStyleFor(this.mapType, palette));
     this.hoverPolygon.setMap(this.map);
   }
   public update(bounds: GridBounds, zoom: number, mapType: MapType): void {
@@ -97,6 +100,14 @@ export class GridLayer {
     this.selectedFeature = null;
     this.drawnParts = [];
   }
+  private refreshStyles(): void {
+    const palette = readMapPalette(this.mapType);
+    this.data.setStyle(gridStyleFor(this.mapType, this.strength, palette));
+    this.hoverPolygon?.setOptions(hoverStyleFor(this.mapType, palette));
+    if (this.selectedFeature) {
+      this.data.overrideStyle(this.selectedFeature, selectedStyleFor(this.mapType, palette));
+    }
+  }
   private refresh(): void {
     if (!this.gridIsVisible()) {
       this.data.setMap(null);
@@ -104,17 +115,8 @@ export class GridLayer {
       return;
     }
     this.data.setMap(this.map);
-    this.data.setStyle(gridStyleFor(this.mapType, this.strength));
-    this.hoverPolygon?.setOptions(hoverStyleFor(this.mapType));
-    if (this.selectedFeature) {
-      this.data.overrideStyle(
-        this.selectedFeature,
-        selectedStyleFor(this.mapType),
-      );
-    }
-    if (this.needsRebuild()) {
-      this.rebuildGrid();
-    }
+    this.refreshStyles();
+    if (this.needsRebuild()) this.rebuildGrid();
   }
   private needsRebuild(): boolean {
     if (
@@ -180,7 +182,7 @@ export class GridLayer {
     if (this.selectedFeature) {
       this.data.overrideStyle(
         this.selectedFeature,
-        selectedStyleFor(this.mapType),
+        selectedStyleFor(this.mapType, readMapPalette(this.mapType)),
       );
     }
   }

@@ -5,6 +5,13 @@ export interface LatLng {
 
 export type MapType = "roadmap" | "satellite" | "hybrid" | "terrain";
 
+export const MAP_TYPES: ReadonlyArray<{ value: MapType; label: string }> = [
+  { value: "roadmap", label: "Roadmap" },
+  { value: "satellite", label: "Satellite" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "terrain", label: "Terrain" },
+];
+
 export function toMapType(value: string | null | undefined): MapType {
   return value === "satellite" || value === "hybrid" || value === "terrain"
     ? value

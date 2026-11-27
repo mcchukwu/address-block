@@ -1,0 +1,230 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openMap, stubGoogleMaps } from "./support";
+
+async function center(page: Page): Promise<{ lat: number; lng: number }> {
+  const point = await page.evaluate(() => window.__map.getCenter());
+  if (!point) {
+    throw new Error("no map center");
+  }
+  return point;
+}
+
+async function selectCentre(page: Page): Promise<void> {
+  const point = await center(page);
+  await page.evaluate((next) => {
+    window.__map.clickAt(next.lat, next.lng);
+  }, point);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+}
+
+function palette(page: Page, type: string) {
+  return page.evaluate((next) => {
+    const style = getComputedStyle(document.documentElement);
+    const read = (role: string) =>
+      style.getPropertyValue(`--map-${role}-${next}`).trim();
+    return {
+      grid: read("grid"),
+      hoverFill: read("hover-fill"),
+      hoverStroke: read("hover-stroke"),
+      selected: read("selected"),
+    };
+  }, type);
+}
+
+test("zoom and map type controls work by pointer", async ({ page }) => {
+  await openMap(page);
+  const zoom = await page.evaluate(() => window.__map.getZoom());
+  if (zoom === null) {
+    throw new Error("no zoom");
+  }
+
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getZoom()))
+    .toBe(zoom + 1);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getZoom()))
+    .toBe(zoom);
+
+  await page.getByRole("button", { name: "Map type" }).click();
+  await page.getByRole("menuitemradio", { name: "Satellite" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getMapTypeId()))
+    .toBe("satellite");
+});
+
+test("zoom and map type controls work by keyboard", async ({ page }) => {
+  await openMap(page);
+  const zoom = await page.evaluate(() => window.__map.getZoom());
+  if (zoom === null) {
+    throw new Error("no zoom");
+  }
+
+  await page.getByRole("button", { name: "Zoom in" }).focus();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getZoom()))
+    .toBe(zoom + 1);
+  await page.getByRole("button", { name: "Zoom out" }).focus();
+  await page.keyboard.press(" ");
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getZoom()))
+    .toBe(zoom);
+
+  await page.getByRole("button", { name: "Map type" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Satellite" }).focus();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getMapTypeId()))
+    .toBe("satellite");
+});
+
+test("native map controls are absent while the kit controls stay", async ({
+  page,
+}) => {
+  await openMap(page);
+  const options = await page.evaluate(() => window.__map.getOptions());
+  expect(options.disableDefaultUI).toBe(true);
+  expect(options.zoomControl).toBe(false);
+  expect(options.mapTypeControl).toBe(false);
+  expect(options.streetViewControl).toBe(false);
+  expect(options.fullscreenControl).toBe(false);
+  await expect(page.getByTestId("map-control-zoom")).toBeVisible();
+  await expect(page.getByTestId("map-control-map-type")).toBeVisible();
+});
+
+test("the map type button matches the zoom control width", async ({ page }) => {
+  await openMap(page);
+  const zoom = await page.getByTestId("map-control-zoom").boundingBox();
+  const mapType = await page
+    .getByTestId("map-control-map-type-shell")
+    .boundingBox();
+  if (!zoom || !mapType) {
+    throw new Error("map controls have no box");
+  }
+  expect(mapType.width).toBe(zoom.width);
+});
+
+test("grid, hover and selected colours come from tokens for every type and theme", async ({
+  page,
+  isMobile,
+}) => {
+  await stubGoogleMaps(page);
+  await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .toBe(true);
+
+  const types = ["roadmap", "terrain", "satellite", "hybrid"] as const;
+  const box = await page.getByTestId("map-host").boundingBox();
+  if (!box) {
+    throw new Error("map host has no box");
+  }
+  const hoverPoint = {
+    x: box.x + box.width / 2,
+    y: box.y + box.height / 2,
+  };
+
+  async function check(type: (typeof types)[number]): Promise<void> {
+    const tokens = await palette(page, type);
+    await page.evaluate((next) => window.__map.setMapType(next), type);
+    await expect
+      .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
+      .toBe(tokens.grid);
+
+    if (!isMobile) {
+      await page.mouse.move(hoverPoint.x, hoverPoint.y);
+      await expect
+        .poll(() => page.evaluate(() => window.__gridLog.hover !== null))
+        .toBe(true);
+      const hover = await page.evaluate(() => window.__gridLog.hoverStyle);
+      expect(hover?.fillColor).toBe(tokens.hoverFill);
+      expect(hover?.strokeColor).toBe(tokens.hoverStroke);
+    }
+
+    await selectCentre(page);
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.__gridLog.selectedStyle?.strokeColor),
+      )
+      .toBe(tokens.selected);
+  }
+
+  for (const type of types) {
+    await check(type);
+  }
+
+  const mounts = await page.evaluate(() => window.__mapStats.mounts.length);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect
+    .poll(() => page.evaluate(() => window.__mapStats.mounts.length))
+    .toBeGreaterThan(mounts);
+
+  for (const type of types) {
+    await check(type);
+  }
+});
+
+test("the selection pulse plays once on the selected cell", async ({ page }) => {
+  await stubGoogleMaps(page);
+  await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .toBe(true);
+  await selectCentre(page);
+  const pulse = page.getByTestId("selection-pulse");
+  await expect.poll(() => pulse.count()).toBe(1);
+  const animation = await pulse.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      name: style.animationName,
+      iterations: style.animationIterationCount,
+    };
+  });
+  expect(animation.name).toBe("selection-pulse");
+  expect(animation.iterations).toBe("1");
+  await expect(pulse).toHaveCount(0, { timeout: 2500 });
+});
+
+test("the selection pulse is off under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openMap(page);
+  await selectCentre(page);
+  await expect(page.getByTestId("selection-pulse")).toHaveCount(0);
+});
+
+test("a theme change remounts the map with the selection and camera intact", async ({
+  page,
+}) => {
+  await openMap(page);
+  await selectCentre(page);
+  const selected = await page.evaluate(
+    () => window.__gridLog.selected?.geometry.coordinates,
+  );
+  const point = await center(page);
+  const moved = { lat: point.lat + 0.0002, lng: point.lng + 0.0002 };
+  await page.evaluate((next) => window.__map.panTo(next.lat, next.lng), moved);
+  await page.waitForTimeout(400);
+  const mounts = await page.evaluate(() => window.__mapStats.mounts.length);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect
+    .poll(() => page.evaluate(() => window.__mapStats.mounts.length))
+    .toBeGreaterThan(mounts);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+
+  expect(
+    await page.evaluate(() => window.__gridLog.selected?.geometry.coordinates),
+  ).toEqual(selected);
+  const current = await center(page);
+  expect(current.lat).toBeCloseTo(moved.lat, 10);
+  expect(current.lng).toBeCloseTo(moved.lng, 10);
+});

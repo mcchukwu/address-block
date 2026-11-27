@@ -6,8 +6,16 @@ import {
 } from "./support";
 
 const STORE_KEY = "address-block:store";
-const ROADMAP_GRID = "rgba(15, 23, 42, 0.16)";
-const SATELLITE_GRID = "rgba(255, 255, 255, 0.30)";
+
+function gridToken(page: Page, name: string): Promise<string> {
+  return page.evaluate(
+    (token) =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(token)
+        .trim(),
+    name,
+  );
+}
 
 async function openSettingsMap(page: Page): Promise<void> {
   await stubGoogleMaps(page);
@@ -30,10 +38,6 @@ async function chooseSetting(
 ): Promise<void> {
   await page.getByRole("combobox", { name: control, exact: true }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
-}
-
-function mapOptions(page: Page) {
-  return page.evaluate(() => window.__map.getOptions());
 }
 
 test("the settings surface is a dialog on wide screens and a bottom drawer on mobile", async ({
@@ -65,6 +69,57 @@ test("the settings surface is a dialog on wide screens and a bottom drawer on mo
   await expectNoAxeViolationsIn(page, '[data-testid="settings-panel"]');
 });
 
+test("the settings drawer fits a 320 px screen with a pinned footer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await openSettingsMap(page);
+  await openPanel(page);
+
+  const panel = page.getByTestId("settings-panel");
+  const scroller = page.getByTestId("settings-scroll");
+  await expect(scroller).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await panel.boundingBox();
+      return box ? Math.round(box.y + box.height) : 9_999;
+    })
+    .toBeLessThanOrEqual(845);
+  const metrics = await panel.evaluate((element) => {
+    const footer = element.querySelector<HTMLElement>(
+      '[data-testid="settings-footer"]',
+    );
+    const viewport = window.innerHeight;
+    const labels = Array.from(
+      element.querySelectorAll<HTMLElement>("[data-settings-label]"),
+    ).map((label) => ({
+      text: label.textContent?.trim() ?? "",
+      clipped: label.scrollWidth > label.clientWidth + 1,
+    }));
+    return {
+      panelOverflow: element.scrollWidth - element.clientWidth,
+      panelOverflowY: getComputedStyle(element).overflowY,
+      footerTop: footer?.getBoundingClientRect().top ?? -1,
+      footerBottom: footer?.getBoundingClientRect().bottom ?? -1,
+      viewport,
+      labels: labels.filter((label) => label.clipped),
+    };
+  });
+  expect(metrics.labels).toEqual([]);
+  expect(metrics.panelOverflow).toBeLessThanOrEqual(1);
+  expect(metrics.panelOverflowY).toBe("hidden");
+  expect(metrics.footerTop).toBeGreaterThan(0);
+  expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.viewport + 1);
+  expect(metrics.footerBottom).toBeGreaterThan(metrics.footerTop);
+
+  const scroll = await scroller.evaluate((element) => ({
+    height: element.scrollHeight - element.clientHeight,
+    overflow: getComputedStyle(element).overflowY,
+  }));
+  expect(scroll.overflow).toBe("auto");
+  expect(scroll.height).toBeLessThanOrEqual(1);
+});
+
 test("the settings surface keeps focus inside and returns it on close", async ({
   page,
 }) => {
@@ -90,73 +145,33 @@ test("the settings surface keeps focus inside and returns it on close", async ({
   await expect(trigger).toBeFocused();
 });
 
-test("theme applies at once and survives reload", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+test("theme and accent controls are absent", async ({ page }) => {
   await openSettingsMap(page);
-  const html = page.locator("html");
-  await expect(html).toHaveClass(/\bdark\b/);
-
   await openPanel(page);
-  await chooseSetting(page, "Theme", "Light");
-  await expect(html).not.toHaveClass(/\bdark\b/);
-  await page.reload();
-  await openSettingsMap(page);
-  await expect(html).not.toHaveClass(/\bdark\b/);
 
-  await openPanel(page);
-  await chooseSetting(page, "Theme", "Dark");
-  await expect(html).toHaveClass(/\bdark\b/);
-  await page.reload();
-  await openSettingsMap(page);
-  await expect(html).toHaveClass(/\bdark\b/);
-
-  await openPanel(page);
-  await chooseSetting(page, "Theme", "System");
-  await expect(html).toHaveClass(/\bdark\b/);
-  await page.reload();
-  await openSettingsMap(page);
-  await expect(html).toHaveClass(/\bdark\b/);
-});
-
-test("accent applies at once and survives reload", async ({ page }) => {
-  await openSettingsMap(page);
-  const accent = () =>
-    page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--accent")
-        .trim(),
-    );
-  const green = await accent();
-
-  await openPanel(page);
-  await chooseSetting(page, "Accent", "Blue");
-  await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.dataset.accent),
-    )
-    .toBe("blue");
-  const blue = await accent();
-  expect(blue).not.toBe(green);
-
-  await page.reload();
-  await openSettingsMap(page);
+  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Accent" })).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Motion", exact: true }),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.dataset.accent),
-  ).toBe("blue");
-  expect(await accent()).toBe(blue);
+  ).toBeUndefined();
 });
 
 test("map type applies at once and survives reload", async ({ page }) => {
   await openSettingsMap(page);
+  const roadmapGrid = await gridToken(page, "--map-grid-roadmap");
+  const satelliteGrid = await gridToken(page, "--map-grid-satellite");
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
-    .toBe(ROADMAP_GRID);
+    .toBe(roadmapGrid);
 
   await openPanel(page);
   await chooseSetting(page, "Map type", "Satellite");
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
-    .toBe(SATELLITE_GRID);
+    .toBe(satelliteGrid);
   expect(await page.evaluate(() => window.__map.getMapTypeId())).toBe(
     "satellite",
   );
@@ -165,7 +180,7 @@ test("map type applies at once and survives reload", async ({ page }) => {
   await openSettingsMap(page);
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
-    .toBe(SATELLITE_GRID);
+    .toBe(satelliteGrid);
 });
 
 test("grid visibility applies at once and survives reload", async ({ page }) => {
@@ -222,51 +237,38 @@ test("map controls follow their visibility and side settings", async ({
   page,
 }) => {
   await openSettingsMap(page);
-  expect((await mapOptions(page)).zoomControl).toBe(true);
-  expect((await mapOptions(page)).mapTypeControl).toBe(true);
+  await expect(page.getByTestId("map-control-zoom")).toBeVisible();
+  await expect(page.getByTestId("map-control-map-type")).toBeVisible();
 
   await openPanel(page);
   await page.getByRole("switch", { name: "Show zoom control" }).click();
-  await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().zoomControl))
-    .toBe(false);
+  await expect(page.getByTestId("map-control-zoom")).toHaveCount(0);
+  await expect(page.getByTestId("map-control-map-type")).toBeVisible();
+  await page.getByRole("switch", { name: "Show zoom control" }).click();
+  await expect(page.getByTestId("map-control-zoom")).toBeVisible();
   await chooseSetting(page, "Zoom control side", "Left");
   await expect
     .poll(() =>
-      page.evaluate(
-        () => window.__map.getOptions().zoomControlOptions?.position,
-      ),
+      page
+        .getByTestId("map-control-zoom")
+        .getAttribute("data-side"),
     )
-    .toBe("left-top");
+    .toBe("left");
 
   await page.getByRole("switch", { name: "Show map type control" }).click();
-  await chooseSetting(page, "Map type control side", "Left");
-  await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().mapTypeControl))
-    .toBe(false);
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__map.getOptions().mapTypeControlOptions?.position,
-      ),
-    )
-    .toBe("left-top");
+  await expect(page.getByTestId("map-control-map-type")).toHaveCount(0);
+  await expect(page.getByTestId("map-control-zoom")).toBeVisible();
 
   await page.reload();
   await openSettingsMap(page);
   await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().zoomControl))
-    .toBe(false);
-  await expect
     .poll(() =>
-      page.evaluate(
-        () => window.__map.getOptions().zoomControlOptions?.position,
-      ),
+      page
+        .getByTestId("map-control-zoom")
+        .getAttribute("data-side"),
     )
-    .toBe("left-top");
-  await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().mapTypeControl))
-    .toBe(false);
+    .toBe("left");
+  await expect(page.getByTestId("map-control-map-type")).toHaveCount(0);
 });
 
 test("motion applies at once and survives reload", async ({ page }) => {
@@ -318,8 +320,6 @@ test("reset restores every default and keeps them after reload", async ({
   await openSettingsMap(page);
   await openPanel(page);
 
-  await chooseSetting(page, "Theme", "Dark");
-  await chooseSetting(page, "Accent", "Violet");
   await chooseSetting(page, "Map type", "Satellite");
   await page.getByRole("switch", { name: "Show grid" }).click();
   const slider = page.getByRole("slider", { name: "Grid strength" });
@@ -334,22 +334,18 @@ test("reset restores every default and keeps them after reload", async ({
   await chooseSetting(page, "Map type control side", "Left");
   await chooseSetting(page, "Motion", "Reduced");
 
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.accent))
-    .toBe("violet");
-
   await page.getByRole("button", { name: "Reset settings" }).click();
 
   const html = page.locator("html");
+  const roadmapGrid = await gridToken(page, "--map-grid-roadmap");
   await expect(html).not.toHaveClass(/\bdark\b/);
   await expect(html).toHaveAttribute("data-motion", "system");
   expect(
     await page.evaluate(() => document.documentElement.dataset.accent),
-  ).toBe("green");
+  ).toBeUndefined();
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
-    .toBe(ROADMAP_GRID);
+    .toBe(roadmapGrid);
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeOpacity))
     .toBe(1);
@@ -357,18 +353,18 @@ test("reset restores every default and keeps them after reload", async ({
     .poll(() => page.evaluate(() => window.__gridLog.visible))
     .toBe(true);
   await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().zoomControl))
-    .toBe(true);
+    .poll(() => page.evaluate(() => window.__map.getMapTypeId()))
+    .toBe("roadmap");
+  await expect(page.getByTestId("map-control-zoom")).toBeVisible();
+  await expect(page.getByTestId("map-control-map-type")).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => window.__map.getOptions().mapTypeControl))
-    .toBe(true);
+    .poll(() => page.getByTestId("map-control-zoom").getAttribute("data-side"))
+    .toBe("right");
   await expect
     .poll(() =>
-      page.evaluate(
-        () => window.__map.getOptions().zoomControlOptions?.position,
-      ),
+      page.getByTestId("map-control-map-type").getAttribute("data-side"),
     )
-    .toBe("right-top");
+    .toBe("right");
 
   const saved = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key) ?? "{}").state.settings,
@@ -381,13 +377,11 @@ test("reset restores every default and keeps them after reload", async ({
   await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
-    .toBe(ROADMAP_GRID);
-  expect(await page.evaluate(() => window.__gridLog.visible)).toBe(true);
+    .toBe(roadmapGrid);
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__map.getOptions().zoomControlOptions?.position,
-      ),
-    )
-    .toBe("right-top");
+    .poll(() => page.evaluate(() => window.__gridLog.visible))
+    .toBe(true);
+  await expect
+    .poll(() => page.getByTestId("map-control-zoom").getAttribute("data-side"))
+    .toBe("right");
 });

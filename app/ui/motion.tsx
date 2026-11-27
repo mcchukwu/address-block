@@ -13,7 +13,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
-function useReducedMotionPreference(): boolean {
+export function useReducedMotionPreference(): boolean {
   return useSyncExternalStore(
     subscribeToReducedMotion,
     prefersReducedMotion,

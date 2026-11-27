@@ -1,8 +1,6 @@
 import { cellCenterFor, cellIdFor, type CellId } from "#spec/grid";
 import { toMapType, type LatLng, type MapType } from "./map/types";
 
-export type ThemePreference = "system" | "light" | "dark";
-export type AccentPreset = "green" | "blue" | "violet";
 export type MotionPreference = "system" | "reduced" | "full";
 export type ControlSide = "left" | "right";
 export type MapControlName = "zoom" | "mapType";
@@ -13,8 +11,6 @@ export interface MapControlSetting {
 }
 
 interface Settings {
-  theme: ThemePreference;
-  accent: AccentPreset;
   mapType: MapType;
   gridVisible: boolean;
   gridStrength: number;
@@ -33,12 +29,10 @@ export interface PersistedState {
   camera: AppCamera | null;
 }
 
-export const STORE_VERSION = 1;
+export const STORE_VERSION = 2;
 
 function defaultSettings(): Settings {
   return {
-    theme: "system",
-    accent: "green",
     mapType: "roadmap",
     gridVisible: true,
     gridStrength: 1,
@@ -60,16 +54,6 @@ function record(value: unknown): UnknownRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as UnknownRecord)
     : {};
-}
-
-function asTheme(value: unknown): ThemePreference {
-  return value === "light" || value === "dark" || value === "system"
-    ? value
-    : "system";
-}
-
-function asAccent(value: unknown): AccentPreset {
-  return value === "blue" || value === "violet" ? value : "green";
 }
 
 function asMotion(value: unknown): MotionPreference {
@@ -147,8 +131,6 @@ export function normalizePersisted(value: unknown): PersistedState {
   const fallback = defaultSettings();
   return {
     settings: {
-      theme: asTheme(settings.theme),
-      accent: asAccent(settings.accent),
       mapType:
         typeof settings.mapType === "string"
           ? toMapType(settings.mapType)
@@ -177,8 +159,6 @@ export function migratePersisted(
     const source = record(value);
     return normalizePersisted({
       settings: {
-        theme: source.theme,
-        accent: source.accent,
         mapType: source.mapType,
         gridVisible: source.gridVisible,
         gridStrength: source.gridStrength,

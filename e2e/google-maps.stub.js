@@ -124,6 +124,22 @@
         },
       };
     };
+    this.getDiv = function () {
+      return element;
+    };
+    this.getProjection = function () {
+      return {
+        fromLatLngToPoint: function (point) {
+          var siny = Math.sin((point.lat() * Math.PI) / 180);
+          return {
+            x: (point.lng() + 180) / 360,
+            y:
+              0.5 -
+              Math.log((1 + siny) / (1 - siny)) / (4 * Math.PI),
+          };
+        },
+      };
+    };
 
     this.__fireClick = function (lat, lng) {
       gridLog.clickPoint = { lat: lat, lng: lng };

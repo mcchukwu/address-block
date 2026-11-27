@@ -44,9 +44,9 @@ export function SettingsControl() {
         <DialogContent
           data-testid="settings-panel"
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto p-0 sm:max-w-md"
+          className="flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-hidden p-0 sm:max-w-md"
         >
-          <DialogHeader className="px-4 pt-4">
+          <DialogHeader className="shrink-0 px-4 pt-4">
             <DialogTitle>Settings</DialogTitle>
             <DialogDescription>{DESCRIPTION}</DialogDescription>
           </DialogHeader>
@@ -61,9 +61,9 @@ export function SettingsControl() {
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
       <DrawerContent
         data-testid="settings-panel"
-        className="max-h-[85dvh] overflow-y-auto data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
+        className="h-[85dvh] max-h-[85dvh] overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
       >
-        <DrawerHeader>
+        <DrawerHeader className="shrink-0">
           <DrawerTitle>Settings</DrawerTitle>
           <DrawerDescription>{DESCRIPTION}</DrawerDescription>
         </DrawerHeader>

@@ -69,6 +69,17 @@
   }
 }
 
+@keyframes selection-pulse {
+  from {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
 @layer utilities {
   .address-word {
     animation: address-word-resolve var(--motion-fast) var(--motion-ease-enter)
@@ -77,6 +88,10 @@
 
   .copy-check {
     animation: copy-icon-morph var(--motion-fast) var(--motion-ease-enter);
+  }
+
+  .selection-pulse {
+    animation: selection-pulse 900ms var(--motion-ease-enter) 1 both;
   }
 }
 

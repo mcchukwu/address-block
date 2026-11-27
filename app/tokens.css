@@ -30,6 +30,23 @@
   --hover: oklch(0.94 0.008 150);
   --selected: var(--accent);
 
+  --map-grid-roadmap: rgba(15, 23, 42, 0.16);
+  --map-hover-fill-roadmap: rgba(15, 23, 42, 0.14);
+  --map-hover-stroke-roadmap: rgba(15, 23, 42, 0.55);
+  --map-selected-roadmap: rgba(21, 128, 61, 1);
+  --map-grid-terrain: rgba(20, 83, 45, 0.22);
+  --map-hover-fill-terrain: rgba(20, 83, 45, 0.16);
+  --map-hover-stroke-terrain: rgba(20, 83, 45, 0.55);
+  --map-selected-terrain: rgba(21, 128, 61, 1);
+  --map-grid-satellite: rgba(255, 255, 255, 0.30);
+  --map-hover-fill-satellite: rgba(255, 255, 255, 0.22);
+  --map-hover-stroke-satellite: rgba(255, 255, 255, 0.70);
+  --map-selected-satellite: rgba(187, 247, 208, 1);
+  --map-grid-hybrid: rgba(187, 247, 208, 0.35);
+  --map-hover-fill-hybrid: rgba(187, 247, 208, 0.18);
+  --map-hover-stroke-hybrid: rgba(187, 247, 208, 0.75);
+  --map-selected-hybrid: rgba(187, 247, 208, 1);
+
   --radius: 0.75rem;
   --radius-control: 0.5rem;
   --radius-pill: 9999px;
@@ -79,24 +96,21 @@
   --grid: oklch(0.62 0.04 200);
   --hover: oklch(0.3 0.025 150);
   --selected: var(--accent);
-}
 
-:root[data-accent="blue"] {
-  --accent: oklch(0.5 0.16 255);
-  --accent-foreground: oklch(0.99 0.005 255);
-}
-
-.dark[data-accent="blue"] {
-  --accent: oklch(0.78 0.14 255);
-  --accent-foreground: oklch(0.18 0.02 255);
-}
-
-:root[data-accent="violet"] {
-  --accent: oklch(0.5 0.18 295);
-  --accent-foreground: oklch(0.99 0.005 295);
-}
-
-.dark[data-accent="violet"] {
-  --accent: oklch(0.78 0.15 295);
-  --accent-foreground: oklch(0.18 0.02 295);
+  --map-grid-roadmap: rgba(226, 232, 240, 0.22);
+  --map-hover-fill-roadmap: rgba(226, 232, 240, 0.16);
+  --map-hover-stroke-roadmap: rgba(226, 232, 240, 0.70);
+  --map-selected-roadmap: rgba(74, 222, 128, 1);
+  --map-grid-terrain: rgba(187, 247, 208, 0.28);
+  --map-hover-fill-terrain: rgba(187, 247, 208, 0.18);
+  --map-hover-stroke-terrain: rgba(187, 247, 208, 0.72);
+  --map-selected-terrain: rgba(74, 222, 128, 1);
+  --map-grid-satellite: rgba(255, 255, 255, 0.30);
+  --map-hover-fill-satellite: rgba(255, 255, 255, 0.22);
+  --map-hover-stroke-satellite: rgba(255, 255, 255, 0.70);
+  --map-selected-satellite: rgba(187, 247, 208, 1);
+  --map-grid-hybrid: rgba(187, 247, 208, 0.35);
+  --map-hover-fill-hybrid: rgba(187, 247, 208, 0.18);
+  --map-hover-stroke-hybrid: rgba(187, 247, 208, 0.75);
+  --map-selected-hybrid: rgba(187, 247, 208, 1);
 }

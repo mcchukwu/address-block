@@ -25,14 +25,19 @@ export function useSelectionUrl(
   const [invalidCode, setInvalidCode] = useState(start.invalidCode);
   const guard = useRef<string | null>(null);
   const started = useRef(false);
+  const activeAdapter = useRef<GoogleMapAdapter | null>(null);
+  const selectedRef = useRef(selectedCell);
+  selectedRef.current = selectedCell;
 
   useEffect(() => {
     if (!adapter) {
+      activeAdapter.current = null;
       return;
     }
 
     if (!started.current) {
       started.current = true;
+      activeAdapter.current = adapter;
       setSelectedCell(start.selectedCell);
       setInvalidCode(start.invalidCode);
       adapter.setSelectedCell(start.selectedCell);
@@ -46,6 +51,12 @@ export function useSelectionUrl(
           navigate(`/${canonical}`, { replace: true });
         }
       }
+      return;
+    }
+
+    if (activeAdapter.current !== adapter) {
+      activeAdapter.current = adapter;
+      adapter.setSelectedCell(selectedRef.current);
       return;
     }
 

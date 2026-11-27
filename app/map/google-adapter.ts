@@ -6,11 +6,7 @@ import { loadGoogleMaps } from "./google-sdk";
 import { MapEventHub } from "./map-events";
 import { AuthFailureGuard, reportFailure } from "./map-failure";
 import { installMapListeners } from "./map-listeners";
-import {
-  applyMapControls,
-  defaultMapControls,
-  type MapControls,
-} from "./map-controls";
+import { pixelFor } from "./map-projection";
 import { readBounds, readBoundsParts, readCenter, readZoom } from "./map-view";
 import { SelectionController } from "./selection-controller";
 import {
@@ -53,7 +49,6 @@ export class GoogleMapAdapter {
   private gridVisible = false;
   private gridStrength = 1;
   private mapType: MapType = "roadmap";
-  private controls: MapControls = defaultMapControls();
   private centerValue: LatLng = { lat: 0, lng: 0 };
   private zoomValue = 2;
   private readonly authFailure = new AuthFailureGuard(() =>
@@ -78,16 +73,16 @@ export class GoogleMapAdapter {
         zoom: options.zoom,
         mapId: options.mapId,
         mapTypeId: options.mapType ?? this.mapType,
-        disableDefaultUI: false,
-        zoomControl: true,
-        mapTypeControl: true,
+        // The kit owns the interactive controls; the required logo and terms stay.
+        disableDefaultUI: true,
+        zoomControl: false,
+        mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: false,
         clickableIcons: false,
       });
       this.map = map;
       this.mapType = toMapType(map.getMapTypeId());
-      applyMapControls(this.map, this.controls);
       this.listenerHandles.push(
         ...installMapListeners(map, {
           hoverEnabled: this.hoverEnabled,
@@ -157,12 +152,11 @@ export class GoogleMapAdapter {
     this.grid?.setMapType(type);
     this.sync.refresh();
   }
-  public setControls(controls: MapControls): void {
-    this.controls = {
-      zoom: { ...controls.zoom },
-      mapType: { ...controls.mapType },
-    };
-    applyMapControls(this.map, this.controls);
+  public zoomBy(delta: number): void {
+    this.setZoom(Math.min(25, Math.max(0, this.getZoom() + delta)));
+  }
+  public pixelFor(point: LatLng): { x: number; y: number } | null {
+    return pixelFor(this.map, this.getCenter(), point);
   }
   public setSelectedCell(cell: CellId | null): void {
     this.selection.set(cell);

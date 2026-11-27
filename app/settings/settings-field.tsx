@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import type { MapType } from "../map/types";
+import { MAP_TYPES } from "../map/types";
 import type {
-  AccentPreset,
   ControlSide,
   MotionPreference,
-  ThemePreference,
 } from "../store-schema";
 import {
   Select,
@@ -20,24 +18,7 @@ interface Choice<T extends string> {
   label: string;
 }
 
-export const THEMES: ReadonlyArray<Choice<ThemePreference>> = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-
-export const ACCENTS: ReadonlyArray<Choice<AccentPreset>> = [
-  { value: "green", label: "Green" },
-  { value: "blue", label: "Blue" },
-  { value: "violet", label: "Violet" },
-];
-
-export const MAP_TYPES: ReadonlyArray<Choice<MapType>> = [
-  { value: "roadmap", label: "Roadmap" },
-  { value: "satellite", label: "Satellite" },
-  { value: "hybrid", label: "Hybrid" },
-  { value: "terrain", label: "Terrain" },
-];
+export { MAP_TYPES };
 
 export const SIDES: ReadonlyArray<Choice<ControlSide>> = [
   { value: "left", label: "Left" },
@@ -58,9 +39,14 @@ export function Row({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4">
-      <span className="text-sm font-medium">{label}</span>
-      {children}
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <span
+        data-settings-label
+        className="min-w-0 flex-1 text-sm leading-5 font-medium"
+      >
+        {label}
+      </span>
+      <div className="shrink-0">{children}</div>
     </div>
   );
 }

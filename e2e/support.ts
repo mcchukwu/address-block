@@ -46,8 +46,11 @@ declare global {
       setMapType: (type: string) => void;
       getMapTypeId: () => string | null;
       getOptions: () => {
+        disableDefaultUI?: boolean;
         zoomControl?: boolean;
         mapTypeControl?: boolean;
+        streetViewControl?: boolean;
+        fullscreenControl?: boolean;
         zoomControlOptions?: { position?: string };
         mapTypeControlOptions?: { position?: string };
       };

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { THEME_STORAGE_KEY } from "./theme";
 
 const STORE_KEY = "address-block:store";
 
@@ -24,16 +23,8 @@ function installStorage(
   return { values };
 }
 
-async function loadStore(
-  entries: Record<string, string> = {},
-  legacyTheme?: string,
-) {
-  const storage = installStorage({
-    ...entries,
-    ...(legacyTheme === undefined
-      ? {}
-      : { [THEME_STORAGE_KEY]: legacyTheme }),
-  });
+async function loadStore(entries: Record<string, string> = {}) {
+  const storage = installStorage(entries);
   const module = await import("./store");
   return { ...module, storage };
 }
@@ -52,8 +43,6 @@ function snapshot(state: {
 
 const defaults = {
   settings: {
-    theme: "system",
-    accent: "green",
     mapType: "roadmap",
     gridVisible: true,
     gridStrength: 1,
@@ -101,8 +90,6 @@ describe("app store", () => {
 
     expect(migratePersisted(older, 0)).toEqual({
       settings: {
-        theme: "dark",
-        accent: "blue",
         mapType: "satellite",
         gridVisible: false,
         gridStrength: 0.4,
@@ -117,8 +104,6 @@ describe("app store", () => {
     });
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
-        theme: "dark",
-        accent: "blue",
         mapType: "satellite",
         gridVisible: false,
         gridStrength: 0.4,
@@ -133,28 +118,23 @@ describe("app store", () => {
     });
   });
 
-  it("migrates the old theme key when the store has no theme", async () => {
-    const { useAppStore } = await loadStore({}, "dark");
-
-    expect(useAppStore.getState().settings.theme).toBe("dark");
-  });
-
-  it("keeps the legacy theme ahead of a stored theme", async () => {
-    const { useAppStore } = await loadStore(
-      {
-        [STORE_KEY]: JSON.stringify({
-          version: 1,
-          state: {
-            settings: { ...defaults.settings, theme: "dark" },
-            selectedCell: null,
-            camera: null,
+  it("ignores stored theme and accent customisation", async () => {
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({
+        version: 1,
+        state: {
+          settings: {
+            ...defaults.settings,
+            theme: "dark",
+            accent: "violet",
           },
-        }),
-      },
-      "light",
-    );
+          selectedCell: null,
+          camera: null,
+        },
+      }),
+    });
 
-    expect(useAppStore.getState().settings.theme).toBe("light");
+    expect(useAppStore.getState().settings).toEqual(defaults.settings);
   });
 
   it("falls back to defaults when the stored JSON is corrupt", async () => {
@@ -171,8 +151,6 @@ describe("app store", () => {
         version: 1,
         state: {
           settings: {
-            theme: "neon",
-            accent: 7,
             mapType: "moon",
             gridVisible: "yes",
             gridStrength: 99,
@@ -205,20 +183,8 @@ describe("app store", () => {
     });
   });
 
-  it("keeps the legacy theme key in step with the theme setting", async () => {
-    const { useAppStore, storage } = await loadStore();
-
-    useAppStore.getState().setTheme("dark");
-    expect(storage.values.get(THEME_STORAGE_KEY)).toBe("dark");
-
-    useAppStore.getState().setTheme("system");
-    expect(storage.values.has(THEME_STORAGE_KEY)).toBe(false);
-  });
-
   it("resets settings to defaults but keeps the remembered state", async () => {
     const { useAppStore } = await loadStore();
-    useAppStore.getState().setTheme("dark");
-    useAppStore.getState().setAccent("violet");
     useAppStore.getState().setMapType("satellite");
     useAppStore.getState().setGridVisible(false);
     useAppStore.getState().setGridStrength(0.2);
@@ -246,8 +212,6 @@ describe("app store", () => {
         version: 1,
         state: {
           settings: {
-            theme: "light",
-            accent: "green",
             mapType: "terrain",
             gridVisible: false,
             gridStrength: 0.6,
@@ -265,8 +229,6 @@ describe("app store", () => {
 
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
-        theme: "light",
-        accent: "green",
         mapType: "terrain",
         gridVisible: false,
         gridStrength: 0.6,

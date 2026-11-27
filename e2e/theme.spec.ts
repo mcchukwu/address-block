@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { THEME_STORAGE_KEY } from "../app/theme";
 import { stubGoogleMaps } from "./support";
 
 declare global {
@@ -43,34 +42,33 @@ test("falls back to the system theme when storage is unavailable", async ({
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 });
 
-test("a stored theme wins over the system", async ({ page }) => {
+test("ignores stored theme and accent customisation", async ({ page }) => {
   await stubGoogleMaps(page);
   await page.emulateMedia({ colorScheme: "light" });
-  await page.addInitScript(
-    (key) => localStorage.setItem(key, "dark"),
-    THEME_STORAGE_KEY,
-  );
+  await page.addInitScript(() => {
+    localStorage.setItem("address-block:theme", "dark");
+    localStorage.setItem(
+      "address-block:store",
+      JSON.stringify({
+        version: 1,
+        state: {
+          settings: { theme: "dark", accent: "violet" },
+          selectedCell: null,
+          camera: null,
+        },
+      }),
+    );
+  });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.addInitScript(
-    (key) => localStorage.setItem(key, "light"),
-    THEME_STORAGE_KEY,
-  );
-  await page.reload();
   await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  expect(
+    await page.evaluate(() => document.documentElement.dataset.accent),
+  ).toBeUndefined();
 });
 
-test("applies the stored theme before the first paint on reload", async ({
-  page,
-}) => {
+test("applies the system theme before the first paint", async ({ page }) => {
   await stubGoogleMaps(page);
-  await page.goto("/");
-  await page.evaluate(
-    (key) => localStorage.setItem(key, "dark"),
-    THEME_STORAGE_KEY,
-  );
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => {
     window.__themeAtFirstFrame = "unset";
     requestAnimationFrame(() => {
@@ -81,7 +79,7 @@ test("applies the stored theme before the first paint on reload", async ({
         : "light";
     });
   });
-  await page.reload();
+  await page.goto("/");
   await expect
     .poll(() => page.evaluate(() => window.__themeAtFirstFrame))
     .toBe("dark");

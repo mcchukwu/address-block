@@ -9,19 +9,25 @@ import {
   cellIdFor,
   type GridBounds,
 } from "#spec/grid";
-import { mapsApiKey, mapsMapId } from "../config";
+import { mapsMapIdFor } from "../config";
 import { useAppStore } from "../store";
+import { useReducedMotionPreference } from "../ui/motion";
 import {
   EDGE_NUDGE_DURATION_MS,
   selectedCellViewInParts,
   viewportCenter,
 } from "./cell-view";
-import { GoogleMapAdapter } from "./google-adapter";
 import { MapCellIndicator } from "./map-cell-indicator";
 import { MapChrome } from "./map-chrome";
+import { MapControls } from "./map-controls";
+import { pulseEnabled } from "./pulse";
+import { SelectionPulse } from "./selection-pulse";
 import { startViewFor } from "./start-view";
-import type { MapFailureKind } from "./types";
+import { useGoogleMap } from "./use-google-map";
+import { useMapTheme } from "./use-map-theme";
+import { useSelectionPulse } from "./use-selection-pulse";
 import { useSelectionUrl } from "./use-selection-url";
+import type { MapFailureKind } from "./types";
 
 const FAILURE_COPY: Record<MapFailureKind, string> = {
   "missing-key": "The map key is missing. The map cannot be shown.",
@@ -32,10 +38,10 @@ const FAILURE_COPY: Record<MapFailureKind, string> = {
   auth: "The map key is not authorised. The map cannot be shown.",
 };
 
+const GRID_ZOOM_THRESHOLD = 19;
+
 export function MapScreen({ code }: { code?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [adapter, setAdapter] = useState<GoogleMapAdapter | null>(null);
-  const [failure, setFailure] = useState<MapFailureKind | null>(null);
   const [boundsParts, setBoundsParts] = useState<GridBounds[]>([]);
   const [startView] = useState(() => {
     const stored = useAppStore.getState();
@@ -44,84 +50,53 @@ export function MapScreen({ code }: { code?: string }) {
       camera: stored.camera,
     });
   });
-  const selection = useSelectionUrl(code, adapter, startView);
-  const selectRef = useRef(selection.selectCell);
-  selectRef.current = selection.selectCell;
+  const theme = useMapTheme();
   const mapType = useAppStore((state) => state.settings.mapType);
   const gridVisible = useAppStore((state) => state.settings.gridVisible);
   const gridStrength = useAppStore((state) => state.settings.gridStrength);
   const controls = useAppStore((state) => state.settings.controls);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) {
-      return;
-    }
-    const settings = useAppStore.getState().settings;
-    const map = new GoogleMapAdapter();
-    map.setMapType(settings.mapType);
-    map.setGridVisible(settings.gridVisible);
-    map.setGridStrength(settings.gridStrength);
-    map.setControls(settings.controls);
-    let disposed = false;
-    const offError = map.on("error", (error) => {
-      if (!disposed) {
-        setFailure(error.kind);
-      }
-    });
-    const offIdle = map.on("idle", (viewport) => {
-      if (!disposed) {
-        setBoundsParts(map.getBoundsParts());
-        useAppStore.getState().rememberCamera(viewport);
-      }
-    });
-    const offMapType = map.on("mapTypeChanged", (type) => {
-      useAppStore.getState().setMapType(type);
-    });
-    const offClick = map.on("click", (point) => {
-      if (!disposed) {
-        selectRef.current(cellIdFor(point));
-      }
-    });
-    void map
-      .mount(host, {
-        center: startView.camera.center,
-        zoom: startView.camera.zoom,
-        mapId: mapsMapId,
-        apiKey: mapsApiKey,
-        mapType: settings.mapType,
-        gridZoomThreshold: 19,
-      })
-      .then(() => {
-        if (disposed) {
-          map.destroy();
-          host.replaceChildren();
-          return;
-        }
-        setAdapter(map);
-        setBoundsParts(map.getBoundsParts());
-      });
-    return () => {
-      disposed = true;
-      offError();
-      offIdle();
-      offMapType();
-      offClick();
-      map.destroy();
-      host.replaceChildren();
-      setAdapter(null);
-    };
-  }, [startView]);
+  const motion = useAppStore((state) => state.settings.motion);
+  const systemReducedMotion = useReducedMotionPreference();
+  const { adapter, failure } = useGoogleMap({
+    hostRef,
+    camera: startView.camera,
+    mapId: mapsMapIdFor(theme),
+    mapTheme: theme,
+    mapType,
+    gridVisible,
+    gridStrength,
+    gridZoomThreshold: GRID_ZOOM_THRESHOLD,
+  });
+  const selection = useSelectionUrl(code, adapter, startView);
+  const selectRef = useRef(selection.selectCell);
+  selectRef.current = selection.selectCell;
+  const pulse = useSelectionPulse(
+    adapter,
+    selection.selectedCell,
+    pulseEnabled(motion, systemReducedMotion),
+  );
 
   useEffect(() => {
     if (!adapter) {
       return;
     }
-    adapter.setMapType(mapType);
-    adapter.setGridVisible(gridVisible);
-    adapter.setGridStrength(gridStrength);
-    adapter.setControls(controls);
-  }, [adapter, mapType, gridVisible, gridStrength, controls]);
+    setBoundsParts(adapter.getBoundsParts());
+    const offIdle = adapter.on("idle", (viewport) => {
+      setBoundsParts(adapter.getBoundsParts());
+      useAppStore.getState().rememberCamera(viewport);
+    });
+    const offMapType = adapter.on("mapTypeChanged", (type) => {
+      useAppStore.getState().setMapType(type);
+    });
+    const offClick = adapter.on("click", (point) => {
+      selectRef.current(cellIdFor(point));
+    });
+    return () => {
+      offIdle();
+      offMapType();
+      offClick();
+    };
+  }, [adapter]);
 
   const selectedView =
     selection.selectedCell && boundsParts.length > 0
@@ -153,6 +128,7 @@ export function MapScreen({ code }: { code?: string }) {
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">Map</h1>
       <div
+        key={theme}
         ref={hostRef}
         data-testid="map-host"
         className="absolute inset-0 focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
@@ -161,6 +137,9 @@ export function MapScreen({ code }: { code?: string }) {
         aria-label="Map. Press Enter to select the cell at the centre."
         onKeyDown={onKeyDown}
       />
+      {pulse ? (
+        <SelectionPulse key={pulse.key} x={pulse.x} y={pulse.y} />
+      ) : null}
       {!adapter && !failure ? (
         <div
           className="absolute inset-0 z-20 grid place-items-center bg-background text-sm text-muted-foreground"
@@ -181,6 +160,15 @@ export function MapScreen({ code }: { code?: string }) {
             </p>
           </div>
         </div>
+      ) : null}
+      {adapter && !failure ? (
+        <MapControls
+          controls={controls}
+          mapType={mapType}
+          onZoomIn={() => adapter.zoomBy(1)}
+          onZoomOut={() => adapter.zoomBy(-1)}
+          onMapTypeChange={(type) => adapter.setMapType(type)}
+        />
       ) : null}
       <div className="pointer-events-none absolute top-[calc(7.5rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-20 [&>*]:pointer-events-auto md:top-[calc(4.75rem_+_env(safe-area-inset-top))] md:left-auto md:right-[calc(1rem_+_env(safe-area-inset-right))]">
         {selectedView?.offscreen ? (

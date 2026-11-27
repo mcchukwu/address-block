@@ -222,12 +222,14 @@ test("grid lines stay geographic through pan and zoom", async ({ page }) => {
 
 test("map type switches the grid stroke", async ({ page }) => {
   await openMap(page);
-  const expected = {
-    satellite: "rgba(255, 255, 255, 0.30)",
-    terrain: "rgba(20, 83, 45, 0.22)",
-    roadmap: "rgba(15, 23, 42, 0.16)",
-  } as const;
-  for (const [type, stroke] of Object.entries(expected)) {
+  for (const type of ["satellite", "terrain", "roadmap"] as const) {
+    const stroke = await page.evaluate(
+      (next) =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue(`--map-grid-${next}`)
+          .trim(),
+      type,
+    );
     await page.evaluate((next) => window.__map.setMapType(next), type);
     await expect
       .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
