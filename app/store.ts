@@ -32,6 +32,7 @@ export interface AppState extends PersistedState {
   setControlVisible: (control: MapControlName, visible: boolean) => void;
   setControlSide: (control: MapControlName, side: ControlSide) => void;
   setMotion: (motion: MotionPreference) => void;
+  resetSettings: () => void;
   rememberSelection: (cell: PersistedState["selectedCell"]) => void;
   rememberCamera: (camera: AppCamera) => void;
 }
@@ -120,8 +121,14 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       ...initialState(),
-      setTheme: (theme) =>
-        set((state) => ({ settings: { ...state.settings, theme } })),
+      setTheme: (theme) => {
+        if (theme === "system") {
+          removeRaw(THEME_STORAGE_KEY);
+        } else {
+          writeRaw(THEME_STORAGE_KEY, theme);
+        }
+        set((state) => ({ settings: { ...state.settings, theme } }));
+      },
       setAccent: (accent) =>
         set((state) => ({ settings: { ...state.settings, accent } })),
       setMapType: (mapType) =>
@@ -157,6 +164,10 @@ export const useAppStore = create<AppState>()(
         })),
       setMotion: (motion) =>
         set((state) => ({ settings: { ...state.settings, motion } })),
+      resetSettings: () => {
+        removeRaw(THEME_STORAGE_KEY);
+        set({ settings: defaultPersistedState().settings });
+      },
       rememberSelection: (selectedCell) => set({ selectedCell }),
       rememberCamera: (camera) =>
         set((state) =>

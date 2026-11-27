@@ -205,6 +205,41 @@ describe("app store", () => {
     });
   });
 
+  it("keeps the legacy theme key in step with the theme setting", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    useAppStore.getState().setTheme("dark");
+    expect(storage.values.get(THEME_STORAGE_KEY)).toBe("dark");
+
+    useAppStore.getState().setTheme("system");
+    expect(storage.values.has(THEME_STORAGE_KEY)).toBe(false);
+  });
+
+  it("resets settings to defaults but keeps the remembered state", async () => {
+    const { useAppStore } = await loadStore();
+    useAppStore.getState().setTheme("dark");
+    useAppStore.getState().setAccent("violet");
+    useAppStore.getState().setMapType("satellite");
+    useAppStore.getState().setGridVisible(false);
+    useAppStore.getState().setGridStrength(0.2);
+    useAppStore.getState().setControlVisible("zoom", false);
+    useAppStore.getState().setControlSide("zoom", "left");
+    useAppStore.getState().setMotion("reduced");
+    useAppStore.getState().rememberSelection("333854:274662");
+    useAppStore.getState().rememberCamera({
+      center: { lat: 6.5, lng: 3.3 },
+      zoom: 18,
+    });
+
+    useAppStore.getState().resetSettings();
+
+    expect(snapshot(useAppStore.getState())).toEqual({
+      ...defaults,
+      selectedCell: "333854:274662",
+      camera: { center: { lat: 6.5, lng: 3.3 }, zoom: 18 },
+    });
+  });
+
   it("keeps valid fields and defaults the rest of a current snapshot", async () => {
     const { useAppStore } = await loadStore({
       [STORE_KEY]: JSON.stringify({

@@ -80,3 +80,23 @@
   --hover: oklch(0.3 0.025 150);
   --selected: var(--accent);
 }
+
+:root[data-accent="blue"] {
+  --accent: oklch(0.5 0.16 255);
+  --accent-foreground: oklch(0.99 0.005 255);
+}
+
+.dark[data-accent="blue"] {
+  --accent: oklch(0.78 0.14 255);
+  --accent-foreground: oklch(0.18 0.02 255);
+}
+
+:root[data-accent="violet"] {
+  --accent: oklch(0.5 0.18 295);
+  --accent-foreground: oklch(0.99 0.005 295);
+}
+
+.dark[data-accent="violet"] {
+  --accent: oklch(0.78 0.15 295);
+  --accent-foreground: oklch(0.18 0.02 295);
+}

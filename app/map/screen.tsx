@@ -47,6 +47,10 @@ export function MapScreen({ code }: { code?: string }) {
   const selection = useSelectionUrl(code, adapter, startView);
   const selectRef = useRef(selection.selectCell);
   selectRef.current = selection.selectCell;
+  const mapType = useAppStore((state) => state.settings.mapType);
+  const gridVisible = useAppStore((state) => state.settings.gridVisible);
+  const gridStrength = useAppStore((state) => state.settings.gridStrength);
+  const controls = useAppStore((state) => state.settings.controls);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -55,6 +59,10 @@ export function MapScreen({ code }: { code?: string }) {
     }
     const settings = useAppStore.getState().settings;
     const map = new GoogleMapAdapter();
+    map.setMapType(settings.mapType);
+    map.setGridVisible(settings.gridVisible);
+    map.setGridStrength(settings.gridStrength);
+    map.setControls(settings.controls);
     let disposed = false;
     const offError = map.on("error", (error) => {
       if (!disposed) {
@@ -90,7 +98,6 @@ export function MapScreen({ code }: { code?: string }) {
           host.replaceChildren();
           return;
         }
-        map.setGridVisible(settings.gridVisible);
         setAdapter(map);
         setBoundsParts(map.getBoundsParts());
       });
@@ -105,6 +112,16 @@ export function MapScreen({ code }: { code?: string }) {
       setAdapter(null);
     };
   }, [startView]);
+
+  useEffect(() => {
+    if (!adapter) {
+      return;
+    }
+    adapter.setMapType(mapType);
+    adapter.setGridVisible(gridVisible);
+    adapter.setGridStrength(gridStrength);
+    adapter.setControls(controls);
+  }, [adapter, mapType, gridVisible, gridStrength, controls]);
 
   const selectedView =
     selection.selectedCell && boundsParts.length > 0

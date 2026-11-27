@@ -9,6 +9,7 @@ import {
 import "./styles.css";
 import { brand } from "./brand";
 import { mapsApiKey } from "./config";
+import { SettingsEffects } from "./settings/settings-effects";
 import { themeInitScript } from "./theme";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -37,5 +38,10 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <SettingsEffects />
+      <Outlet />
+    </>
+  );
 }

@@ -18,7 +18,11 @@ interface GridLog {
   grid: Feature | null;
   selected: Feature | null;
   hover: Feature | null;
-  style: { strokeColor?: string; strokeWeight?: number } | null;
+  style: {
+    strokeColor?: string;
+    strokeOpacity?: number;
+    strokeWeight?: number;
+  } | null;
   selectedStyle: { strokeColor?: string; strokeWeight?: number } | null;
   hoverStyle: {
     fillColor?: string;
@@ -40,6 +44,13 @@ declare global {
       clickAt: (lat: number, lng: number) => void;
       setZoom: (zoom: number) => void;
       setMapType: (type: string) => void;
+      getMapTypeId: () => string | null;
+      getOptions: () => {
+        zoomControl?: boolean;
+        mapTypeControl?: boolean;
+        zoomControlOptions?: { position?: string };
+        mapTypeControlOptions?: { position?: string };
+      };
       getZoom: () => number | null;
       getCenter: () => { lat: number; lng: number } | null;
       dragStart: () => void;

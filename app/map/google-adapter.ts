@@ -4,24 +4,22 @@ import { GridLayer } from "./grid-layer";
 import { GridSync } from "./grid-sync";
 import { loadGoogleMaps } from "./google-sdk";
 import { MapEventHub } from "./map-events";
+import { AuthFailureGuard, reportFailure } from "./map-failure";
 import { installMapListeners } from "./map-listeners";
+import {
+  applyMapControls,
+  defaultMapControls,
+  type MapControls,
+} from "./map-controls";
 import { readBounds, readBoundsParts, readCenter, readZoom } from "./map-view";
 import { SelectionController } from "./selection-controller";
 import {
   toMapType,
   type LatLng,
   type MapEvents,
-  type MapFailureKind,
   type MapMountOptions,
+  type MapType,
 } from "./types";
-
-const FAILURE_MESSAGES: Record<MapFailureKind, string> = {
-  "missing-key": "The Maps key is missing.",
-  blocked: "The Maps script was blocked.",
-  timeout: "The Maps SDK did not become ready.",
-  mount: "The map could not be mounted.",
-  auth: "The Maps key is not authorised.",
-};
 
 export class GoogleMapAdapter {
   public readonly id = "google";
@@ -53,31 +51,33 @@ export class GoogleMapAdapter {
   private map: google.maps.Map | null = null;
   private grid: GridLayer | null = null;
   private gridVisible = false;
+  private gridStrength = 1;
+  private mapType: MapType = "roadmap";
+  private controls: MapControls = defaultMapControls();
   private centerValue: LatLng = { lat: 0, lng: 0 };
   private zoomValue = 2;
-  private authFailureHandler: (() => void) | null = null;
+  private readonly authFailure = new AuthFailureGuard(() =>
+    reportFailure(this.events, "auth"),
+  );
   private readonly listenerHandles: google.maps.MapsEventListener[] = [];
-  public get ready(): boolean {
-    return this.map !== null;
-  }
   public async mount(
     el: HTMLElement,
     options: MapMountOptions,
   ): Promise<void> {
     const failure = await loadGoogleMaps(options.apiKey);
     if (failure) {
-      this.fail(failure);
+      reportFailure(this.events, failure);
       return;
     }
     try {
       this.centerValue = options.center;
       this.zoomValue = options.zoom;
-      this.installAuthFailureHandler();
+      this.authFailure.install();
       const map = new google.maps.Map(el, {
         center: options.center,
         zoom: options.zoom,
         mapId: options.mapId,
-        mapTypeId: options.mapType ?? "roadmap",
+        mapTypeId: options.mapType ?? this.mapType,
         disableDefaultUI: false,
         zoomControl: true,
         mapTypeControl: true,
@@ -86,6 +86,8 @@ export class GoogleMapAdapter {
         clickableIcons: false,
       });
       this.map = map;
+      this.mapType = toMapType(map.getMapTypeId());
+      applyMapControls(this.map, this.controls);
       this.listenerHandles.push(
         ...installMapListeners(map, {
           hoverEnabled: this.hoverEnabled,
@@ -105,24 +107,19 @@ export class GoogleMapAdapter {
         zoomThreshold: options.gridZoomThreshold,
         visible: this.gridVisible,
         mapType: toMapType(map.getMapTypeId()),
+        strength: this.gridStrength,
       });
       this.selection.sync();
       this.sync.refresh();
       this.events.emit("ready", undefined);
     } catch {
       this.map = null;
-      this.fail("mount");
+      reportFailure(this.events, "mount");
     }
   }
   public destroy(): void {
     this.cancelCameraAnimation();
-    if (
-      this.authFailureHandler !== null &&
-      window.gm_authFailure === this.authFailureHandler
-    ) {
-      delete window.gm_authFailure;
-    }
-    this.authFailureHandler = null;
+    this.authFailure.remove();
     this.sync.cancel();
     for (const handle of this.listenerHandles) {
       handle.remove();
@@ -147,6 +144,25 @@ export class GoogleMapAdapter {
   public setGridVisible(visible: boolean): void {
     this.gridVisible = visible;
     this.grid?.setVisible(visible);
+  }
+  public setGridStrength(strength: number): void {
+    this.gridStrength = Math.min(1, Math.max(0, strength));
+    this.grid?.setStrength(this.gridStrength);
+  }
+  public setMapType(type: MapType): void {
+    this.mapType = type;
+    if (this.map !== null && this.map.getMapTypeId() !== type) {
+      this.map.setMapTypeId(type);
+    }
+    this.grid?.setMapType(type);
+    this.sync.refresh();
+  }
+  public setControls(controls: MapControls): void {
+    this.controls = {
+      zoom: { ...controls.zoom },
+      mapType: { ...controls.mapType },
+    };
+    applyMapControls(this.map, this.controls);
   }
   public setSelectedCell(cell: CellId | null): void {
     this.selection.set(cell);
@@ -174,14 +190,5 @@ export class GoogleMapAdapter {
     callback: (payload: MapEvents[K]) => void,
   ): () => void {
     return this.events.on(event, callback);
-  }
-
-  private installAuthFailureHandler(): void {
-    this.authFailureHandler = () => this.fail("auth");
-    window.gm_authFailure = this.authFailureHandler;
-  }
-
-  private fail(kind: MapFailureKind): void {
-    this.events.emit("error", { kind, message: FAILURE_MESSAGES[kind] });
   }
 }

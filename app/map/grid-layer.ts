@@ -27,6 +27,7 @@ export class GridLayer {
   private hoveredCell: CellId | null = null;
   private visible: boolean;
   private mapType: MapType;
+  private strength: number;
   private readonly zoomThreshold: number;
   private lastParts: GridBounds[] = [];
   private lastZoom = 0;
@@ -35,12 +36,13 @@ export class GridLayer {
 
   constructor(
     private readonly map: google.maps.Map,
-    options: { zoomThreshold: number; visible: boolean; mapType: MapType },
+    options: { zoomThreshold: number; visible: boolean; mapType: MapType; strength?: number },
   ) {
     this.visible = options.visible;
     this.mapType = options.mapType;
+    this.strength = options.strength ?? 1;
     this.zoomThreshold = options.zoomThreshold;
-    this.data.setStyle(gridStyleFor(this.mapType));
+    this.data.setStyle(gridStyleFor(this.mapType, this.strength));
     this.data.setMap(this.map);
   }
   public setVisible(visible: boolean): void {
@@ -49,6 +51,10 @@ export class GridLayer {
   }
   public setMapType(type: MapType): void {
     this.mapType = type;
+    this.refresh();
+  }
+  public setStrength(strength: number): void {
+    this.strength = Math.min(1, Math.max(0, strength));
     this.refresh();
   }
   public setSelectedCell(cell: CellId | null): void {
@@ -98,7 +104,7 @@ export class GridLayer {
       return;
     }
     this.data.setMap(this.map);
-    this.data.setStyle(gridStyleFor(this.mapType));
+    this.data.setStyle(gridStyleFor(this.mapType, this.strength));
     this.hoverPolygon?.setOptions(hoverStyleFor(this.mapType));
     if (this.selectedFeature) {
       this.data.overrideStyle(

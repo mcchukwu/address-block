@@ -7,7 +7,7 @@ export type MotionPreference = "system" | "reduced" | "full";
 export type ControlSide = "left" | "right";
 export type MapControlName = "zoom" | "mapType";
 
-interface MapControlSetting {
+export interface MapControlSetting {
   visible: boolean;
   side: ControlSide;
 }

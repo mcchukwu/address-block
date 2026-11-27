@@ -1,6 +1,5 @@
-import { Settings } from "lucide-react";
 import { brand } from "../brand";
-import { Button } from "@/ui/button";
+import { SettingsControl } from "../settings/settings-control";
 
 export function TopBar() {
   return (
@@ -14,15 +13,7 @@ export function TopBar() {
       >
         {brand.name}
       </a>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label="Settings"
-        className="size-11"
-      >
-        <Settings aria-hidden="true" className="size-5" />
-      </Button>
+      <SettingsControl />
     </header>
   );
 }

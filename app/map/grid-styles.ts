@@ -34,10 +34,13 @@ const PALETTES: Record<MapType, Palette> = {
   },
 };
 
-export function gridStyleFor(type: MapType): google.maps.Data.StyleOptions {
+export function gridStyleFor(
+  type: MapType,
+  strength = 1,
+): google.maps.Data.StyleOptions {
   return {
     strokeColor: PALETTES[type].grid,
-    strokeOpacity: 1,
+    strokeOpacity: Math.min(1, Math.max(0, strength)),
     strokeWeight: 0.5,
     fillOpacity: 0,
     clickable: false,

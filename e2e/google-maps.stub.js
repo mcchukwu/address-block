@@ -47,6 +47,7 @@
     var center = new LatLng(options.center.lat, options.center.lng);
     var zoom = options.zoom || 20;
     var mapTypeId = options.mapTypeId || "roadmap";
+    var currentOptions = options;
     var idleTimer = null;
 
     stats.mounts.push({
@@ -103,6 +104,12 @@
     };
     this.getMapTypeId = function () {
       return mapTypeId;
+    };
+    this.setOptions = function (next) {
+      currentOptions = Object.assign({}, currentOptions, next);
+    };
+    this.getOptions = function () {
+      return currentOptions;
     };
     this.getBounds = function () {
       var scale = scaleFor(zoom);
@@ -338,6 +345,12 @@
         lastMap.setMapTypeId(type);
       }
     },
+    getMapTypeId: function () {
+      return lastMap ? lastMap.getMapTypeId() : null;
+    },
+    getOptions: function () {
+      return lastMap ? lastMap.getOptions() : null;
+    },
     getZoom: function () {
       return lastMap ? lastMap.getZoom() : null;
     },
@@ -367,6 +380,10 @@
       LatLng: LatLng,
       Data: Data,
       Polygon: Polygon,
+      ControlPosition: {
+        LEFT_TOP: "left-top",
+        RIGHT_TOP: "right-top",
+      },
     },
   };
 })();
