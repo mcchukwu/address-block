@@ -1,0 +1,13 @@
+:root {
+  --green-50: oklch(0.97 0.02 150);
+  --green-100: oklch(0.93 0.04 150);
+  --green-600: oklch(0.55 0.15 150);
+  --green-700: oklch(0.46 0.13 150);
+  --ink: oklch(0.23 0.02 250);
+  --muted: oklch(0.48 0.02 250);
+  --surface: oklch(0.99 0.005 150);
+  --line: oklch(0.86 0.02 150);
+  --danger: oklch(0.55 0.19 25);
+  --focus: oklch(0.62 0.16 150);
+  --shadow: 0 10px 30px oklch(0.2 0.02 250 / 0.18);
+}

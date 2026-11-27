@@ -6,7 +6,9 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import "./tokens.css";
 import "./styles.css";
+import "./panel.css";
 
 const mapsKey = import.meta.env.VITE_MAPS_API_KEY ?? "";
 
