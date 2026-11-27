@@ -168,6 +168,7 @@ export async function expectNoAxeViolationsIn(
 }
 
 export async function openDesign(page: Page): Promise<void> {
+  await stubGoogleMaps(page);
   await page.goto("/design");
   await expect(
     page.getByRole("heading", { level: 1, name: "UI kit" }),

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { THEME_STORAGE_KEY } from "../app/theme";
+import { stubGoogleMaps } from "./support";
 
 declare global {
   interface Window {
@@ -8,6 +9,7 @@ declare global {
 }
 
 test("follows the system colour scheme by default", async ({ page }) => {
+  await stubGoogleMaps(page);
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
@@ -30,6 +32,7 @@ test("follows the system colour scheme by default", async ({ page }) => {
 test("falls back to the system theme when storage is unavailable", async ({
   page,
 }) => {
+  await stubGoogleMaps(page);
   await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => {
     Storage.prototype.getItem = () => {
@@ -41,6 +44,7 @@ test("falls back to the system theme when storage is unavailable", async ({
 });
 
 test("a stored theme wins over the system", async ({ page }) => {
+  await stubGoogleMaps(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(
     (key) => localStorage.setItem(key, "dark"),
@@ -61,6 +65,7 @@ test("a stored theme wins over the system", async ({ page }) => {
 test("applies the stored theme before the first paint on reload", async ({
   page,
 }) => {
+  await stubGoogleMaps(page);
   await page.goto("/");
   await page.evaluate(
     (key) => localStorage.setItem(key, "dark"),
