@@ -1,4 +1,4 @@
-# Cell address specification — cell-address-1
+# Cell address specification (cell-address-1)
 
 A cell address derives from one `grid-1` cell ID. It has two renderings: four
 words and a Crockford base32 short code. The canonical integer layout and the

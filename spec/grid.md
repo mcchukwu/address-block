@@ -1,4 +1,4 @@
-# Grid specification — grid-1
+# Grid specification (grid-1)
 
 A global 3 m latitude/longitude grid. The cell ID is `row:column`; every cell is
 3 m on the ground and one row tall. Version changes need new vector files.

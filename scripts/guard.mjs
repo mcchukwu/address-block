@@ -1,19 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-
-const SELF = "scripts/guard.mjs";
-const forbidden = /\b(?:angular|abiso)\b/i;
+import { inspect } from "./guard-rules.ts";
 
 const tracked = execFileSync("git", ["ls-files", "-z"], {
   encoding: "utf8",
 }).split("\0").filter(Boolean);
 
 const offenders = [];
-for (const file of tracked) {
-  if (file === SELF) {
-    continue;
-  }
+let scanned = 0;
 
+for (const file of tracked) {
   let bytes;
   try {
     bytes = readFileSync(file);
@@ -25,14 +21,19 @@ for (const file of tracked) {
     continue;
   }
 
-  if (forbidden.test(bytes.toString("utf8"))) {
-    offenders.push(file);
+  scanned += 1;
+  const violations = inspect(file, bytes.toString("utf8"));
+  if (violations.length > 0) {
+    offenders.push({ file, violations });
   }
 }
 
 if (offenders.length > 0) {
-  console.error(`Forbidden legacy names in:\n${offenders.join("\n")}`);
+  for (const { file, violations } of offenders) {
+    const details = violations.map((violation) => violation.detail).join("; ");
+    console.error(`${file}: ${details}`);
+  }
   process.exit(1);
 }
 
-console.log(`guard: ${tracked.length - 1} tracked files clean`);
+console.log(`guard: ${scanned} tracked files clean`);

@@ -1,0 +1,63 @@
+import { ERROR_REPORTER, inspect } from "./guard-rules";
+
+const rulesFor = (file: string, content: string): string[] =>
+  inspect(file, content).map((violation) => violation.rule);
+
+describe("guard", () => {
+  it("flags legacy project names", () => {
+    expect(rulesFor("app/a.ts", ["ang", "ular"].join(""))).toContain(
+      "legacy-name",
+    );
+    expect(rulesFor("app/a.ts", "react-router")).toEqual([]);
+  });
+
+  it("flags em dashes", () => {
+    const dash = String.fromCodePoint(0x2014);
+    expect(rulesFor("spec/a.md", `left ${dash} right`)).toContain("em-dash");
+    expect(rulesFor("spec/a.md", "left - right")).toEqual([]);
+  });
+
+  it("flags placeholder markers", () => {
+    const todo = ["TO", "DO"].join("");
+    const fixme = ["FIX", "ME"].join("");
+    expect(rulesFor("app/a.ts", `// ${todo}: later`)).toContain("placeholder");
+    expect(rulesFor("app/a.ts", `// ${fixme}: later`)).toContain("placeholder");
+    expect(rulesFor("app/a.ts", "// finished")).toEqual([]);
+  });
+
+  it("flags console calls outside the error reporter", () => {
+    const call = ["con", "sole.log('value')"].join("");
+    expect(rulesFor("app/map/a.ts", call)).toContain("console");
+    expect(rulesFor(ERROR_REPORTER, call)).toEqual([]);
+  });
+
+  it("flags explicit any", () => {
+    const keyword = "any";
+    expect(rulesFor("app/a.ts", `const value: ${keyword} = input`)).toContain(
+      "explicit-any",
+    );
+    expect(rulesFor("app/a.ts", `const value = input as ${keyword}`)).toContain(
+      "explicit-any",
+    );
+    expect(rulesFor("app/a.ts", "const value: number = 1")).toEqual([]);
+  });
+
+  it("flags source files over 200 lines", () => {
+    expect(rulesFor("app/map/a.ts", "line\n".repeat(201))).toContain(
+      "line-limit",
+    );
+    expect(rulesFor("app/map/a.ts", "line\n".repeat(200))).toEqual([]);
+    expect(rulesFor("api/main.go", "line\n".repeat(201))).toContain(
+      "line-limit",
+    );
+  });
+
+  it("exempts tests, data and generated files from the line limit", () => {
+    const long = "line\n".repeat(201);
+    expect(rulesFor("app/map/a.test.ts", long)).toEqual([]);
+    expect(rulesFor("e2e/a.spec.ts", long)).toEqual([]);
+    expect(rulesFor("spec/verify.go", long)).toEqual([]);
+    expect(rulesFor("spec/words-3.ts", long)).toEqual([]);
+    expect(rulesFor("app/generated/client.ts", long)).toEqual([]);
+  });
+});
