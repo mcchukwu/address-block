@@ -14,13 +14,26 @@ function hasSdk(): boolean {
   return Boolean(window.google?.maps?.importLibrary);
 }
 
+let advancedMarker: typeof google.maps.marker.AdvancedMarkerElement | null = null;
+
 async function importMaps(): Promise<MapFailureKind | null> {
   try {
     await window.google?.maps.importLibrary("maps");
+    const markers = (await window.google?.maps.importLibrary(
+      "marker",
+    )) as google.maps.MarkerLibrary | undefined;
+    advancedMarker = markers?.AdvancedMarkerElement ?? null;
     return null;
   } catch {
     return "blocked";
   }
+}
+
+/** The advanced marker class once its library has loaded. */
+export function advancedMarkerElement():
+  | typeof google.maps.marker.AdvancedMarkerElement
+  | null {
+  return advancedMarker;
 }
 
 function waitForSdk(): Promise<boolean> {

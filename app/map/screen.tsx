@@ -104,6 +104,9 @@ export function MapScreen({ code }: { code?: string }) {
       : null;
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
     if (event.key !== "Enter" && event.key !== " ") {
       return;
     }

@@ -1,8 +1,9 @@
 /*
  * Minimal Google Maps stubs for Playwright. Hooks:
  * window.__map (panTo, clickAt, setZoom, setMapType, getZoom, getCenter,
- * dragStart, mounts), window.__mapStats (mounts, centers) and
- * window.__gridLog (grid, selected, hover, styles, points, visibility).
+ * dragStart, mounts), window.__mapStats (mounts, centers),
+ * window.__gridLog (grid, selected, hover, styles, points, visibility) and
+ * window.__markerLog (count, visible, position, title, svg, kind).
  */
 (function () {
   "use strict";
@@ -20,6 +21,14 @@
     visible: false,
     gridAdds: 0,
     draws: 0,
+  });
+  var markerLog = (window.__markerLog = {
+    count: 0,
+    visible: false,
+    position: null,
+    title: "",
+    svg: false,
+    kind: "",
   });
 
   function LatLng(lat, lng) {
@@ -179,6 +188,91 @@
 
     activeMaps.push(self);
     lastMap = self;
+  }
+
+  function markerPosition(position) {
+    if (!position) {
+      return null;
+    }
+    return {
+      lat: typeof position.lat === "function" ? position.lat() : position.lat,
+      lng: typeof position.lng === "function" ? position.lng() : position.lng,
+    };
+  }
+
+  function AdvancedMarkerElement(options) {
+    options = options || {};
+    var self = this;
+    var map = null;
+    var position = options.position || null;
+    var idleHandle = null;
+    var element = document.createElement("div");
+    element.className = "gmp-advanced-marker";
+    element.style.position = "absolute";
+    element.style.transform = "translate(-50%, -100%)";
+    element.style.zIndex = "10";
+    this.element = element;
+    this.title = options.title || "";
+    if (options.content) {
+      element.appendChild(options.content);
+    }
+    function place() {
+      if (!map || !position) {
+        return;
+      }
+      var point = markerPosition(position);
+      var center = map.getCenter();
+      var scale = scaleFor(map.getZoom());
+      var host = map.getDiv();
+      element.style.left =
+        host.clientWidth / 2 + (point.lng - center.lng()) * scale + "px";
+      element.style.top =
+        host.clientHeight / 2 - (point.lat - center.lat()) * scale + "px";
+    }
+    function log() {
+      markerLog.kind = "advanced";
+      markerLog.visible = map !== null;
+      markerLog.position = markerPosition(position);
+      markerLog.title = self.title;
+      markerLog.svg = element.querySelector("svg") !== null;
+    }
+    function setMap(next) {
+      if (idleHandle) {
+        idleHandle.remove();
+        idleHandle = null;
+      }
+      map = next || null;
+      if (map) {
+        map.getDiv().appendChild(element);
+        idleHandle = map.addListener("idle", place);
+      } else {
+        element.remove();
+      }
+      place();
+      log();
+    }
+    Object.defineProperty(this, "position", {
+      get: function () {
+        return position;
+      },
+      set: function (next) {
+        position = next;
+        place();
+        log();
+      },
+    });
+    Object.defineProperty(this, "map", {
+      get: function () {
+        return map;
+      },
+      set: setMap,
+    });
+    markerLog.count += 1;
+    if (options.map) {
+      setMap(options.map);
+    } else {
+      log();
+    }
   }
 
   function Polygon(options) {
@@ -389,13 +483,21 @@
 
   window.google = {
     maps: {
-      importLibrary: function () {
+      importLibrary: function (library) {
+        if (library === "marker") {
+          return Promise.resolve({
+            AdvancedMarkerElement: AdvancedMarkerElement,
+          });
+        }
         return Promise.resolve({});
       },
       Map: FakeMap,
       LatLng: LatLng,
       Data: Data,
       Polygon: Polygon,
+      marker: {
+        AdvancedMarkerElement: AdvancedMarkerElement,
+      },
       ControlPosition: {
         LEFT_TOP: "left-top",
         RIGHT_TOP: "right-top",

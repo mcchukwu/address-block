@@ -8,6 +8,7 @@ import { AuthFailureGuard, reportFailure } from "./map-failure";
 import { installMapListeners } from "./map-listeners";
 import { pixelFor } from "./map-projection";
 import { readBounds, readBoundsParts, readCenter, readZoom } from "./map-view";
+import { SelectedMarker } from "./selected-marker";
 import { SelectionController } from "./selection-controller";
 import {
   toMapType,
@@ -46,6 +47,7 @@ export class GoogleMapAdapter {
   );
   private map: google.maps.Map | null = null;
   private grid: GridLayer | null = null;
+  private selectedMarker: SelectedMarker | null = null;
   private gridVisible = false;
   private gridStrength = 1;
   private mapType: MapType = "roadmap";
@@ -104,7 +106,11 @@ export class GoogleMapAdapter {
         mapType: toMapType(map.getMapTypeId()),
         strength: this.gridStrength,
       });
+      this.selectedMarker = new SelectedMarker(
+        map, this.camera, options.gridZoomThreshold, this.gridVisible,
+      );
       this.selection.sync();
+      this.selectedMarker.setCell(this.selection.cell);
       this.sync.refresh();
       this.events.emit("ready", undefined);
     } catch {
@@ -122,6 +128,8 @@ export class GoogleMapAdapter {
     this.listenerHandles.length = 0;
     this.grid?.destroy();
     this.grid = null;
+    this.selectedMarker?.destroy();
+    this.selectedMarker = null;
     this.selection.reset();
     this.map = null;
     this.events.clear();
@@ -139,6 +147,7 @@ export class GoogleMapAdapter {
   public setGridVisible(visible: boolean): void {
     this.gridVisible = visible;
     this.grid?.setVisible(visible);
+    this.selectedMarker?.setGridVisible(visible);
   }
   public setGridStrength(strength: number): void {
     this.gridStrength = Math.min(1, Math.max(0, strength));
@@ -160,6 +169,7 @@ export class GoogleMapAdapter {
   }
   public setSelectedCell(cell: CellId | null): void {
     this.selection.set(cell);
+    this.selectedMarker?.setCell(cell);
   }
   public getCenter(): LatLng {
     return readCenter(this.map, this.centerValue);
