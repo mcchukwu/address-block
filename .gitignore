@@ -15,3 +15,5 @@
 .agent/
 .agent/
 .agent/
+.vercel
+.env*
