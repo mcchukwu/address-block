@@ -3,7 +3,7 @@
 A free, open way to name any 3 m cell on Earth with a short speakable address. The core is pure and works offline. Everything else sits around it.
 
 ## Stack
-Web: React Router (SPA), Vite, TypeScript, Tailwind v4, shadcn/ui (Radix, vaul, sonner), lucide-react, motion (LazyMotion), zustand with persist, Vitest, Playwright. API: Go with net/http, Postgres, pgx, sqlc. Mobile: Flutter. Hosting: Vercel for the web app and the preview function. Existing dependencies stay. A new one needs a task that names it or a one line reason added here.
+Web: React Router (SPA), Vite, TypeScript, Tailwind v4, shadcn/ui (Radix, vaul, sonner), lucide-react, motion (LazyMotion), zustand with persist, Vitest, Playwright. API: Go with net/http, Postgres, pgx, sqlc. Mobile: Flutter. Hosting: Vercel for the web app and the preview function. Existing dependencies stay. A new one needs a task that names it or a one line reason added here. The Sonner wrapper takes its theme from next-themes, which shadcn installs with the component.
 
 ## Architecture
 - `spec/` is the core domain: cells and addresses. Pure, frozen, framework free. Changes need a new version and new vectors.

@@ -103,5 +103,6 @@ describe("guard", () => {
     expect(rulesFor("app/map/cells.data.ts", long)).toEqual([]);
     expect(rulesFor("app/generated/client.ts", long)).toEqual([]);
     expect(rulesFor("app/client.generated.ts", long)).toEqual([]);
+    expect(rulesFor("app/ui/dropdown-menu.tsx", long)).toEqual([]);
   });
 });

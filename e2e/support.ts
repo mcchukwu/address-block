@@ -55,7 +55,7 @@ const googleMapsStub = readFileSync(
   "utf8",
 );
 
-async function stubGoogleMaps(page: Page): Promise<void> {
+export async function stubGoogleMaps(page: Page): Promise<void> {
   await page.route("https://maps.googleapis.com/**", (route) =>
     route.fulfill({
       status: 200,
@@ -148,6 +148,30 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
   expect(results.violations.map((violation) => violation.id), details).toEqual(
     [],
   );
+}
+
+export async function expectNoAxeViolationsIn(
+  page: Page,
+  selector: string,
+): Promise<void> {
+  const results = await new AxeBuilder({ page }).include(selector).analyze();
+  const details = results.violations
+    .flatMap((violation) =>
+      violation.nodes.map(
+        (node) => `${violation.id}: ${node.target.join(" ")}`,
+      ),
+    )
+    .join("\n");
+  expect(results.violations.map((violation) => violation.id), details).toEqual(
+    [],
+  );
+}
+
+export async function openDesign(page: Page): Promise<void> {
+  await page.goto("/design");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "UI kit" }),
+  ).toBeVisible();
 }
 
 export async function expectTouchTargets(

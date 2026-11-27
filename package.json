@@ -20,7 +20,8 @@
     "knip": "knip",
     "guard": "node scripts/guard.mjs",
     "check": "npm run lint && npm run typecheck && npm run test && npm run knip && npm run spec:verify && npm run spec:verify2 && npm run spec:go && npm run spec:go2 && npm run guard",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "shots": "playwright test --config playwright.shots.config.ts"
   },
   "dependencies": {
     "@react-router/node": "^8.5.3",
@@ -29,13 +30,17 @@
     "cn": "^0.5.2",
     "isbot": "^5.1.36",
     "lucide-react": "^1.82.0",
+    "motion": "^14.14.0",
+    "next-themes": "^0.4.6",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
     "shadcn": "^4.23.1",
+    "sonner": "^2.0.8",
     "tailwindcss": "^4.3.5",
-    "tw-animate-css": "^1.4.0"
+    "tw-animate-css": "^1.4.0",
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -55,14 +60,23 @@
     "vitest": "^5.1.2"
   },
   "knip": {
+    "entry": [
+      "app/routes/design.tsx"
+    ],
     "ignoreBinaries": [
       "go"
     ],
     "ignore": [
       "e2e/google-maps.stub.js",
+      "app/lib/utils.ts",
       "spec/grid.ts",
       "spec/grid-lines.ts",
       "spec/address.ts"
-    ]
+    ],
+    "ignoreIssues": {
+      "app/ui/*.tsx": [
+        "exports"
+      ]
+    }
   }
 }
