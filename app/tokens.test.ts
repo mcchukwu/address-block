@@ -9,12 +9,54 @@ interface Oklch {
   hue: number;
 }
 
-function tokenValue(name: string): string {
-  const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
+type Theme = "light" | "dark";
+
+const THEME_SELECTORS: Record<Theme, string> = {
+  light: ":root",
+  dark: ".dark",
+};
+
+function declarations(selector: string): Map<string, string> {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\}`).exec(css);
   if (!match) {
-    throw new Error(`Missing token --${name}`);
+    throw new Error(`Missing ${selector} block in tokens.css`);
   }
-  return match[1].trim();
+  const values = new Map<string, string>();
+  for (const declaration of match[1].matchAll(/--([\w-]+):\s*([^;]+);/g)) {
+    values.set(declaration[1], declaration[2].trim());
+  }
+  return values;
+}
+
+const tokens: Record<Theme, Map<string, string>> = {
+  light: declarations(THEME_SELECTORS.light),
+  dark: declarations(THEME_SELECTORS.dark),
+};
+
+function raw(theme: Theme, name: string): string {
+  const value = tokens[theme].get(name) ?? tokens.light.get(name);
+  if (!value) {
+    throw new Error(`Missing token --${name} in ${theme}`);
+  }
+  return value;
+}
+
+function resolve(theme: Theme, name: string): string {
+  const seen = new Set<string>();
+  let current = name;
+  for (;;) {
+    if (seen.has(current)) {
+      throw new Error(`Circular token alias at --${current}`);
+    }
+    seen.add(current);
+    const value = raw(theme, current);
+    const alias = /^var\(--([\w-]+)\)$/.exec(value);
+    if (!alias) {
+      return value;
+    }
+    current = alias[1];
+  }
 }
 
 function parseOklch(value: string): Oklch {
@@ -41,125 +83,163 @@ function linearChannels(colour: Oklch): [number, number, number] {
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((channel) => Math.min(1, Math.max(0, channel))) as [
+    number,
+    number,
+    number,
   ];
 }
 
 function relativeLuminance(value: string): number {
-  const [red, green, blue] = linearChannels(parseOklch(value)).map((channel) =>
-    Math.min(1, Math.max(0, channel)),
-  );
+  const [red, green, blue] = linearChannels(parseOklch(value));
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function contrast(foreground: string, background: string): number {
-  const first = relativeLuminance(tokenValue(foreground));
-  const second = relativeLuminance(tokenValue(background));
+function contrast(theme: Theme, foreground: string, background: string): number {
+  const first = relativeLuminance(resolve(theme, foreground));
+  const second = relativeLuminance(resolve(theme, background));
   const lighter = Math.max(first, second);
   const darker = Math.min(first, second);
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+const COLOR_TOKENS = [
+  "background",
+  "foreground",
+  "card",
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary",
+  "secondary-foreground",
+  "muted",
+  "muted-foreground",
+  "accent",
+  "accent-foreground",
+  "destructive",
+  "destructive-foreground",
+  "border",
+  "input",
+  "ring",
+  "success",
+  "success-foreground",
+  "warning",
+  "warning-foreground",
+  "info",
+  "info-foreground",
+  "grid",
+  "hover",
+  "selected",
+];
+
 const TEXT_PAIRS: Array<[string, string]> = [
-  ["text", "surface"],
-  ["text", "surface-raised"],
-  ["text", "hover"],
-  ["text-muted", "surface"],
-  ["text-muted", "surface-raised"],
-  ["text-muted", "hover"],
-  ["text-on-accent", "accent"],
-  ...["accent", "success", "warning", "danger", "info"].flatMap(
-    (colour): Array<[string, string]> => [
-      [colour, "surface"],
-      [colour, "surface-raised"],
-    ],
-  ),
+  ["foreground", "background"],
+  ["foreground", "card"],
+  ["foreground", "popover"],
+  ["foreground", "secondary"],
+  ["foreground", "muted"],
+  ["foreground", "hover"],
+  ["card-foreground", "card"],
+  ["popover-foreground", "popover"],
+  ["primary-foreground", "primary"],
+  ["secondary-foreground", "secondary"],
+  ["muted-foreground", "background"],
+  ["muted-foreground", "card"],
+  ["muted-foreground", "muted"],
+  ["muted-foreground", "hover"],
+  ["accent-foreground", "accent"],
+  ["destructive-foreground", "destructive"],
+  ["success-foreground", "success"],
+  ["warning-foreground", "warning"],
+  ["info-foreground", "info"],
+  ["accent", "background"],
+  ["accent", "card"],
+  ["success", "background"],
+  ["success", "card"],
+  ["warning", "background"],
+  ["warning", "card"],
+  ["info", "background"],
+  ["info", "card"],
+  ["destructive", "background"],
+  ["destructive", "card"],
 ];
 
 const INTERFACE_PAIRS: Array<[string, string]> = [
-  ["accent", "surface"],
-  ["accent", "surface-raised"],
-  ["accent", "hover"],
-  ["selected", "surface"],
-  ["selected", "surface-raised"],
+  ["primary", "background"],
+  ["primary", "card"],
+  ["accent", "background"],
+  ["accent", "card"],
+  ["border", "background"],
+  ["border", "card"],
+  ["border", "popover"],
+  ["input", "background"],
+  ["input", "card"],
+  ["ring", "background"],
+  ["success", "background"],
+  ["warning", "background"],
+  ["info", "background"],
+  ["destructive", "background"],
+  ["grid", "background"],
+  ["grid", "card"],
+  ["selected", "background"],
+  ["selected", "card"],
   ["selected", "hover"],
-  ["grid", "surface"],
-  ["grid", "surface-raised"],
-  ["focus", "surface"],
-  ["line", "surface"],
-  ["line", "surface-raised"],
 ];
 
 describe("design tokens", () => {
-  it("defines every semantic colour token", () => {
-    const names = [
-      "surface",
-      "surface-raised",
-      "text",
-      "text-muted",
-      "text-on-accent",
-      "accent",
-      "success",
-      "warning",
-      "danger",
-      "info",
-      "grid",
-      "hover",
-      "selected",
-    ];
-    for (const name of names) {
-      expect(() => parseOklch(tokenValue(name)), name).not.toThrow();
+  it("defines every semantic colour token in both themes", () => {
+    for (const theme of ["light", "dark"] as const) {
+      for (const name of COLOR_TOKENS) {
+        expect(() => parseOklch(resolve(theme, name)), `${theme} --${name}`)
+          .not.toThrow();
+      }
     }
   });
 
-  it("keeps text pairs at a contrast of 4.5 or better", () => {
-    for (const [foreground, background] of TEXT_PAIRS) {
+  it("drives primary, ring and selected from the accent token", () => {
+    for (const theme of ["light", "dark"] as const) {
+      for (const name of ["primary", "ring", "selected"]) {
+        expect(tokens[theme].get(name), `${theme} --${name}`).toBe(
+          "var(--accent)",
+        );
+      }
+    }
+  });
+
+  it("keeps text pairs at a contrast of 4.5 or better in both themes", () => {
+    for (const theme of ["light", "dark"] as const) {
+      for (const [foreground, background] of TEXT_PAIRS) {
+        expect(
+          contrast(theme, foreground, background),
+          `${theme}: ${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps interface pairs at a contrast of 3 or better in both themes", () => {
+    for (const theme of ["light", "dark"] as const) {
+      for (const [foreground, background] of INTERFACE_PAIRS) {
+        expect(
+          contrast(theme, foreground, background),
+          `${theme}: ${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("defines radius, three glow levels and motion tokens", () => {
+    for (const name of ["radius", "radius-control", "radius-pill"]) {
       expect(
-        contrast(foreground, background),
-        `${foreground} on ${background}`,
-      ).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  it("keeps interface pairs at a contrast of 3 or better", () => {
-    for (const [foreground, background] of INTERFACE_PAIRS) {
-      expect(
-        contrast(foreground, background),
-        `${foreground} on ${background}`,
-      ).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it("keeps spacing on the 4 px grid", () => {
-    const steps = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
-    for (const step of steps) {
-      const value = tokenValue(`space-${step}`);
-      const px = Number.parseFloat(value) * 16;
-      expect(px, `--space-${step}`).toBeGreaterThan(0);
-      expect(px % 4, `--space-${step}`).toBe(0);
-    }
-  });
-
-  it("defines a type scale with 4 px line boxes", () => {
-    for (const size of ["xs", "sm", "md", "lg", "xl", "2xl"]) {
-      const fontSize = Number.parseFloat(tokenValue(`font-size-${size}`)) * 16;
-      const lineHeight =
-        Number.parseFloat(tokenValue(`line-height-${size}`)) * 16;
-      expect(fontSize, `font-size-${size}`).toBeGreaterThan(0);
-      expect(lineHeight, `line-height-${size}`).toBeGreaterThanOrEqual(fontSize);
-      expect(lineHeight % 4, `line-height-${size}`).toBe(0);
-    }
-  });
-
-  it("defines radii, three glow levels and motion", () => {
-    for (const radius of ["sm", "md", "lg", "full"]) {
-      expect(
-        Number.parseFloat(tokenValue(`radius-${radius}`)),
-        `radius-${radius}`,
+        Number.parseFloat(raw("light", name)),
+        `--${name}`,
       ).toBeGreaterThan(0);
     }
 
     const glows = ["sm", "md", "lg"].map((size) =>
-      tokenValue(`glow-${size}`),
+      raw("light", `glow-${size}`),
     );
     expect(new Set(glows).size).toBe(3);
     for (const glow of glows) {
@@ -168,14 +248,13 @@ describe("design tokens", () => {
 
     for (const duration of ["fast", "base", "slow"]) {
       expect(
-        Number.parseInt(tokenValue(`duration-${duration}`), 10),
-        `duration-${duration}`,
+        Number.parseInt(raw("light", `motion-${duration}`), 10),
+        `--motion-${duration}`,
       ).toBeGreaterThan(0);
     }
-    for (const easing of ["standard", "out", "in"]) {
-      expect(tokenValue(`ease-${easing}`), `ease-${easing}`).toMatch(
-        /^cubic-bezier\(/,
-      );
+    for (const easing of ["standard", "enter", "exit"]) {
+      expect(raw("light", `motion-ease-${easing}`)).toMatch(/^cubic-bezier\(/);
     }
   });
+
 });

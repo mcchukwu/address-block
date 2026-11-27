@@ -56,6 +56,30 @@ describe("guard", () => {
     expect(rulesFor("app/a.ts", "const value: number = 1")).toEqual([]);
   });
 
+  it("flags raw hex colours outside the token file", () => {
+    const hexShort = ["#", "fff"].join("");
+    const hexLong = ["#", "a1b2c3"].join("");
+    const hexAlpha = ["#", "11223344"].join("");
+
+    expect(rulesFor("app/map/a.tsx", `const colour = "${hexShort}"`)).toContain(
+      "raw-hex",
+    );
+    expect(rulesFor("app/styles.css", `color: ${hexLong};`)).toContain(
+      "raw-hex",
+    );
+    expect(rulesFor("app/styles.css", `background: ${hexAlpha};`)).toContain(
+      "raw-hex",
+    );
+    expect(rulesFor("spec/notes.md", `colour ${hexLong}`)).toContain(
+      "raw-hex",
+    );
+    expect(rulesFor("app/tokens.css", `--accent: ${hexLong};`)).toEqual([]);
+    expect(
+      rulesFor("app/map/a.tsx", "const colour = 'oklch(0.5 0.1 150)'"),
+    ).toEqual([]);
+    expect(rulesFor("app/styles.css", "#root { height: 100% }")).toEqual([]);
+  });
+
   it("flags source files over 200 lines", () => {
     expect(rulesFor("app/map/a.ts", "line\n".repeat(201))).toContain(
       "line-limit",

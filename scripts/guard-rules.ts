@@ -1,4 +1,5 @@
 export const ERROR_REPORTER = "app/error-reporter.ts";
+const TOKEN_FILE = "app/tokens.css";
 
 const LEGACY_NAME = /\b(?:angular|abiso)\b/i;
 const EM_DASH = /\u2014/;
@@ -6,6 +7,7 @@ const PLACEHOLDER = /\b(?:TODO|FIXME)\b/;
 const CONSOLE_CALL = /\bconsole\s*(?:\?\.|\.|\[)/;
 const EXPLICIT_ANY =
   /(?:[:=,<|&>]\s*any\b|\bas\s+any\b|\bsatisfies\s+any\b|\bany\s*(?:\[\]|[|&>]))/;
+const RAW_HEX = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/;
 
 const SCRIPT_FILE = /\.(?:[cm]?[jt]sx?)$/;
 const TS_FILE = /\.(?:[cm]?tsx?)$/;
@@ -25,6 +27,7 @@ type Rule =
   | "placeholder"
   | "console"
   | "explicit-any"
+  | "raw-hex"
   | "line-limit";
 
 interface Violation {
@@ -72,6 +75,14 @@ export function inspect(file: string, content: string): Violation[] {
     EXPLICIT_ANY.test(content)
   ) {
     add("explicit-any", "explicit any");
+  }
+
+  if (
+    !GUARD_FILES.has(file) &&
+    file !== TOKEN_FILE &&
+    RAW_HEX.test(content)
+  ) {
+    add("raw-hex", "raw hex colour outside the token file");
   }
 
   if (SOURCE_FILE.test(file) && !LINE_EXEMPT.test(file)) {

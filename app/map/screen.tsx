@@ -116,31 +116,39 @@ export function MapScreen({ code }: { code?: string }) {
   }
 
   return (
-    <main className="map-screen">
+    <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">Map</h1>
       <div
         ref={hostRef}
         data-testid="map-host"
-        className="map-host"
+        className="absolute inset-0 focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
         role="region"
         tabIndex={0}
         aria-label="Map. Press Enter to select the cell at the centre."
         onKeyDown={onKeyDown}
       />
       {!adapter && !failure ? (
-        <div className="map-loading" role="status">
+        <div
+          className="absolute inset-0 z-20 grid place-items-center bg-background text-sm text-muted-foreground"
+          role="status"
+        >
           Loading the map
         </div>
       ) : null}
       {failure ? (
-        <div className="map-failure" role="alert">
-          <div>
-            <h2>Map unavailable</h2>
-            <p>{FAILURE_COPY[failure]}</p>
+        <div
+          className="absolute inset-0 z-20 grid place-items-center bg-background"
+          role="alert"
+        >
+          <div className="max-w-[22rem] rounded-md border border-border bg-card p-6 text-center shadow-panel">
+            <h2 className="mb-2 text-lg font-semibold">Map unavailable</h2>
+            <p className="text-sm text-muted-foreground">
+              {FAILURE_COPY[failure]}
+            </p>
           </div>
         </div>
       ) : null}
-      <div className="map-tools">
+      <div className="pointer-events-none absolute top-[calc(0.75rem_+_env(safe-area-inset-top))] right-[calc(0.75rem_+_env(safe-area-inset-right))] z-10 [&>*]:pointer-events-auto">
         {selectedView?.offscreen ? (
           <MapCellIndicator
             angle={selectedView.offscreen.angle}

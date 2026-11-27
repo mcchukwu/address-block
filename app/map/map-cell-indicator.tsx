@@ -1,3 +1,5 @@
+import { ArrowUp } from "lucide-react";
+
 interface MapCellIndicatorProps {
   angle: number;
   label: string;
@@ -15,22 +17,14 @@ export function MapCellIndicator({
       data-testid="cell-indicator"
       data-angle={angle}
       aria-label={label}
-      className="cell-indicator"
+      className="grid size-11 cursor-pointer place-items-center rounded-md border border-border bg-card text-accent shadow-panel transition-colors duration-[var(--motion-fast)] ease-standard hover:border-accent hover:bg-hover focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
       onClick={onActivate}
     >
-      <svg
+      <ArrowUp
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        className="size-5 origin-center"
         style={{ transform: `rotate(${angle}deg)` }}
-      >
-        <path d="M12 19V5" />
-        <path d="m6 11 6-6 6 6" />
-      </svg>
+      />
     </button>
   );
 }

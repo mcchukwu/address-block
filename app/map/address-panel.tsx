@@ -5,6 +5,7 @@ import {
   type CellAddress,
 } from "#spec/address";
 import type { CellId } from "#spec/grid";
+import { Button } from "@/ui/button";
 
 interface CopyFallback {
   label: string;
@@ -62,41 +63,51 @@ export function AddressPanel({
   return (
     <section
       aria-label="Address"
-      className="address-panel"
+      className="absolute bottom-[calc(4rem_+_env(safe-area-inset-bottom))] left-[calc(0.75rem_+_env(safe-area-inset-left))] z-10 w-[22rem] rounded-lg bg-card p-4 shadow-panel ring-1 ring-border max-[30rem]:left-[calc(0.5rem_+_env(safe-area-inset-left))] max-[30rem]:w-[round(down,calc(100%_-_1rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] max-[30rem]:p-3"
       data-testid="address-panel"
     >
-      <p className="panel-label">Cell address</p>
+      <p className="m-0 text-xs tracking-[0.08em] text-muted-foreground uppercase">
+        Cell address
+      </p>
 
       {address ? (
         <>
-          <p className="cell-address" data-testid="cell-address">
+          <p
+            className="mt-1 text-lg font-semibold wrap-anywhere max-[30rem]:text-base"
+            data-testid="cell-address"
+          >
             {address.words.join(" ")}
           </p>
           {shortCode ? (
-            <p className="short-code" data-testid="short-code">
+            <p
+              className="mt-1 font-mono text-sm text-muted-foreground wrap-anywhere"
+              data-testid="short-code"
+            >
               {shortCode}
             </p>
           ) : null}
         </>
       ) : invalidCode ? (
-        <p className="panel-copy">
+        <p className="mt-1 text-sm text-muted-foreground">
           That cell address is not valid. Select a cell on the map to get its
           cell address.
         </p>
       ) : selectedCell ? (
-        <p className="panel-copy">
+        <p className="mt-1 text-sm text-muted-foreground">
           The cell address is not available. Select another cell.
         </p>
       ) : (
-        <p className="panel-copy">
+        <p className="mt-1 text-sm text-muted-foreground">
           Select a 3 m cell on the map to get its cell address.
         </p>
       )}
 
-      <div className="panel-actions">
-        <button
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button
           type="button"
-          className="panel-button"
+          variant="outline"
+          size="lg"
+          className="min-h-11 px-4"
           disabled={!address}
           onClick={() => {
             if (address) {
@@ -105,10 +116,12 @@ export function AddressPanel({
           }}
         >
           Copy address
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="panel-button"
+          variant="outline"
+          size="lg"
+          className="min-h-11 px-4"
           disabled={!shortCode}
           onClick={() => {
             if (shortCode) {
@@ -117,10 +130,12 @@ export function AddressPanel({
           }}
         >
           Copy short code
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="panel-button"
+          variant="outline"
+          size="lg"
+          className="min-h-11 px-4"
           disabled={!link}
           onClick={() => {
             if (link) {
@@ -129,24 +144,30 @@ export function AddressPanel({
           }}
         >
           Copy link
-        </button>
+        </Button>
       </div>
 
       {fallback ? (
-        <div className="copy-fallback">
-          <label htmlFor="copy-fallback">{fallback.label}</label>
+        <div className="mt-4">
+          <label
+            htmlFor="copy-fallback"
+            className="mb-1 block text-xs text-muted-foreground"
+          >
+            {fallback.label}
+          </label>
           <input
             ref={fallbackRef}
             id="copy-fallback"
             type="text"
             readOnly
             value={fallback.value}
+            className="min-h-11 w-full rounded-sm border border-input bg-background px-3 font-mono text-sm text-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </div>
       ) : null}
 
       {notice ? (
-        <p className="panel-notice" role="status">
+        <p className="mt-3 text-xs text-accent" role="status">
           {notice}
         </p>
       ) : null}

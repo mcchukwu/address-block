@@ -6,18 +6,18 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import "./tokens.css";
 import "./styles.css";
-import "./panel.css";
 import { brand } from "./brand";
 import { mapsApiKey } from "./config";
+import { themeInitScript } from "./theme";
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>{themeInitScript}</script>
         <title>{brand.name}</title>
         <meta name="description" content={brand.tagline} />
         <Meta />
