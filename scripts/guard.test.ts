@@ -27,7 +27,12 @@ describe("guard", () => {
 
   it("flags console calls outside the error reporter", () => {
     const call = ["con", "sole.log('value')"].join("");
+    const optional = ["con", "sole?.log('value')"].join("");
+    const computed = ["con", 'sole["log"]("value")'].join("");
     expect(rulesFor("app/map/a.ts", call)).toContain("console");
+    expect(rulesFor("app/map/a.ts", optional)).toContain("console");
+    expect(rulesFor("app/map/a.ts", computed)).toContain("console");
+    expect(rulesFor("app/map/a.ts", "const value = 1")).toEqual([]);
     expect(rulesFor(ERROR_REPORTER, call)).toEqual([]);
   });
 
@@ -39,6 +44,15 @@ describe("guard", () => {
     expect(rulesFor("app/a.ts", `const value = input as ${keyword}`)).toContain(
       "explicit-any",
     );
+    expect(rulesFor("app/a.ts", `type Value = ${keyword}`)).toContain(
+      "explicit-any",
+    );
+    expect(
+      rulesFor("app/a.ts", `const value: string | ${keyword} = input`),
+    ).toContain("explicit-any");
+    expect(
+      rulesFor("app/a.ts", `function value<T = ${keyword}>() {}`),
+    ).toContain("explicit-any");
     expect(rulesFor("app/a.ts", "const value: number = 1")).toEqual([]);
   });
 
@@ -56,8 +70,13 @@ describe("guard", () => {
     const long = "line\n".repeat(201);
     expect(rulesFor("app/map/a.test.ts", long)).toEqual([]);
     expect(rulesFor("e2e/a.spec.ts", long)).toEqual([]);
+    expect(rulesFor("app/__tests__/a.ts", long)).toEqual([]);
+    expect(rulesFor("api/main_test.go", long)).toEqual([]);
     expect(rulesFor("spec/verify.go", long)).toEqual([]);
     expect(rulesFor("spec/words-3.ts", long)).toEqual([]);
+    expect(rulesFor("app/data/cells.ts", long)).toEqual([]);
+    expect(rulesFor("app/map/cells.data.ts", long)).toEqual([]);
     expect(rulesFor("app/generated/client.ts", long)).toEqual([]);
+    expect(rulesFor("app/client.generated.ts", long)).toEqual([]);
   });
 });

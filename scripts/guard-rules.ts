@@ -3,15 +3,15 @@ export const ERROR_REPORTER = "app/error-reporter.ts";
 const LEGACY_NAME = /\b(?:angular|abiso)\b/i;
 const EM_DASH = /\u2014/;
 const PLACEHOLDER = /\b(?:TODO|FIXME)\b/;
-const CONSOLE_CALL = /\bconsole\s*\./;
+const CONSOLE_CALL = /\bconsole\s*(?:\?\.|\.|\[)/;
 const EXPLICIT_ANY =
-  /(?::\s*any\b|\bas\s+any\b|<any\s*>|,\s*any\s*>|\bany\s*\[\])/;
+  /(?:[:=,<|&>]\s*any\b|\bas\s+any\b|\bsatisfies\s+any\b|\bany\s*(?:\[\]|[|&>]))/;
 
 const SCRIPT_FILE = /\.(?:[cm]?[jt]sx?)$/;
 const TS_FILE = /\.(?:[cm]?tsx?)$/;
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|go|css)$/;
 const LINE_EXEMPT =
-  /(?:^|\/)(?:e2e|tests?|build|generated)\/|\.(?:test|spec|gen)\.[cm]?[jt]sx?$|(?:^|\/)verify\.go$|^spec\/words-[^/]+\.ts$/;
+  /(?:^|\/)(?:e2e|tests?|__tests__|data|build|generated)\/|\.(?:test|spec|gen|data|generated)\.[cm]?[jt]sx?$|_test\.go$|(?:^|\/)verify\.go$|^spec\/words-[^/]+\.ts$/;
 
 const MAX_SOURCE_LINES = 200;
 
