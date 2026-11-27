@@ -1,0 +1,911 @@
+{
+  "addressVersion": "cell-address-1",
+  "gridVersion": "grid-1",
+  "wordListVersion": "words-3",
+  "wordListSha256": "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+  "check": {
+    "alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ*~$=U",
+    "modulus": 37,
+    "weights": "1..10, most significant payload symbol first"
+  },
+  "vectors": [
+    {
+      "label": "abuja",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "lagos",
+      "cellId": "240476:124585",
+      "canonicalHex": "0x3c7ae25245df",
+      "base32": "1WFBH54HEZA",
+      "words": ["decks", "plates", "excited", "frills"],
+      "bounds": {
+        "south": 6.524390905637853,
+        "west": 3.3791753592140132,
+        "north": 6.524418036789842,
+        "east": 3.37920248266675
+      }
+    },
+    {
+      "label": "kano",
+      "cellId": "442377:311878",
+      "canonicalHex": "0x3d8ccdb4a0d0",
+      "base32": "1XHK6V986GG",
+      "words": ["demand", "sigma", "pungent", "anymore"],
+      "bounds": {
+        "south": 12.002197623311085,
+        "west": 8.591973419108399,
+        "north": 12.002224754463073,
+        "east": 8.592000968257166
+      }
+    },
+    {
+      "label": "bonny",
+      "cellId": "164018:265253",
+      "canonicalHex": "0x3cc6af3d953b",
+      "base32": "1WRTQKV59V6",
+      "words": ["deemed", "gymnast", "demean", "extra"],
+      "bounds": {
+        "south": 4.449997286884801,
+        "west": 7.169982607400424,
+        "north": 4.45002441803679,
+        "east": 7.170009638131867
+      }
+    },
+    {
+      "label": "origin",
+      "cellId": "0:0",
+      "canonicalHex": "0x3c33ad9c800d",
+      "base32": "1W6EPSS00DY",
+      "words": ["debts", "damsel", "nodding", "above"],
+      "bounds": {
+        "south": 0,
+        "west": 0,
+        "north": 0.00002713115198871344,
+        "east": 0.0000269494593103308
+      }
+    },
+    {
+      "label": "negative-small",
+      "cellId": "-2:-2",
+      "canonicalHex": "0x3c33ad9c8001",
+      "base32": "1W6EPSS001N",
+      "words": ["debts", "damsel", "nodding", "abalone"],
+      "bounds": {
+        "south": -0.00005426230397742688,
+        "west": -0.0000538989186206616,
+        "north": -0.00002713115198871344,
+        "east": -0.0000269494593103308
+      }
+    },
+    {
+      "label": "negative-west",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cape-town",
+      "cellId": "-1249487:567234",
+      "canonicalHex": "0x2dfd83183130",
+      "base32": "1DZP1HGC9GR",
+      "words": ["chou", "suburbs", "beads", "author"],
+      "bounds": {
+        "south": -33.90002170492159,
+        "west": 18.399972358133006,
+        "north": -33.899994573769604,
+        "east": 18.400004796196235
+      }
+    },
+    {
+      "label": "negative-high-latitude",
+      "cellId": "-1658610:4468497",
+      "canonicalHex": "0x8d8c43c2830b",
+      "base32": "4DHH1W50RBH",
+      "words": ["magus", "sapling", "runoff", "clobber"],
+      "bounds": {
+        "south": -45,
+        "west": 169.99997807156055,
+        "north": -44.99997286884801,
+        "east": 170.00001611566756
+      }
+    },
+    {
+      "label": "equator-minus-1e-9",
+      "cellId": "-1:278116",
+      "canonicalHex": "0x3c990d94a42c",
+      "base32": "1WK46S991CK",
+      "words": ["decoy", "mazda", "mitral", "divulge"],
+      "bounds": {
+        "south": -0.00002713115198871344,
+        "west": 7.495075825551961,
+        "north": 0,
+        "east": 7.495102775011271
+      }
+    },
+    {
+      "label": "equator",
+      "cellId": "0:278116",
+      "canonicalHex": "0x3c990d94a42d",
+      "base32": "1WK46S991DX",
+      "words": ["decoy", "mazda", "mitral", "divvy"],
+      "bounds": {
+        "south": 0,
+        "west": 7.495075825551961,
+        "north": 0.00002713115198871344,
+        "east": 7.495102775011271
+      }
+    },
+    {
+      "label": "equator-plus-1e-9",
+      "cellId": "0:278116",
+      "canonicalHex": "0x3c990d94a42d",
+      "base32": "1WK46S991DX",
+      "words": ["decoy", "mazda", "mitral", "divvy"],
+      "bounds": {
+        "south": 0,
+        "west": 7.495075825551961,
+        "north": 0.00002713115198871344,
+        "east": 7.495102775011271
+      }
+    },
+    {
+      "label": "band-0-north-minus-1e-9",
+      "cellId": "1023:278116",
+      "canonicalHex": "0x3c990dd4a42c",
+      "base32": "1WK46X991C6",
+      "words": ["decoy", "mazda", "sprain", "divulge"],
+      "bounds": {
+        "south": 0.02775516848445385,
+        "west": 7.495075825551961,
+        "north": 0.02778229963644256,
+        "east": 7.495102775011271
+      }
+    },
+    {
+      "label": "band-0-north",
+      "cellId": "1024:278116",
+      "canonicalHex": "0x3c990dd4a42d",
+      "base32": "1WK46X991DG",
+      "words": ["decoy", "mazda", "sprain", "divvy"],
+      "bounds": {
+        "south": 0.02778229963644256,
+        "west": 7.4950775760036725,
+        "north": 0.027809430788431275,
+        "east": 7.4951045254692765
+      }
+    },
+    {
+      "label": "band-0-north-plus-1e-9",
+      "cellId": "1024:278116",
+      "canonicalHex": "0x3c990dd4a42d",
+      "base32": "1WK46X991DG",
+      "words": ["decoy", "mazda", "sprain", "divvy"],
+      "bounds": {
+        "south": 0.02778229963644256,
+        "west": 7.4950775760036725,
+        "north": 0.027809430788431275,
+        "east": 7.4951045254692765
+      }
+    },
+    {
+      "label": "band-negative-south-minus-1e-9",
+      "cellId": "-1025:-292771",
+      "canonicalHex": "0x3c132e5ca2ae",
+      "base32": "1W2CQ5S8NEA",
+      "words": ["debate", "colonel", "forum", "cease"],
+      "bounds": {
+        "south": -0.027809430788431275,
+        "west": -7.890021994434593,
+        "north": -0.02778229963644256,
+        "east": -7.889995044968989
+      }
+    },
+    {
+      "label": "band-negative-south",
+      "cellId": "-1024:-292771",
+      "canonicalHex": "0x3c132e5ca2af",
+      "base32": "1W2CQ5S8NFM",
+      "words": ["debate", "colonel", "forum", "cedars"],
+      "bounds": {
+        "south": -0.02778229963644256,
+        "west": -7.890020151744858,
+        "north": -0.02775516848445385,
+        "east": -7.889993202285548
+      }
+    },
+    {
+      "label": "band-negative-south-plus-1e-9",
+      "cellId": "-1024:-292771",
+      "canonicalHex": "0x3c132e5ca2af",
+      "base32": "1W2CQ5S8NFM",
+      "words": ["debate", "colonel", "forum", "cedars"],
+      "bounds": {
+        "south": -0.02778229963644256,
+        "west": -7.890020151744858,
+        "north": -0.02775516848445385,
+        "east": -7.889993202285548
+      }
+    },
+    {
+      "label": "abuja-band-south-minus-1e-9",
+      "cellId": "333823:274681",
+      "canonicalHex": "0x3cdd169e268e",
+      "base32": "1WVMB9W9MEV",
+      "words": ["default", "snuck", "noxious", "grocery"],
+      "bounds": {
+        "south": 9.057002550328287,
+        "west": 7.4950534810775205,
+        "north": 9.057029681480275,
+        "east": 7.495080767469666
+      }
+    },
+    {
+      "label": "abuja-band-south",
+      "cellId": "333824:274660",
+      "canonicalHex": "0x3cdd169e242d",
+      "base32": "1WVMB9W91DZ",
+      "words": ["default", "snuck", "noxious", "divvy"],
+      "bounds": {
+        "south": 9.057029681480275,
+        "west": 7.495055986890008,
+        "north": 9.057056812632263,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-band-south-plus-1e-9",
+      "cellId": "333824:274660",
+      "canonicalHex": "0x3cdd169e242d",
+      "base32": "1WVMB9W91DZ",
+      "words": ["default", "snuck", "noxious", "divvy"],
+      "bounds": {
+        "south": 9.057029681480275,
+        "west": 7.495055986890008,
+        "north": 9.057056812632263,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-band-north-minus-1e-9",
+      "cellId": "334847:274660",
+      "canonicalHex": "0x3cdd16de242c",
+      "base32": "1WVMBDW91C8",
+      "words": ["default", "snuck", "taunt", "divulge"],
+      "bounds": {
+        "south": 9.084784849964729,
+        "west": 7.495055986890008,
+        "north": 9.084811981116717,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-band-north",
+      "cellId": "334848:274639",
+      "canonicalHex": "0x3cdd16de2207",
+      "base32": "1WVMBDW8G7B",
+      "words": ["default", "snuck", "taunt", "bony"],
+      "bounds": {
+        "south": 9.084811981116717,
+        "west": 7.495060244834952,
+        "north": 9.084839112268705,
+        "east": 7.49508753542458
+      }
+    },
+    {
+      "label": "abuja-band-north-plus-1e-9",
+      "cellId": "334848:274639",
+      "canonicalHex": "0x3cdd16de2207",
+      "base32": "1WVMBDW8G7B",
+      "words": ["default", "snuck", "taunt", "bony"],
+      "bounds": {
+        "south": 9.084811981116717,
+        "west": 7.495060244834952,
+        "north": 9.084839112268705,
+        "east": 7.49508753542458
+      }
+    },
+    {
+      "label": "band-3238-south-minus-1e-9",
+      "cellId": "3315711:655",
+      "canonicalHex": "0x7866bcb60206",
+      "base32": "3RCTYBC0G6X",
+      "words": ["inject", "half", "quality", "bonsai"],
+      "bounds": {
+        "south": 89.95905909164902,
+        "west": 18.392293394387345,
+        "north": 89.95908622280102,
+        "east": 18.420373231630684
+      }
+    },
+    {
+      "label": "band-3238-south",
+      "cellId": "3315712:323",
+      "canonicalHex": "0x7866bc9ea027",
+      "base32": "3RCTY9X8171",
+      "words": ["inject", "half", "number", "acted"],
+      "bounds": {
+        "south": 89.95908622280102,
+        "west": 18.39454663702116,
+        "north": 89.95911335395301,
+        "east": 18.451495697816892
+      }
+    },
+    {
+      "label": "band-3238-south-plus-1e-9",
+      "cellId": "3315712:323",
+      "canonicalHex": "0x7866bc9ea027",
+      "base32": "3RCTY9X8171",
+      "words": ["inject", "half", "number", "acted"],
+      "bounds": {
+        "south": 89.95908622280102,
+        "west": 18.39454663702116,
+        "north": 89.95911335395301,
+        "east": 18.451495697816892
+      }
+    },
+    {
+      "label": "abuja-cell-south-minus-1e-9",
+      "cellId": "333853:274660",
+      "canonicalHex": "0x3cdd169e3428",
+      "base32": "1WVMB9WD18D",
+      "words": ["default", "snuck", "nozzle", "ditch"],
+      "bounds": {
+        "south": 9.057816484887947,
+        "west": 7.495055986890008,
+        "north": 9.057843616039936,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-south",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-south-plus-1e-9",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-north-minus-1e-9",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-north",
+      "cellId": "333855:274660",
+      "canonicalHex": "0x3cdd169e342c",
+      "base32": "1WVMB9WD1CG",
+      "words": ["default", "snuck", "nozzle", "divulge"],
+      "bounds": {
+        "south": 9.057870747191926,
+        "west": 7.495055986890008,
+        "north": 9.057897878343914,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-north-plus-1e-9",
+      "cellId": "333855:274660",
+      "canonicalHex": "0x3cdd169e342c",
+      "base32": "1WVMB9WD1CG",
+      "words": ["default", "snuck", "nozzle", "divulge"],
+      "bounds": {
+        "south": 9.057870747191926,
+        "west": 7.495055986890008,
+        "north": 9.057897878343914,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-west-minus-1e-9",
+      "cellId": "333854:274659",
+      "canonicalHex": "0x3cdd169e3423",
+      "base32": "1WVMB9WD130",
+      "words": ["default", "snuck", "nozzle", "disobey"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.4950286984024705,
+        "north": 9.057870747191926,
+        "east": 7.495055986890008
+      }
+    },
+    {
+      "label": "abuja-cell-west",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-west-plus-1e-9",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-east-minus-1e-9",
+      "cellId": "333854:274660",
+      "canonicalHex": "0x3cdd169e3429",
+      "base32": "1WVMB9WD19Q",
+      "words": ["default", "snuck", "nozzle", "ditto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495055986890008,
+        "north": 9.057870747191926,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-cell-east",
+      "cellId": "333854:274661",
+      "canonicalHex": "0x3cdd169e342b",
+      "base32": "1WVMB9WD1B6",
+      "words": ["default", "snuck", "nozzle", "divided"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495083275377544,
+        "north": 9.057870747191926,
+        "east": 7.495110563865081
+      }
+    },
+    {
+      "label": "abuja-cell-east-plus-1e-9",
+      "cellId": "333854:274661",
+      "canonicalHex": "0x3cdd169e342b",
+      "base32": "1WVMB9WD1B6",
+      "words": ["default", "snuck", "nozzle", "divided"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.495083275377544,
+        "north": 9.057870747191926,
+        "east": 7.495110563865081
+      }
+    },
+    {
+      "label": "negative-cell-south-minus-1e-9",
+      "cellId": "-45503:-292703",
+      "canonicalHex": "0x3c077b0e441a",
+      "base32": "1W0XXGWH0T7",
+      "words": ["deaf", "infant", "apron", "dirty"],
+      "bounds": {
+        "south": -1.2345488089424277,
+        "west": -7.890011782546688,
+        "north": -1.2345216777904389,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-south",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-south-plus-1e-9",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-north-minus-1e-9",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-north",
+      "cellId": "-45501:-292703",
+      "canonicalHex": "0x3c077b0e441e",
+      "base32": "1W0XXGWH0YA",
+      "words": ["deaf", "infant", "apron", "disdain"],
+      "bounds": {
+        "south": -1.2344945466384503,
+        "west": -7.890011782546688,
+        "north": -1.2344674154864614,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-north-plus-1e-9",
+      "cellId": "-45501:-292703",
+      "canonicalHex": "0x3c077b0e441e",
+      "base32": "1W0XXGWH0YA",
+      "words": ["deaf", "infant", "apron", "disdain"],
+      "bounds": {
+        "south": -1.2344945466384503,
+        "west": -7.890011782546688,
+        "north": -1.2344674154864614,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-west-minus-1e-9",
+      "cellId": "-45502:-292704",
+      "canonicalHex": "0x3c077b0e4419",
+      "base32": "1W0XXGWH0S$",
+      "words": ["deaf", "infant", "apron", "direct"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890038738238235,
+        "north": -1.23449454663845,
+        "east": -7.890011782546689
+      }
+    },
+    {
+      "label": "negative-cell-west",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-west-plus-1e-9",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-east-minus-1e-9",
+      "cellId": "-45502:-292703",
+      "canonicalHex": "0x3c077b0e441b",
+      "base32": "1W0XXGWH0VH",
+      "words": ["deaf", "infant", "apron", "disarm"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.890011782546688,
+        "north": -1.23449454663845,
+        "east": -7.889984826855143
+      }
+    },
+    {
+      "label": "negative-cell-east",
+      "cellId": "-45502:-292702",
+      "canonicalHex": "0x3c077b0e4431",
+      "base32": "1W0XXGWH1H0",
+      "words": ["deaf", "infant", "apron", "dobbin"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.889984826855143,
+        "north": -1.23449454663845,
+        "east": -7.889957871163597
+      }
+    },
+    {
+      "label": "negative-cell-east-plus-1e-9",
+      "cellId": "-45502:-292702",
+      "canonicalHex": "0x3c077b0e4431",
+      "base32": "1W0XXGWH1H0",
+      "words": ["deaf", "infant", "apron", "dobbin"],
+      "bounds": {
+        "south": -1.2345216777904389,
+        "west": -7.889984826855143,
+        "north": -1.23449454663845,
+        "east": -7.889957871163597
+      }
+    },
+    {
+      "label": "antimeridian-east",
+      "cellId": "0:6679169",
+      "canonicalHex": "0xb49ba736000f",
+      "base32": "5MKEKKC00F9",
+      "words": ["punch", "recycle", "crazy", "abroad"],
+      "bounds": {
+        "south": 0,
+        "west": 179.99999319232285,
+        "north": 0.00002713115198871344,
+        "east": 180.00002014178216
+      }
+    },
+    {
+      "label": "antimeridian-west",
+      "cellId": "0:-6679170",
+      "canonicalHex": "0x141105140005",
+      "base32": "0M242H8005N",
+      "words": ["awesome", "asgard", "awash", "abet"],
+      "bounds": {
+        "south": 0,
+        "west": -180.00002014178216,
+        "north": 0.00002713115198871344,
+        "east": -179.99999319232285
+      }
+    },
+    {
+      "label": "max-row",
+      "cellId": "3316482:0",
+      "canonicalHex": "0x7866bcd88019",
+      "base32": "3RCTYDH00SB",
+      "words": ["inject", "half", "suckle", "acclaim"],
+      "bounds": {
+        "south": 89.97997720983233,
+        "west": 0,
+        "north": 89.98000434098432,
+        "east": 0.05694906079573115
+      }
+    },
+    {
+      "label": "min-row",
+      "cellId": "-3316483:0",
+      "canonicalHex": "0x2822a8888008",
+      "base32": "184AM8H0089",
+      "words": ["cancer", "catwalk", "license", "ablaze"],
+      "bounds": {
+        "south": -89.98000434098431,
+        "west": 0,
+        "north": -89.97997720983231,
+        "east": 0.05694906079573115
+      }
+    },
+    {
+      "label": "abuja-district-south-minus",
+      "cellId": "333052:274660",
+      "canonicalHex": "0x3cdd13df757d",
+      "base32": "1WVM9XYXBXA",
+      "words": ["default", "snively", "terrain", "fiber"],
+      "bounds": {
+        "south": 9.036084432144989,
+        "west": 7.494480466842452,
+        "north": 9.036111563296977,
+        "east": 7.494507753234598
+      }
+    },
+    {
+      "label": "abuja-district-south",
+      "cellId": "333053:274660",
+      "canonicalHex": "0x3cdd168a2428",
+      "base32": "1WVMB8M918Y",
+      "words": ["default", "snuck", "locked", "ditch"],
+      "bounds": {
+        "south": 9.036111563296977,
+        "west": 7.494480466842452,
+        "north": 9.036138694448965,
+        "east": 7.494507753234598
+      }
+    },
+    {
+      "label": "abuja-district-west-minus",
+      "cellId": "333854:271741",
+      "canonicalHex": "0x3cdd14beb6ab",
+      "base32": "1WVMABXDNBF",
+      "words": ["default", "snob", "rework", "gusto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.4154008917697425,
+        "north": 9.057870747191926,
+        "east": 7.41542818025728
+      }
+    },
+    {
+      "label": "abuja-district-west",
+      "cellId": "333854:271742",
+      "canonicalHex": "0x3cdd16141001",
+      "base32": "1WVMB184017",
+      "words": ["default", "snuck", "awesome", "abalone"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.41542818025728,
+        "north": 9.057870747191926,
+        "east": 7.415455468744817
+      }
+    },
+    {
+      "label": "abuja-block-south-minus",
+      "cellId": "333852:274660",
+      "canonicalHex": "0x3cdd169e257d",
+      "base32": "1WVMB9W9BXP",
+      "words": ["default", "snuck", "noxious", "fiber"],
+      "bounds": {
+        "south": 9.05778935373596,
+        "west": 7.495055986890008,
+        "north": 9.057816484887947,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-block-south",
+      "cellId": "333853:274660",
+      "canonicalHex": "0x3cdd169e3428",
+      "base32": "1WVMB9WD18D",
+      "words": ["default", "snuck", "nozzle", "ditch"],
+      "bounds": {
+        "south": 9.057816484887947,
+        "west": 7.495055986890008,
+        "north": 9.057843616039936,
+        "east": 7.495083275377545
+      }
+    },
+    {
+      "label": "abuja-block-west-minus",
+      "cellId": "333854:274621",
+      "canonicalHex": "0x3cdd169e16ab",
+      "base32": "1WVMB9W5NBB",
+      "words": ["default", "snuck", "nowhere", "gusto"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.493991735876068,
+        "north": 9.057870747191926,
+        "east": 7.494019024363605
+      }
+    },
+    {
+      "label": "abuja-block-west",
+      "cellId": "333854:274622",
+      "canonicalHex": "0x3cdd169e3001",
+      "base32": "1WVMB9WC010",
+      "words": ["default", "snuck", "nozzle", "abalone"],
+      "bounds": {
+        "south": 9.057843616039937,
+        "west": 7.494019024363604,
+        "north": 9.057870747191926,
+        "east": 7.494046312851141
+      }
+    }
+  ],
+  "normalisation": [
+    {
+      "kind": "words",
+      "value": "\tDEFAULT  snuck-nozzle\nditto\r\n",
+      "cellId": "333854:274660"
+    },
+    {
+      "kind": "words",
+      "value": "default\u00a0snuck\u2003nozzle ditto",
+      "cellId": "333854:274660"
+    },
+    {
+      "kind": "base32",
+      "value": "\u00a01wvm-b9wd-19q\r\n",
+      "cellId": "333854:274660"
+    },
+    {
+      "kind": "base32",
+      "value": "1WVMB\u00a09WD1-9Q",
+      "cellId": "333854:274660"
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "words",
+      "value": "deliver sonic object",
+      "code": "invalid-word-count"
+    },
+    {
+      "kind": "words",
+      "value": "deliver sonic object notaword",
+      "code": "unknown-word"
+    },
+    {
+      "kind": "words",
+      "value": "deliver sonic object samurai",
+      "code": "unsupported-version"
+    },
+    {
+      "kind": "base32",
+      "value": "1WVMB9WD19",
+      "code": "invalid-base32-length"
+    },
+    {
+      "kind": "base32",
+      "value": "1WVMB9WD1U0",
+      "code": "invalid-base32-symbol"
+    },
+    {
+      "kind": "base32",
+      "value": "8WVMB9WD19Q",
+      "code": "invalid-base32-canonical"
+    },
+    {
+      "kind": "base32",
+      "value": "1WVMB9WD19A",
+      "code": "invalid-check-character"
+    },
+    {
+      "kind": "cell",
+      "value": "3316483:0",
+      "code": "row-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "3316482:6679169",
+      "code": "column-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "0:6679170",
+      "code": "column-out-of-range"
+    },
+    {
+      "kind": "cell",
+      "value": "03:1",
+      "code": "invalid-cell-id"
+    }
+  ]
+}

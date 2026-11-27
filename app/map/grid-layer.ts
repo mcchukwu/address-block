@@ -1,0 +1,192 @@
+import {
+  splitBoundsAtAntimeridian,
+  type CellId,
+  type GridBounds,
+} from "#spec/grid";
+import { gridLinesForBounds } from "#spec/grid-lines";
+import { boundsContain } from "./cell-view";
+import {
+  cellPath,
+  cellRing,
+  expandBounds,
+  toMultiLineString,
+} from "./grid-geometry";
+import {
+  gridStyleFor,
+  hoverStyleFor,
+  selectedStyleFor,
+} from "./grid-styles";
+import type { MapType } from "./types";
+
+export class GridLayer {
+  private readonly data = new google.maps.Data();
+  private gridFeature: google.maps.Data.Feature | null = null;
+  private selectedFeature: google.maps.Data.Feature | null = null;
+  private hoverPolygon: google.maps.Polygon | null = null;
+  private selectedCell: CellId | null = null;
+  private hoveredCell: CellId | null = null;
+  private visible: boolean;
+  private mapType: MapType;
+  private readonly zoomThreshold: number;
+  private lastParts: GridBounds[] = [];
+  private lastZoom = 0;
+  private drawnParts: GridBounds[] = [];
+  private drawnZoom = 0;
+
+  constructor(
+    private readonly map: google.maps.Map,
+    options: { zoomThreshold: number; visible: boolean; mapType: MapType },
+  ) {
+    this.visible = options.visible;
+    this.mapType = options.mapType;
+    this.zoomThreshold = options.zoomThreshold;
+    this.data.setStyle(gridStyleFor(this.mapType));
+    this.data.setMap(this.map);
+  }
+  public setVisible(visible: boolean): void {
+    this.visible = visible;
+    this.refresh();
+  }
+  public setMapType(type: MapType): void {
+    this.mapType = type;
+    this.refresh();
+  }
+  public setSelectedCell(cell: CellId | null): void {
+    this.selectedCell = cell;
+    this.rebuildSelected();
+  }
+  public setHoveredCell(cell: CellId | null): void {
+    if (cell === this.hoveredCell) {
+      return;
+    }
+    this.hoveredCell = cell;
+    if (!cell || !this.gridIsVisible()) {
+      this.clearHover();
+      return;
+    }
+    const path = cellPath(cell);
+    if (!this.hoverPolygon) {
+      this.hoverPolygon = new google.maps.Polygon({
+        map: this.map,
+        paths: path,
+        ...hoverStyleFor(this.mapType),
+      });
+      return;
+    }
+    this.hoverPolygon.setPaths(path);
+    this.hoverPolygon.setOptions(hoverStyleFor(this.mapType));
+    this.hoverPolygon.setMap(this.map);
+  }
+  public update(bounds: GridBounds, zoom: number, mapType: MapType): void {
+    this.lastParts = splitBoundsAtAntimeridian(bounds);
+    this.lastZoom = zoom;
+    this.mapType = mapType;
+    this.refresh();
+  }
+  public destroy(): void {
+    this.data.setMap(null);
+    this.hoverPolygon?.setMap(null);
+    this.hoverPolygon = null;
+    this.gridFeature = null;
+    this.selectedFeature = null;
+    this.drawnParts = [];
+  }
+  private refresh(): void {
+    if (!this.gridIsVisible()) {
+      this.data.setMap(null);
+      this.clearHover();
+      return;
+    }
+    this.data.setMap(this.map);
+    this.data.setStyle(gridStyleFor(this.mapType));
+    this.hoverPolygon?.setOptions(hoverStyleFor(this.mapType));
+    if (this.selectedFeature) {
+      this.data.overrideStyle(
+        this.selectedFeature,
+        selectedStyleFor(this.mapType),
+      );
+    }
+    if (this.needsRebuild()) {
+      this.rebuildGrid();
+    }
+  }
+  private needsRebuild(): boolean {
+    if (
+      this.gridFeature === null ||
+      this.drawnZoom !== this.lastZoom ||
+      this.drawnParts.length === 0
+    ) {
+      return true;
+    }
+    return !this.lastParts.every((part) =>
+      this.drawnParts.some((drawn) => boundsContain(drawn, part)),
+    );
+  }
+  private rebuildGrid(): void {
+    if (this.gridFeature) {
+      this.data.remove(this.gridFeature);
+      this.gridFeature = null;
+    }
+    const expanded = this.lastParts.map(expandBounds);
+    const coordinates = toMultiLineString(
+      expanded.map((part) => gridLinesForBounds(part)),
+    );
+    if (coordinates.length === 0) {
+      return;
+    }
+    const added = this.data.addGeoJson({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "grid",
+          properties: {},
+          geometry: { type: "MultiLineString", coordinates },
+        },
+      ],
+    });
+    this.gridFeature = added[0] ?? null;
+    if (this.gridFeature) {
+      this.drawnParts = expanded;
+      this.drawnZoom = this.lastZoom;
+    }
+  }
+  private rebuildSelected(): void {
+    if (this.selectedFeature) {
+      this.data.remove(this.selectedFeature);
+      this.selectedFeature = null;
+    }
+    if (!this.selectedCell) {
+      return;
+    }
+    const added = this.data.addGeoJson({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "selected-cell",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [cellRing(this.selectedCell)] },
+        },
+      ],
+    });
+    this.selectedFeature = added[0] ?? null;
+    if (this.selectedFeature) {
+      this.data.overrideStyle(
+        this.selectedFeature,
+        selectedStyleFor(this.mapType),
+      );
+    }
+  }
+  private clearHover(): void {
+    this.hoveredCell = null;
+    this.hoverPolygon?.setMap(null);
+  }
+  private gridIsVisible(): boolean {
+    return (
+      this.visible &&
+      this.lastZoom >= this.zoomThreshold &&
+      this.lastParts.length > 0
+    );
+  }
+}

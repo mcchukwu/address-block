@@ -1,0 +1,130 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Feature {
+  type: "Feature";
+  id: string;
+  geometry: { type: string; coordinates: number[][][] };
+}
+
+interface MapStats {
+  mounts: Array<{ lat: number; lng: number; zoom: number; mapId: string }>;
+  centers: Array<{ lat: number; lng: number }>;
+}
+
+interface GridLog {
+  grid: Feature | null;
+  selected: Feature | null;
+  hover: Feature | null;
+  style: { strokeColor?: string; strokeWeight?: number } | null;
+  selectedStyle: { strokeColor?: string; strokeWeight?: number } | null;
+  hoverStyle: {
+    fillColor?: string;
+    fillOpacity?: number;
+    strokeColor?: string;
+    strokeWeight?: number;
+  } | null;
+  hoverPoint: { lat: number; lng: number } | null;
+  clickPoint: { lat: number; lng: number } | null;
+  visible: boolean;
+  gridAdds: number;
+  draws: number;
+}
+
+declare global {
+  interface Window {
+    __map: {
+      panTo: (lat: number, lng: number) => void;
+      clickAt: (lat: number, lng: number) => void;
+      setZoom: (zoom: number) => void;
+      setMapType: (type: string) => void;
+      getZoom: () => number | null;
+      getCenter: () => { lat: number; lng: number } | null;
+      dragStart: () => void;
+      mounts: () => MapStats["mounts"];
+    };
+    __mapStats: MapStats;
+    __gridLog: GridLog;
+  }
+}
+
+const googleMapsStub = readFileSync(
+  join(process.cwd(), "e2e", "google-maps.stub.js"),
+  "utf8",
+);
+
+async function stubGoogleMaps(page: Page): Promise<void> {
+  await page.route("https://maps.googleapis.com/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: googleMapsStub,
+    }),
+  );
+}
+
+export async function openMap(page: Page): Promise<void> {
+  await stubGoogleMaps(page);
+  await page.goto("/");
+  await expect(page.getByTestId("map-host")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .toBe(true);
+}
+
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+export async function expectNoAxeViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).analyze();
+  const details = results.violations
+    .flatMap((violation) =>
+      violation.nodes.map(
+        (node) => `${violation.id}: ${node.target.join(" ")}`,
+      ),
+    )
+    .join("\n");
+  expect(results.violations.map((violation) => violation.id), details).toEqual(
+    [],
+  );
+}
+
+export async function expectTouchTargets(
+  page: Page,
+  minimum = 44,
+): Promise<void> {
+  const undersized = await page.evaluate((min) => {
+    const selector =
+      'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
+    const offenders: string[] = [];
+    for (const element of Array.from(
+      document.querySelectorAll<HTMLElement>(selector),
+    )) {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        rect.width === 0 ||
+        rect.height === 0
+      ) {
+        continue;
+      }
+      if (rect.width < min || rect.height < min) {
+        offenders.push(
+          `${element.tagName.toLowerCase()} ${element.textContent?.trim().slice(0, 30) ?? ""} ${Math.round(rect.width)}x${Math.round(rect.height)}`,
+        );
+      }
+    }
+    return offenders;
+  }, minimum);
+  expect(undersized, `Touch targets below ${minimum}px`).toEqual([]);
+}
