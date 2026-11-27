@@ -63,8 +63,8 @@ domain:
 
 | Measure | Value |
 | --- | ---: |
-| Smallest overlap | `4.074e-8°` |
-| Largest overlap | `0.0319623506123321°` at row `3,315,712` (about `89.96°`) |
+| Smallest overlap | `4.074e-8°` at row `392,192` (about `4.5 mm`) |
+| Largest overlap | `0.0319623506123321°` at row `3,315,712` (about `89.96°`, about `2.55 m`) |
 | Equator overlap | `0.0000136153543°` (about `1.52 m`) |
 
 The exact membership and the two edge cells are asserted by

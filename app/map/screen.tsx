@@ -71,6 +71,7 @@ export function MapScreen({ code }: { code?: string }) {
       .then(() => {
         if (disposed) {
           map.destroy();
+          host.replaceChildren();
           return;
         }
         map.setGridVisible(true);
@@ -83,6 +84,7 @@ export function MapScreen({ code }: { code?: string }) {
       offIdle();
       offClick();
       map.destroy();
+      host.replaceChildren();
       setAdapter(null);
     };
   }, []);

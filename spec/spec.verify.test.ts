@@ -18,6 +18,7 @@ import {
   cellIdFor,
   GRID_BAND_ROWS,
   GRID_MAX_ROW,
+  GRID_MIN_ROW,
   GRID_ROW_DEGREES,
   GRID_TABLE_SHA256,
   snapToGrid,
@@ -205,6 +206,16 @@ describe("grid conformance", () => {
       if (measurement.overlapDegrees > maximum.overlapDegrees) {
         maximum = measurement;
       }
+    }
+    for (let band = 1; band < bands.length; band++) {
+      const row = -band * GRID_BAND_ROWS;
+      if (row < GRID_MIN_ROW) {
+        break;
+      }
+      const measurement = seamMeasurementForRow(row);
+      expect(measurement.west.west).toBeLessThan(-180);
+      expect(measurement.east.east).toBeGreaterThan(180);
+      expect(measurement.overlapDegrees).toBeGreaterThan(0);
     }
     expect(maximum.row).toBe(3_315_712);
     expect(maximum.overlapDegrees).toBeCloseTo(0.0319623506123321, 12);
