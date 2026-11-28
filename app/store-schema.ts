@@ -1,5 +1,6 @@
 import { cellCenterFor, cellIdFor, type CellId } from "#spec/grid";
 import { toMapType, type LatLng, type MapType } from "./map/types";
+import { normalizeSavedPlaces, type SavedPlace } from "./saved-places";
 
 export type MotionPreference = "system" | "reduced" | "full";
 export type ControlSide = "left" | "right";
@@ -27,9 +28,10 @@ export interface PersistedState {
   settings: Settings;
   selectedCell: CellId | null;
   camera: AppCamera | null;
+  saved: SavedPlace[];
 }
 
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 
 function defaultSettings(): Settings {
   return {
@@ -45,7 +47,12 @@ function defaultSettings(): Settings {
 }
 
 export function defaultPersistedState(): PersistedState {
-  return { settings: defaultSettings(), selectedCell: null, camera: null };
+  return {
+    settings: defaultSettings(),
+    selectedCell: null,
+    camera: null,
+    saved: [],
+  };
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -145,6 +152,7 @@ export function normalizePersisted(value: unknown): PersistedState {
     },
     selectedCell: asCell(source.selectedCell),
     camera: asCamera(source.camera),
+    saved: normalizeSavedPlaces(source.saved),
   };
 }
 
@@ -167,6 +175,7 @@ export function migratePersisted(
       },
       selectedCell: source.selectedCell,
       camera: { center: source.center, zoom: source.zoom },
+      saved: source.saved,
     });
   }
   return normalizePersisted(value);

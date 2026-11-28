@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encodeCellAddress } from "../spec/address-2";
+import { cellIdFor } from "../spec/grid-2";
 
 const STORE_KEY = "address-block:store";
+const CELL = "333854:274662";
+const CELL_NAME = encodeCellAddress(CELL).words.join(".");
+
+function cellAt(index: number): string {
+  return cellIdFor({ lat: 6.6 + index * 0.0001, lng: 3.3 });
+}
 
 interface FakeStorage {
   values: Map<string, string>;
@@ -33,11 +41,13 @@ function snapshot(state: {
   settings: unknown;
   selectedCell: unknown;
   camera: unknown;
+  saved: unknown;
 }) {
   return {
     settings: state.settings,
     selectedCell: state.selectedCell,
     camera: state.camera,
+    saved: state.saved,
   };
 }
 
@@ -54,6 +64,7 @@ const defaults = {
   },
   selectedCell: null,
   camera: null,
+  saved: [],
 };
 
 describe("app store", () => {
@@ -101,6 +112,7 @@ describe("app store", () => {
       },
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
+      saved: [],
     });
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
@@ -115,6 +127,7 @@ describe("app store", () => {
       },
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
+      saved: [],
     });
   });
 
@@ -196,6 +209,7 @@ describe("app store", () => {
       center: { lat: 6.5, lng: 3.3 },
       zoom: 18,
     });
+    useAppStore.getState().savePlace(CELL);
 
     useAppStore.getState().resetSettings();
 
@@ -203,6 +217,7 @@ describe("app store", () => {
       ...defaults,
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5, lng: 3.3 }, zoom: 18 },
+      saved: [{ cell: CELL, name: CELL_NAME }],
     });
   });
 
@@ -240,6 +255,111 @@ describe("app store", () => {
       },
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 19 },
+      saved: [],
     });
+  });
+
+  it("saves a cell under its address words", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    useAppStore.getState().savePlace(CELL);
+
+    expect(useAppStore.getState().saved).toEqual([
+      { cell: CELL, name: CELL_NAME },
+    ]);
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.saved).toEqual([{ cell: CELL, name: CELL_NAME }]);
+  });
+
+  it("renames a saved place", async () => {
+    const { useAppStore, storage } = await loadStore();
+    useAppStore.getState().savePlace(CELL);
+
+    useAppStore.getState().renamePlace(CELL, "  Home  ");
+
+    expect(useAppStore.getState().saved).toEqual([
+      { cell: CELL, name: "Home" },
+    ]);
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.saved).toEqual([{ cell: CELL, name: "Home" }]);
+  });
+
+  it("removes a saved place", async () => {
+    const { useAppStore, storage } = await loadStore();
+    useAppStore.getState().savePlace(CELL);
+
+    useAppStore.getState().removePlace(CELL);
+
+    expect(useAppStore.getState().saved).toEqual([]);
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.saved).toEqual([]);
+  });
+
+  it("does not save the same cell twice or reset its name", async () => {
+    const { useAppStore } = await loadStore();
+    useAppStore.getState().savePlace(CELL);
+    useAppStore.getState().renamePlace(CELL, "Home");
+
+    useAppStore.getState().savePlace(CELL);
+
+    expect(useAppStore.getState().saved).toEqual([
+      { cell: CELL, name: "Home" },
+    ]);
+  });
+
+  it("stops saving at the cap of 200 places", async () => {
+    const { useAppStore, storage } = await loadStore();
+    const cells = Array.from({ length: 201 }, (_, index) => cellAt(index));
+
+    for (const cell of cells) {
+      useAppStore.getState().savePlace(cell);
+    }
+
+    const saved = useAppStore.getState().saved;
+    expect(saved).toHaveLength(200);
+    expect(new Set(saved.map((place) => place.cell)).size).toBe(200);
+    expect(saved.some((place) => place.cell === cells[200])).toBe(false);
+    expect(
+      JSON.parse(storage.values.get(STORE_KEY) ?? "{}").state.saved,
+    ).toHaveLength(200);
+  });
+
+  it("loads saved places back from storage", async () => {
+    const { useAppStore, storage } = await loadStore();
+    useAppStore.getState().savePlace(CELL);
+    useAppStore.getState().renamePlace(CELL, "Home");
+
+    vi.resetModules();
+    const reloaded = await loadStore(Object.fromEntries(storage.values));
+
+    expect(reloaded.useAppStore.getState().saved).toEqual([
+      { cell: CELL, name: "Home" },
+    ]);
+  });
+
+  it("drops duplicate and invalid saved places from storage", async () => {
+    const other = cellIdFor({ lat: 6.7, lng: 3.4 });
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({
+        version: 2,
+        state: {
+          ...defaults,
+          saved: [
+            { cell: CELL, name: "Home" },
+            { cell: CELL, name: "Duplicate" },
+            { cell: "not-a-cell", name: "Broken" },
+            { cell: other, name: "   " },
+          ],
+        },
+      }),
+    });
+
+    expect(useAppStore.getState().saved).toEqual([
+      { cell: CELL, name: "Home" },
+      {
+        cell: other,
+        name: encodeCellAddress(other).words.join("."),
+      },
+    ]);
   });
 });

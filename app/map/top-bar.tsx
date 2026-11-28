@@ -1,4 +1,5 @@
 import { brand } from "../brand";
+import { SavedPlacesControl } from "../saved/saved-control";
 import { SettingsControl } from "../settings/settings-control";
 
 export function TopBar() {
@@ -13,7 +14,10 @@ export function TopBar() {
       >
         {brand.name}
       </a>
-      <SettingsControl />
+      <div className="flex items-center gap-1">
+        <SavedPlacesControl />
+        <SettingsControl />
+      </div>
     </header>
   );
 }

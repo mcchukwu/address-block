@@ -18,7 +18,7 @@ import {
   DrawerTrigger,
 } from "@/ui/drawer";
 import { SettingsBody } from "./settings-body";
-import { useWideScreen } from "./use-wide-screen";
+import { useWideScreen } from "../use-wide-screen";
 
 const DESCRIPTION = "Changes apply right away and stay on this device.";
 

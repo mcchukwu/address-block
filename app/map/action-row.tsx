@@ -6,6 +6,7 @@ import { brand } from "../brand";
 import { addressFor } from "./cell-address";
 import { DirectionsMenu } from "./directions-menu";
 import { MoreMenu } from "./more-menu";
+import { SaveToggle } from "./save-toggle";
 import { ShareMenu } from "./share-menu";
 import { cellAddressUrl, coordinatesText, shortCodeFor } from "./share-links";
 
@@ -94,6 +95,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
       ) : (
         <ShareMenu url={url} words={words} onCopyLink={copyLink} />
       )}
+      <SaveToggle cell={cell} onNotice={setNotice} />
       <MoreMenu
         words={words}
         qrUrl={url}

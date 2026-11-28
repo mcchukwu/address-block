@@ -1,10 +1,16 @@
 import { create } from "zustand";
+import type { CellId } from "#spec/grid";
 import {
   persist,
   type PersistStorage,
   type StorageValue,
 } from "zustand/middleware";
 import type { MapType } from "./map/types";
+import {
+  addSavedPlace,
+  removeSavedPlace,
+  renameSavedPlace,
+} from "./saved-places";
 import {
   STORE_VERSION,
   defaultPersistedState,
@@ -31,6 +37,9 @@ export interface AppState extends PersistedState {
   resetSettings: () => void;
   rememberSelection: (cell: PersistedState["selectedCell"]) => void;
   rememberCamera: (camera: AppCamera) => void;
+  savePlace: (cell: CellId) => void;
+  renamePlace: (cell: CellId, name: string) => void;
+  removePlace: (cell: CellId) => void;
 }
 
 function readRaw(key: string): string | null {
@@ -144,6 +153,12 @@ export const useAppStore = create<AppState>()(
         set((state) =>
           sameCamera(state.camera, camera) ? state : { camera },
         ),
+      savePlace: (cell) =>
+        set((state) => ({ saved: addSavedPlace(state.saved, cell) })),
+      renamePlace: (cell, name) =>
+        set((state) => ({ saved: renameSavedPlace(state.saved, cell, name) })),
+      removePlace: (cell) =>
+        set((state) => ({ saved: removeSavedPlace(state.saved, cell) })),
     }),
     {
       name: STORE_KEY,
@@ -153,6 +168,7 @@ export const useAppStore = create<AppState>()(
         settings: state.settings,
         selectedCell: state.selectedCell,
         camera: state.camera,
+        saved: state.saved,
       }),
       migrate: migratePersisted,
       merge: (persisted, current) =>
