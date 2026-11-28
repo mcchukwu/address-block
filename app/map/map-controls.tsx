@@ -13,7 +13,8 @@ import type {
   MapControlName,
   MapControlSetting,
 } from "../store-schema";
-import { MAP_TYPES, toMapType, type MapType } from "./types";
+import { LocateControl } from "./locate-control";
+import { MAP_TYPES, toMapType, type LatLng, type MapType } from "./types";
 
 const SIDE_CLASS: Record<ControlSide, string> = {
   left: "left-[calc(1rem_+_env(safe-area-inset-left))]",
@@ -29,6 +30,7 @@ interface MapControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onMapTypeChange: (type: MapType) => void;
+  onLocate: (position: LatLng) => void;
 }
 
 export function MapControls({
@@ -37,6 +39,7 @@ export function MapControls({
   onZoomIn,
   onZoomOut,
   onMapTypeChange,
+  onLocate,
 }: MapControlsProps) {
   const sides: readonly ControlSide[] = ["left", "right"];
 
@@ -51,7 +54,8 @@ export function MapControls({
         const zoom = controls.zoom.visible && controls.zoom.side === side;
         const mapTypeControl =
           controls.mapType.visible && controls.mapType.side === side;
-        if (!zoom && !mapTypeControl) {
+        const locate = side === "right";
+        if (!zoom && !mapTypeControl && !locate) {
           return null;
         }
         return (
@@ -134,6 +138,11 @@ export function MapControls({
                     </DropdownMenuRadioGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              </div>
+            ) : null}
+            {locate ? (
+              <div className={cn("flex", CONTROL_CLASS)}>
+                <LocateControl onLocated={onLocate} />
               </div>
             ) : null}
           </div>

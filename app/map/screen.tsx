@@ -27,7 +27,7 @@ import { useGoogleMap } from "./use-google-map";
 import { useMapTheme } from "./use-map-theme";
 import { useSelectionPulse } from "./use-selection-pulse";
 import { useSelectionUrl } from "./use-selection-url";
-import type { MapFailureKind } from "./types";
+import type { LatLng, MapFailureKind } from "./types";
 
 const FAILURE_COPY: Record<MapFailureKind, string> = {
   "missing-key": "The map key is missing. The map cannot be shown.",
@@ -127,6 +127,12 @@ export function MapScreen({ code }: { code?: string }) {
     }
   }
 
+  function locateAt(position: LatLng): void {
+    const cell = cellIdFor(position);
+    selection.selectCell(cell);
+    adapter?.animateTo(cellCenterFor(cell), EDGE_NUDGE_DURATION_MS);
+  }
+
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <h1 className="sr-only">Map</h1>
@@ -171,6 +177,7 @@ export function MapScreen({ code }: { code?: string }) {
           onZoomIn={() => adapter.zoomBy(1)}
           onZoomOut={() => adapter.zoomBy(-1)}
           onMapTypeChange={(type) => adapter.setMapType(type)}
+          onLocate={locateAt}
         />
       ) : null}
       <div className="pointer-events-none absolute top-[calc(7.5rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-20 [&>*]:pointer-events-auto md:top-[calc(4.75rem_+_env(safe-area-inset-top))] md:left-auto md:right-[calc(1rem_+_env(safe-area-inset-right))]">
