@@ -1,25 +1,14 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { encodeCellAddress, type CellAddress } from "#spec/address";
 import type { CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
+import { addressFor } from "./cell-address";
 
 const COPY_FEEDBACK_MS = 1500;
 
 interface AddressBoxProps {
   selectedCell: CellId | null;
   invalidCode: boolean;
-}
-
-function addressFor(cell: CellId | null): CellAddress | null {
-  if (cell === null) {
-    return null;
-  }
-  try {
-    return encodeCellAddress(cell);
-  } catch {
-    return null;
-  }
 }
 
 export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {

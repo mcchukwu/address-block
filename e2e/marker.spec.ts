@@ -155,10 +155,12 @@ test("the marker appears whenever the grid is hidden", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("switch", { name: "Show grid" }).click();
   await page.keyboard.press("Escape");
+  await expect(page.getByTestId("settings-panel")).toBeHidden();
   await expect(marker(page)).toBeVisible();
 
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("switch", { name: "Show grid" }).click();
   await page.keyboard.press("Escape");
+  await expect(page.getByTestId("settings-panel")).toBeHidden();
   await expect(marker(page)).toHaveCount(0);
 });

@@ -30,6 +30,9 @@
   --hover: oklch(0.94 0.008 150);
   --selected: var(--accent);
 
+  --qr-foreground: oklch(0.14 0 0);
+  --qr-background: oklch(1 0 0);
+
   --map-grid-roadmap: rgba(15, 23, 42, 0.16);
   --map-hover-fill-roadmap: rgba(15, 23, 42, 0.14);
   --map-hover-stroke-roadmap: rgba(15, 23, 42, 0.55);

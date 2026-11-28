@@ -1,4 +1,5 @@
 import type { CellId } from "#spec/grid";
+import { ActionRow } from "./action-row";
 import { AddressBox } from "./address-box";
 import { TopBar } from "./top-bar";
 
@@ -29,7 +30,9 @@ export function MapChrome({ selectedCell, invalidCode }: MapChromeProps) {
             role="group"
             aria-label="Actions"
             className="mt-2 empty:hidden"
-          />
+          >
+            <ActionRow selectedCell={selectedCell} />
+          </div>
         </nav>
       </div>
     </>

@@ -125,7 +125,9 @@ test.describe("layout", () => {
     await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(
       0,
     );
-    await expect(page.getByTestId("action-row")).toBeEmpty();
+    await expect(page.getByTestId("action-row")).not.toBeEmpty();
+    await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "More actions" })).toBeVisible();
   });
 
   test("copy morphs the icon to a check and back with an announcement", async ({
