@@ -8,13 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+import { ActionSheet, ActionSheetButton } from "./action-sheet";
 import { CellQrCode } from "./cell-qr-code";
 
 interface MoreMenuProps {
@@ -37,57 +31,68 @@ export function MoreMenu({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <ActionSheet
+        title="More actions"
+        description="Copy, share or show this cell."
+        trigger={
           <Button
             ref={triggerRef}
             type="button"
             variant="outline"
             size="lg"
-            className="min-h-11 gap-2 px-3"
+            className="min-h-11 w-full gap-2 px-0"
             aria-label="More actions"
             data-testid="more-action"
           >
             <Ellipsis aria-hidden="true" />
-            More
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuItem
-            className="min-h-11 gap-2"
-            onSelect={onCopyLink}
-            data-testid="more-copy-link"
-          >
-            <Copy aria-hidden="true" />
-            Copy link
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="min-h-11 gap-2"
-            onSelect={onCopyCoordinates}
-            data-testid="more-copy-coordinates"
-          >
-            <MapPin aria-hidden="true" />
-            Copy coordinates
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="min-h-11 gap-2"
-            onSelect={onCopyShortCode}
-            data-testid="more-copy-short-code"
-          >
-            <Hash aria-hidden="true" />
-            Copy short code
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="min-h-11 gap-2"
-            onSelect={() => setQrOpen(true)}
-            data-testid="more-qr"
-          >
-            <QrCode aria-hidden="true" />
-            QR code
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      >
+        {(close) => (
+          <>
+            <ActionSheetButton
+              data-testid="more-copy-link"
+              onClick={() => {
+                onCopyLink();
+                close();
+              }}
+            >
+              <Copy aria-hidden="true" />
+              Copy link
+            </ActionSheetButton>
+            <ActionSheetButton
+              data-testid="more-copy-coordinates"
+              onClick={() => {
+                onCopyCoordinates();
+                close();
+              }}
+            >
+              <MapPin aria-hidden="true" />
+              Copy coordinates
+            </ActionSheetButton>
+            <ActionSheetButton
+              data-testid="more-copy-short-code"
+              onClick={() => {
+                onCopyShortCode();
+                close();
+              }}
+            >
+              <Hash aria-hidden="true" />
+              Copy short code
+            </ActionSheetButton>
+            <ActionSheetButton
+              data-testid="more-qr"
+              onClick={() => {
+                close();
+                window.setTimeout(() => setQrOpen(true), 0);
+              }}
+            >
+              <QrCode aria-hidden="true" />
+              QR code
+            </ActionSheetButton>
+          </>
+        )}
+      </ActionSheet>
 
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
         <DialogContent

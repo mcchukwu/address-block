@@ -1,12 +1,10 @@
 import { Link2, Share2 } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+  ActionSheet,
+  ActionSheetButton,
+  SHEET_ITEM,
+} from "./action-sheet";
 import { shareHref, type ShareNetwork } from "./share-links";
 
 const NETWORKS: ReadonlyArray<{ network: ShareNetwork; label: string }> = [
@@ -27,43 +25,54 @@ export function ShareMenu({ url, words, onCopyLink }: ShareMenuProps) {
   const message = { url, text: words };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionSheet
+      title="Share"
+      description="Send this cell to someone."
+      trigger={
         <Button
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11 gap-2 px-3"
+          className="min-h-11 w-full gap-2 px-0"
           aria-label="Share"
           data-testid="share-action"
         >
           <Share2 aria-hidden="true" />
-          Share
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        {NETWORKS.map(({ network, label }) => (
-          <DropdownMenuItem key={network} asChild className="min-h-11">
-            <a
-              href={shareHref(network, message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid={`share-${network}`}
+      }
+    >
+      {(close) => (
+        <>
+          {NETWORKS.map(({ network, label }) => (
+            <Button
+              key={network}
+              asChild
+              variant="ghost"
+              className={SHEET_ITEM}
             >
-              {label}
-            </a>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="min-h-11 gap-2"
-          onSelect={onCopyLink}
-          data-testid="share-copy-link"
-        >
-          <Link2 aria-hidden="true" />
-          Copy link
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+              <a
+                href={shareHref(network, message)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid={`share-${network}`}
+                onClick={close}
+              >
+                {label}
+              </a>
+            </Button>
+          ))}
+          <ActionSheetButton
+            data-testid="share-copy-link"
+            onClick={() => {
+              onCopyLink();
+              close();
+            }}
+          >
+            <Link2 aria-hidden="true" />
+            Copy link
+          </ActionSheetButton>
+        </>
+      )}
+    </ActionSheet>
   );
 }

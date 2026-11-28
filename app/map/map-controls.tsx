@@ -1,28 +1,17 @@
-import { Map as MapIcon, Minus, Plus } from "lucide-react";
+import type { ReactNode } from "react";
+import { Check, Map as MapIcon, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
 import type {
-  ControlSide,
   MapControlName,
   MapControlSetting,
 } from "../store-schema";
+import { ActionSheet, ActionSheetButton, SHEET_ITEM } from "./action-sheet";
 import { LocateControl } from "./locate-control";
-import { MAP_TYPES, toMapType, type LatLng, type MapType } from "./types";
-
-const SIDE_CLASS: Record<ControlSide, string> = {
-  left: "left-[calc(1rem_+_env(safe-area-inset-left))]",
-  right: "right-[calc(1rem_+_env(safe-area-inset-right))]",
-};
+import { MAP_TYPES, type LatLng, type MapType } from "./types";
 
 const CONTROL_CLASS =
-  "rounded-lg border border-border bg-card/95 p-1 shadow-panel backdrop-blur";
+  "pointer-events-auto flex w-[3.25rem] flex-col items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-panel";
 
 interface MapControlsProps {
   controls: Record<MapControlName, MapControlSetting>;
@@ -31,6 +20,7 @@ interface MapControlsProps {
   onZoomOut: () => void;
   onMapTypeChange: (type: MapType) => void;
   onLocate: (position: LatLng) => void;
+  indicator?: ReactNode;
 }
 
 export function MapControls({
@@ -40,114 +30,97 @@ export function MapControls({
   onZoomOut,
   onMapTypeChange,
   onLocate,
+  indicator,
 }: MapControlsProps) {
-  const sides: readonly ControlSide[] = ["left", "right"];
-
   return (
     <div
       data-testid="map-controls"
       role="group"
       aria-label="Map controls"
-      className="pointer-events-none absolute inset-0 z-20"
+      className={cn(
+        "absolute right-[calc(1rem_+_env(safe-area-inset-right))] bottom-[calc(var(--address-dock-height,9rem)_+_3rem_+_env(safe-area-inset-bottom))] z-20 xl:bottom-[calc(3rem_+_env(safe-area-inset-bottom))]",
+        CONTROL_CLASS,
+      )}
     >
-      {sides.map((side) => {
-        const zoom = controls.zoom.visible && controls.zoom.side === side;
-        const mapTypeControl =
-          controls.mapType.visible && controls.mapType.side === side;
-        const locate = side === "right";
-        if (!zoom && !mapTypeControl && !locate) {
-          return null;
-        }
-        return (
-          <div
-            key={side}
-            data-testid={`map-controls-${side}`}
-            data-side={side}
-            className={cn(
-              "pointer-events-auto absolute top-1/2 flex -translate-y-1/2 flex-col gap-2",
-              SIDE_CLASS[side],
-            )}
+      {indicator ? (
+        <div className="flex items-center justify-center">{indicator}</div>
+      ) : null}
+
+      {controls.zoom.visible ? (
+        <div
+          data-testid="map-control-zoom"
+          data-side={controls.zoom.side}
+          className="flex flex-col items-center gap-1"
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 hover:bg-foreground/10 hover:text-foreground"
+            aria-label="Zoom in"
+            onClick={onZoomIn}
           >
-            {zoom ? (
-              <div
-                data-testid="map-control-zoom"
-                data-side={side}
-                className={cn("flex flex-col gap-1", CONTROL_CLASS)}
+            <Plus aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 hover:bg-foreground/10 hover:text-foreground"
+            aria-label="Zoom out"
+            onClick={onZoomOut}
+          >
+            <Minus aria-hidden="true" />
+          </Button>
+        </div>
+      ) : null}
+
+      {controls.mapType.visible ? (
+        <div
+          data-testid="map-control-map-type-shell"
+          data-side={controls.mapType.side}
+          className="flex"
+        >
+          <ActionSheet
+            title="Map type"
+            description="Choose how the map is drawn."
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                data-testid="map-control-map-type"
+                data-side={controls.mapType.side}
+                className="size-11 hover:bg-foreground/10 hover:text-foreground"
+                aria-label="Map type"
               >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-11"
-                  aria-label="Zoom in"
-                  onClick={onZoomIn}
+                <MapIcon aria-hidden="true" />
+              </Button>
+            }
+          >
+            {(close) =>
+              MAP_TYPES.map((option) => (
+                <ActionSheetButton
+                  key={option.value}
+                  aria-pressed={option.value === mapType}
+                  className={cn(SHEET_ITEM, "justify-between")}
+                  onClick={() => {
+                    onMapTypeChange(option.value);
+                    close();
+                  }}
                 >
-                  <Plus aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-11"
-                  aria-label="Zoom out"
-                  onClick={onZoomOut}
-                >
-                  <Minus aria-hidden="true" />
-                </Button>
-              </div>
-            ) : null}
-            {mapTypeControl ? (
-              <div
-                data-testid="map-control-map-type-shell"
-                className={cn("flex", CONTROL_CLASS)}
-              >
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      data-testid="map-control-map-type"
-                      data-side={side}
-                      className="size-11"
-                      aria-label="Map type"
-                    >
-                      <MapIcon aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align={side === "left" ? "start" : "end"}
-                    sideOffset={8}
-                    className="w-40"
-                  >
-                    <DropdownMenuRadioGroup
-                      value={mapType}
-                      onValueChange={(value) =>
-                        onMapTypeChange(toMapType(value))
-                      }
-                    >
-                      {MAP_TYPES.map((option) => (
-                        <DropdownMenuRadioItem
-                          key={option.value}
-                          value={option.value}
-                          className="min-h-11"
-                        >
-                          {option.label}
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ) : null}
-            {locate ? (
-              <div className={cn("flex", CONTROL_CLASS)}>
-                <LocateControl onLocated={onLocate} />
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
+                  {option.label}
+                  {option.value === mapType ? (
+                    <Check aria-hidden="true" />
+                  ) : null}
+                </ActionSheetButton>
+              ))
+            }
+          </ActionSheet>
+        </div>
+      ) : null}
+
+      <LocateControl onLocated={onLocate} />
     </div>
   );
 }

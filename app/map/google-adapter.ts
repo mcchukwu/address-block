@@ -82,6 +82,7 @@ export class GoogleMapAdapter {
         streetViewControl: false,
         fullscreenControl: false,
         clickableIcons: false,
+        controlSize: 36,
       });
       this.map = map;
       this.mapType = toMapType(map.getMapTypeId());

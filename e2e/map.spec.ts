@@ -260,18 +260,84 @@ test("the map has no horizontal scroll, small targets or axe violations", async 
   await expectNoAxeViolations(page);
 });
 
-test("the panel leaves the map attribution strip clear", async ({ page }) => {
+test("the address overlay and controls stay clear of each other", async ({
+  page,
+}) => {
   await openMap(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const gap = await page.evaluate(() => {
-    const map = document
-      .querySelector<HTMLElement>('[data-testid="map-host"]')
-      ?.getBoundingClientRect();
-    const panel = document
-      .querySelector<HTMLElement>('[data-testid="address-panel"]')
-      ?.getBoundingClientRect();
-    return map && panel ? map.bottom - panel.bottom : -1;
+  const layout = await page.evaluate(() => {
+    const rect = (id: string) =>
+      document
+        .querySelector<HTMLElement>(`[data-testid="${id}"]`)
+        ?.getBoundingClientRect() ?? null;
+    const map = rect("map-host");
+    const panel = rect("address-panel");
+    const controls = rect("map-controls");
+    return map && panel && controls
+      ? {
+          mapBottom: map.bottom,
+          panelTop: panel.top,
+          panelBottom: panel.bottom,
+          controlsBottom: controls.bottom,
+        }
+      : null;
   });
-  expect(gap).toBeGreaterThanOrEqual(48);
+  if (!layout) throw new Error("missing layout box");
+  expect(layout.mapBottom).toBe(844);
+  expect(layout.panelBottom).toBeLessThanOrEqual(844);
+  expect(layout.controlsBottom).toBeLessThanOrEqual(layout.panelTop);
+});
+
+test("Google attribution moves above the address overlay", async ({ page }) => {
+  await openMap(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>(".map-host");
+    if (!host) throw new Error("no map host");
+    const logo = document.createElement("a");
+    logo.href = "https://maps.google.com/maps?ll=0,0";
+    logo.textContent = "Google";
+    logo.style.cssText =
+      "position:absolute;left:8px;bottom:0;height:14px;width:72px";
+    const legal = document.createElement("div");
+    legal.className = "gm-style-cc";
+    legal.textContent = "Map data";
+    legal.style.cssText =
+      "position:absolute;right:8px;bottom:0;height:14px;width:96px";
+    host.append(logo, legal);
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const logo = document.querySelector<HTMLElement>(
+          '.map-host a[href^="https://maps.google.com/maps"]',
+        );
+        return logo ? getComputedStyle(logo).transform : "none";
+      }),
+    )
+    .not.toBe("none");
+
+  const layout = await page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ??
+      null;
+    const logo = rect('.map-host a[href^="https://maps.google.com/maps"]');
+    const legal = rect(".map-host .gm-style-cc");
+    const dock = rect('[data-testid="address-dock"]');
+    const controls = rect('[data-testid="map-controls"]');
+    return logo && legal && dock && controls
+      ? {
+          logoTop: logo.top,
+          logoBottom: logo.bottom,
+          legalBottom: legal.bottom,
+          dockTop: dock.top,
+          controlsBottom: controls.bottom,
+        }
+      : null;
+  });
+  if (!layout) throw new Error("missing attribution layout");
+  expect(layout.logoBottom).toBeLessThanOrEqual(layout.dockTop - 12);
+  expect(layout.legalBottom).toBeLessThanOrEqual(layout.dockTop - 12);
+  expect(layout.controlsBottom).toBeLessThanOrEqual(layout.logoTop - 8);
 });
 

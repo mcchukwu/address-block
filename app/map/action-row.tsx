@@ -78,19 +78,19 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <DirectionsMenu point={cellCenterFor(cell)} />
       {browser.nativeShare ? (
         <Button
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11 gap-2 px-3"
+          className="min-h-11 w-full gap-2 px-0"
+          aria-label="Share"
           data-testid="share-action"
           onClick={() => void nativeShare()}
         >
           <Share2 aria-hidden="true" />
-          Share
         </Button>
       ) : (
         <ShareMenu url={url} words={words} onCopyLink={copyLink} />
@@ -106,6 +106,6 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
       <p role="status" data-testid="action-status" className="sr-only">
         {notice}
       </p>
-    </div>
+    </>
   );
 }

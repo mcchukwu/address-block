@@ -1,11 +1,6 @@
 import { Navigation } from "lucide-react";
 import { Button } from "@/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+import { ActionSheet, SHEET_ITEM } from "./action-sheet";
 import {
   DIRECTIONS_LABELS,
   directionsHref,
@@ -21,34 +16,42 @@ export function DirectionsMenu({ point }: DirectionsMenuProps) {
   const order = directionsOrder(navigator.userAgent);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionSheet
+      title="Directions"
+      description="Open this cell in a maps app."
+      trigger={
         <Button
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11 gap-2 px-3"
+          className="min-h-11 w-full gap-2 px-0"
           aria-label="Directions"
           data-testid="directions-action"
         >
           <Navigation aria-hidden="true" />
-          Directions
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        {order.map((provider) => (
-          <DropdownMenuItem key={provider} asChild className="min-h-11">
+      }
+    >
+      {(close) =>
+        order.map((provider) => (
+          <Button
+            key={provider}
+            asChild
+            variant="ghost"
+            className={SHEET_ITEM}
+          >
             <a
               href={directionsHref(provider, point)}
               target="_blank"
               rel="noopener noreferrer"
               data-testid={`directions-${provider}`}
+              onClick={close}
             >
               {DIRECTIONS_LABELS[provider]}
             </a>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          </Button>
+        ))
+      }
+    </ActionSheet>
   );
 }

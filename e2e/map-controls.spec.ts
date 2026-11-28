@@ -50,7 +50,11 @@ test("zoom and map type controls work by pointer", async ({ page }) => {
     .toBe(zoom);
 
   await page.getByRole("button", { name: "Map type" }).click();
-  await page.getByRole("menuitemradio", { name: "Satellite" }).click();
+  await expect(page.getByTestId("action-sheet")).toBeVisible();
+  await page
+    .getByTestId("action-sheet")
+    .getByRole("button", { name: "Satellite" })
+    .click();
   await expect
     .poll(() => page.evaluate(() => window.__map.getMapTypeId()))
     .toBe("satellite");
@@ -76,8 +80,9 @@ test("zoom and map type controls work by keyboard", async ({ page }) => {
 
   await page.getByRole("button", { name: "Map type" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menu")).toBeVisible();
-  await page.getByRole("menuitemradio", { name: "Satellite" }).focus();
+  const sheet = page.getByTestId("action-sheet");
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Satellite" }).focus();
   await page.keyboard.press("Enter");
   await expect
     .poll(() => page.evaluate(() => window.__map.getMapTypeId()))
@@ -96,18 +101,47 @@ test("native map controls are absent while the kit controls stay", async ({
   expect(options.fullscreenControl).toBe(false);
   await expect(page.getByTestId("map-control-zoom")).toBeVisible();
   await expect(page.getByTestId("map-control-map-type")).toBeVisible();
+  expect(options.controlSize).toBe(36);
 });
 
-test("the map type button matches the zoom control width", async ({ page }) => {
+test("the menu and map controls share one hover treatment", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Hover is pointer-only.");
+  await openMap(page);
+  const nav = page.getByTestId("nav-trigger");
+  const zoom = page.getByRole("button", { name: "Zoom in" });
+  const background = (locator: ReturnType<Page["locator"]>) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await nav.hover();
+  await page.waitForTimeout(200);
+  const navHover = await background(nav);
+  await zoom.hover();
+  await page.waitForTimeout(200);
+  const zoomHover = await background(zoom);
+
+  expect(zoomHover).toBe(navHover);
+  expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("the controls stack and share one width", async ({ page }) => {
   await openMap(page);
   const zoom = await page.getByTestId("map-control-zoom").boundingBox();
   const mapType = await page
     .getByTestId("map-control-map-type-shell")
     .boundingBox();
-  if (!zoom || !mapType) {
+  const locate = await page.getByTestId("map-control-locate").boundingBox();
+  if (!zoom || !mapType || !locate) {
     throw new Error("map controls have no box");
   }
-  expect(mapType.width).toBe(zoom.width);
+  expect(zoom.width).toBe(44);
+  expect(mapType.width).toBe(44);
+  expect(zoom.x).toBeCloseTo(mapType.x, 0);
+  expect(locate.x).toBeCloseTo(mapType.x, 0);
+  expect(mapType.y).toBeGreaterThanOrEqual(zoom.y + zoom.height);
+  expect(locate.y).toBeGreaterThanOrEqual(mapType.y + mapType.height);
 });
 
 test("grid, hover and selected colours come from tokens for every type and theme", async ({

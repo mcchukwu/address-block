@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -53,6 +53,7 @@ declare global {
         fullscreenControl?: boolean;
         zoomControlOptions?: { position?: string };
         mapTypeControlOptions?: { position?: string };
+        controlSize?: number | null;
       };
       getZoom: () => number | null;
       getCenter: () => { lat: number; lng: number } | null;
@@ -88,8 +89,18 @@ export async function openMap(page: Page): Promise<void> {
     .toBe(true);
 }
 
-export async function expectNoHorizontalScroll(page: Page): Promise<void> {
-  const overflow = await page.evaluate(
+/** Waits for open/close transitions so contrast checks see settled colours. */
+export async function settleAnimations(locator: Locator): Promise<void> {
+  await locator.evaluate(async (element) => {
+    await Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
+
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {  const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
       document.documentElement.clientWidth,

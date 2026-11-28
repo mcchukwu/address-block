@@ -38,70 +38,194 @@ function boxOf(locator: ReturnType<Page["locator"]>) {
 test.describe("layout", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test("desktop groups the search slot above the box at the top left", async ({
+  test("desktop floats the header and aligns search with the address row", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMap(page);
 
-    const topBar = page.getByTestId("top-bar");
+    const header = page.getByTestId("map-header");
     const search = page.getByTestId("search-slot");
     const box = page.getByTestId("address-panel");
+    const dock = page.getByTestId("address-dock");
     const actions = page.getByTestId("action-row");
+    const mapRegion = page.getByTestId("map-region");
 
-    await expect(topBar).toBeVisible();
-    await expect(topBar).toContainText(brand.name);
-    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await expect(header).toBeVisible();
+    await expect(header).toContainText(brand.name);
+    await expect(page.getByTestId("nav-trigger")).toBeVisible();
     await expect(search).toBeVisible();
     await expect(box).toBeVisible();
     await expect(actions).toBeAttached();
     await expect(actions).toBeEmpty();
 
-    const [bar, slot, address] = await Promise.all([
-      boxOf(topBar),
+    const [bar, slot, dockBox, address, mapBox] = await Promise.all([
+      boxOf(header),
       boxOf(search),
+      boxOf(dock),
       boxOf(box),
+      boxOf(mapRegion),
     ]);
-    if (!bar || !slot || !address) {
+    if (!bar || !slot || !dockBox || !address || !mapBox) {
       throw new Error("missing layout box");
     }
 
+    expect(bar.y).toBe(16);
     expect(slot.y).toBeGreaterThanOrEqual(bar.y + bar.height);
-    expect(slot.x).toBeLessThan(720);
-    expect(Math.abs(slot.x - address.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(slot.x + slot.width - (address.x + address.width))).toBeLessThanOrEqual(1);
-    expect(slot.y + slot.height).toBeLessThanOrEqual(address.y);
+    expect(Math.abs(slot.y - dockBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(slot.width - dockBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(slot.x + slot.width / 2 - 720)).toBeLessThanOrEqual(1);
+    expect(dockBox.x).toBe(16);
+    expect(address.x).toBeLessThan(64);
+    expect(address.y).toBeGreaterThanOrEqual(mapBox.y);
+    expect(address.y + address.height).toBeLessThanOrEqual(mapBox.y + mapBox.height);
+    expect(slot.y).toBeGreaterThanOrEqual(mapBox.y);
+
+    await page.getByTestId("nav-trigger").click();
+    const navigation = page.getByTestId("navigation");
+    await expect(navigation).toBeVisible();
+    await expect(navigation).toHaveAttribute("data-slot", "dialog-content");
+    const navigationBox = await boxOf(navigation);
+    expect(navigationBox?.width).toBeLessThanOrEqual(1440);
+    await expect
+      .poll(async () => Math.round((await boxOf(navigation))?.width ?? 0))
+      .toBe(1440);
+    await expect
+      .poll(async () => Math.round((await boxOf(navigation))?.height ?? 0))
+      .toBe(900);
+    await expect(page.getByTestId("saved-trigger")).toBeVisible();
+    await expect(page.getByTestId("settings-trigger")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Map" })).toBeVisible();
+    await expect(page.getByTestId("saved-count")).toHaveCount(0);
+    const [triggerBox, closeBox] = await Promise.all([
+      boxOf(page.getByTestId("nav-trigger")),
+      boxOf(page.getByTestId("nav-close")),
+    ]);
+    if (!triggerBox || !closeBox) throw new Error("missing menu button box");
+    expect(closeBox.x).toBe(triggerBox.x);
+    expect(closeBox.y).toBe(triggerBox.y);
+    expect(closeBox.width).toBe(triggerBox.width);
+    expect(closeBox.height).toBe(triggerBox.height);
+    await expect(
+      page.locator('[data-testid="nav-close"] .menu-glyph'),
+    ).toHaveAttribute("data-state", "close");
+    await expect(
+      page.locator('[data-testid="nav-close"] .menu-line'),
+    ).toHaveCount(2);
+    expect(
+      await page
+        .locator('[data-testid="nav-close"] .menu-line-top')
+        .evaluate((element) => getComputedStyle(element).animationName),
+    ).toBe("menu-line-top-close");
+    await expectNoAxeViolations(page);
+    await page.getByTestId("nav-close").click();
+    await expect(navigation).toBeHidden();
+    await expect(
+      page.locator('[data-testid="nav-trigger"] .menu-line'),
+    ).toHaveCount(2);
+    await expect(page.getByTestId("nav-trigger")).toBeFocused();
+
     await expectNoAxeViolations(page);
     await expectTouchTargets(page);
   });
 
-  test("mobile puts the search under the top bar and the box at the bottom", async ({
+  test("mobile floats the header and search while the address is a bottom drawer", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openMap(page);
 
-    const topBar = page.getByTestId("top-bar");
+    const header = page.getByTestId("map-header");
     const search = page.getByTestId("search-slot");
     const box = page.getByTestId("address-panel");
     const dock = page.getByTestId("address-dock");
+    const mapRegion = page.getByTestId("map-region");
 
-    const [bar, slot, address] = await Promise.all([
-      boxOf(topBar),
+    const [bar, slot, dockBox, address, mapBox] = await Promise.all([
+      boxOf(header),
       boxOf(search),
+      boxOf(dock),
       boxOf(box),
+      boxOf(mapRegion),
     ]);
-    if (!bar || !slot || !address) throw new Error("missing layout box");
+    if (!bar || !slot || !dockBox || !address || !mapBox) {
+      throw new Error("missing layout box");
+    }
 
+    expect(bar.y).toBe(16);
     expect(slot.y).toBeGreaterThanOrEqual(bar.y + bar.height);
     expect(slot.y - (bar.y + bar.height)).toBeLessThanOrEqual(16);
-    expect(
-      Math.abs(slot.x + slot.width / 2 - 195),
-    ).toBeLessThanOrEqual(4);
-    expect(address.y).toBeGreaterThan(422);
-    expect(address.y + address.height).toBeLessThanOrEqual(844 - 48);
+    expect(slot.x).toBe(16);
+    expect(slot.width).toBe(356);
+    expect(Math.abs(slot.x + slot.width / 2 - 194)).toBeLessThanOrEqual(1);
+    expect(mapBox.y).toBe(0);
+    expect(mapBox.height).toBe(844);
+    expect(dockBox.x).toBe(0);
+    expect(dockBox.width).toBe(390);
+    expect(dockBox.y).toBeGreaterThan(500);
+    expect(dockBox.y).toBeLessThan(mapBox.y + mapBox.height);
+    expect(Math.abs(dockBox.y + dockBox.height - 844)).toBeLessThanOrEqual(1);
+    const shape = await dock.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        top: Number.parseFloat(style.borderTopLeftRadius),
+        bottom: Number.parseFloat(style.borderBottomLeftRadius),
+      };
+    });
+    expect(shape.top).toBeGreaterThanOrEqual(12);
+    expect(shape.bottom).toBe(0);
+    expect(address.x).toBe(16);
+    expect(address.width).toBe(356);
+    expect(address.y).toBeGreaterThanOrEqual(dockBox.y);
+    expect(address.y + address.height).toBeLessThanOrEqual(844 - 16);
     expect(await dock.evaluate((element) => element.tagName)).toBe("NAV");
     await expect(page.getByTestId("action-row")).toBeEmpty();
+
+    await page.getByTestId("nav-trigger").click();
+    const navigation = page.getByTestId("navigation");
+    await expect(navigation).toHaveAttribute("data-slot", "dialog-content");
+    const navigationBox = await boxOf(navigation);
+    expect(navigationBox?.width).toBeLessThanOrEqual(390);
+    await expect
+      .poll(async () => Math.round((await boxOf(navigation))?.width ?? 0))
+      .toBe(390);
+    await expect
+      .poll(async () => Math.round((await boxOf(navigation))?.height ?? 0))
+      .toBe(844);
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+  });
+
+  test("the four actions fill one row without overflow at 320 px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await openMap(page);
+    await selectCentre(page);
+
+    const row = page.getByTestId("action-row");
+    const buttons = row.getByRole("button");
+    await expect(buttons).toHaveCount(4);
+    const boxes = await buttons.evaluateAll((items) =>
+      items.map((item) => {
+        const rect = item.getBoundingClientRect();
+        return {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          right: rect.right,
+        };
+      }),
+    );
+    const rowBox = await row.boundingBox();
+    if (!rowBox) throw new Error("action row has no box");
+    for (const box of boxes) {
+      expect(Math.abs(box.y - boxes[0].y)).toBeLessThanOrEqual(1);
+      expect(box.x).toBeGreaterThanOrEqual(rowBox.x - 1);
+      expect(box.right).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
+    }
+    expect(boxes[0].width).toBeCloseTo((rowBox.width - 24) / 4, 0);
+    await expectNoPageScroll(page);
   });
 
   test("the box holds the four words and a single copy control", async ({
@@ -125,7 +249,9 @@ test.describe("layout", () => {
     await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(
       0,
     );
-    await expect(page.getByTestId("action-row")).not.toBeEmpty();
+    await expect(
+      page.getByTestId("action-row").getByRole("button"),
+    ).toHaveCount(4);
     await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
     await expect(page.getByRole("button", { name: "More actions" })).toBeVisible();
   });
@@ -240,25 +366,73 @@ test.describe("layout", () => {
     }
   });
 
-  test("attribution stays clear at 320, 390 and 1440 px", async ({ page }) => {
+  test("the address floats over the map and controls stay clear", async ({
+    page,
+  }) => {
     await openMap(page);
     await selectCentre(page);
-    for (const [width, height] of [
-      [320, 900],
-      [390, 844],
-      [1440, 900],
+    for (const [width, height, mobile] of [
+      [320, 900, true],
+      [390, 844, true],
+      [1440, 900, false],
     ] as const) {
       await page.setViewportSize({ width, height });
-      const gap = await page.evaluate(() => {
-        const map = document
-          .querySelector<HTMLElement>('[data-testid="map-host"]')
-          ?.getBoundingClientRect();
-        const box = document
-          .querySelector<HTMLElement>('[data-testid="address-panel"]')
-          ?.getBoundingClientRect();
-        return map && box ? map.bottom - box.bottom : -1;
+      const layout = await page.evaluate(() => {
+        const rect = (id: string) =>
+          document
+            .querySelector<HTMLElement>(`[data-testid="${id}"]`)
+            ?.getBoundingClientRect() ?? null;
+        const map = rect("map-host");
+        const dock = rect("address-dock");
+        const controls = rect("map-controls");
+        if (!map || !dock || !controls) return null;
+        return {
+          map: { top: map.top, bottom: map.bottom },
+          dock: {
+            left: dock.left,
+            right: dock.right,
+            top: dock.top,
+            bottom: dock.bottom,
+          },
+          controls: {
+            left: controls.left,
+            top: controls.top,
+            bottom: controls.bottom,
+            right: controls.right,
+          },
+        };
       });
-      expect(gap, `${width} px attribution gap`).toBeGreaterThanOrEqual(48);
+      if (!layout) throw new Error("missing layout box");
+      expect(layout.controls.top, `${width} controls top`).toBeGreaterThanOrEqual(
+        layout.map.top,
+      );
+      expect(
+        layout.controls.bottom,
+        `${width} controls bottom`,
+      ).toBeLessThanOrEqual(layout.map.bottom);
+      expect(layout.controls.right, `${width} controls right`).toBeLessThanOrEqual(
+        width,
+      );
+      if (mobile) {
+        expect(layout.dock.top, `${width} dock overlays map`).toBeLessThan(
+          layout.map.bottom,
+        );
+        expect(layout.dock.bottom, `${width} dock flush`).toBeCloseTo(
+          height,
+          0,
+        );
+        expect(
+          layout.controls.bottom,
+          `${width} controls above dock`,
+        ).toBeLessThanOrEqual(layout.dock.top);
+      } else {
+        const overlaps =
+          layout.controls.left < layout.dock.right &&
+          layout.controls.right > layout.dock.left &&
+          layout.controls.top < layout.dock.bottom &&
+          layout.controls.bottom > layout.dock.top;
+        expect(overlaps, `${width} controls clear the address`).toBe(false);
+      }
     }
   });
 

@@ -89,7 +89,7 @@ export function LocateControl({ onLocated }: LocateControlProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className="size-11"
+        className="size-11 hover:bg-foreground/10 hover:text-foreground"
         aria-label="Locate me"
         data-testid="map-control-locate"
         onClick={() => void begin()}

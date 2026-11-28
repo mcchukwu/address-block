@@ -40,8 +40,9 @@ export function SaveToggle({ cell, onNotice }: SaveToggleProps) {
       type="button"
       variant={saved ? "secondary" : "outline"}
       size="lg"
-      className="min-h-11 gap-2 px-3"
+      className="min-h-11 w-full gap-2 px-0"
       aria-pressed={saved}
+      aria-label={saved ? "Remove from saved places" : "Save place"}
       data-testid="save-action"
       onClick={toggle}
     >
@@ -49,7 +50,6 @@ export function SaveToggle({ cell, onNotice }: SaveToggleProps) {
         aria-hidden="true"
         fill={saved ? "currentColor" : "none"}
       />
-      {saved ? "Saved" : "Save"}
     </Button>
   );
 }

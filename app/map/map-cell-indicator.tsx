@@ -17,7 +17,7 @@ export function MapCellIndicator({
       data-testid="cell-indicator"
       data-angle={angle}
       aria-label={label}
-      className="grid size-11 cursor-pointer place-items-center rounded-md border border-border bg-card text-accent shadow-panel transition-colors duration-[var(--motion-fast)] ease-standard hover:border-accent hover:bg-hover focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="grid size-11 cursor-pointer place-items-center rounded-md border border-border bg-card text-accent shadow-panel transition-colors duration-[var(--motion-fast)] ease-standard hover:border-accent hover:bg-foreground/10 hover:text-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
       onClick={onActivate}
     >
       <ArrowUp

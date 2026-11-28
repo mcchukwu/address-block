@@ -34,16 +34,17 @@ test.describe("directions", () => {
     const destination = destinationFor(cell);
 
     await page.getByRole("button", { name: "Directions" }).click();
-    const items = page.getByRole("menuitem");
+    const sheet = page.getByTestId("action-sheet");
+    const items = sheet.getByRole("link");
     const userAgent = await page.evaluate(() => navigator.userAgent);
     const expectedOrder = userAgent.includes("Android")
       ? ["Google Maps", "Waze", "Apple Maps"]
       : ["Google Maps", "Apple Maps", "Waze"];
     await expect(items).toHaveText(expectedOrder);
 
-    const google = page.getByRole("menuitem", { name: "Google Maps" });
-    const apple = page.getByRole("menuitem", { name: "Apple Maps" });
-    const waze = page.getByRole("menuitem", { name: "Waze" });
+    const google = sheet.getByRole("link", { name: "Google Maps" });
+    const apple = sheet.getByRole("link", { name: "Apple Maps" });
+    const waze = sheet.getByRole("link", { name: "Waze" });
 
     await expect(google).toHaveAttribute(
       "href",
@@ -75,6 +76,8 @@ test.describe("directions on iOS", () => {
     await selectCentre(page);
 
     await page.getByRole("button", { name: "Directions" }).click();
-    await expect(page.getByRole("menuitem").first()).toHaveText("Apple Maps");
+    await expect(
+      page.getByTestId("action-sheet").getByRole("link").first(),
+    ).toHaveText("Apple Maps");
   });
 });

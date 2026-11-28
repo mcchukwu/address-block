@@ -61,11 +61,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
   }
 
   return (
-    <section
-      aria-label="Address"
-      data-testid="address-panel"
-      className="rounded-lg bg-card p-3 shadow-panel ring-1 ring-border"
-    >
+    <section aria-label="Address" data-testid="address-panel">
       {words !== null && address !== null ? (
         <div className="flex min-w-0 items-center gap-2">
           <p

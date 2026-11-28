@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { defaultPersistedState } from "../app/store-schema";
 import {
   expectNoAxeViolationsIn,
+  settleAnimations,
   stubGoogleMaps,
 } from "./support";
 
@@ -27,8 +28,11 @@ async function openSettingsMap(page: Page): Promise<void> {
 }
 
 async function openPanel(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByTestId("nav-trigger").click();
+  await expect(page.getByTestId("navigation")).toBeVisible();
+  await page.getByTestId("settings-trigger").click();
   await expect(page.getByTestId("settings-panel")).toBeVisible();
+  await settleAnimations(page.getByTestId("settings-panel"));
 }
 
 async function chooseSetting(
@@ -56,16 +60,20 @@ test("the settings surface is a dialog on wide screens and a bottom drawer on mo
   await page.setViewportSize({ width: 390, height: 844 });
   await openPanel(page);
   await expect(panel).toHaveAttribute("data-slot", "drawer-content");
+  await expect(panel).toHaveAttribute("data-vaul-snap-points", "true");
   await expect(page.locator('[data-slot="dialog-content"]')).toHaveCount(0);
   const box = await panel.boundingBox();
   if (!box) throw new Error("settings drawer has no box");
-  expect(box.y).toBeGreaterThan(200);
   await expect
     .poll(async () => {
       const current = await panel.boundingBox();
       return current ? Math.abs(current.y + current.height - 844) : 999;
     })
     .toBeLessThanOrEqual(1);
+  const settled = await panel.boundingBox();
+  if (!settled) throw new Error("settings drawer has no box");
+  expect(settled.y).toBeGreaterThan(0);
+  expect(settled.y).toBeLessThan(120);
   await expectNoAxeViolationsIn(page, '[data-testid="settings-panel"]');
 });
 
@@ -125,7 +133,9 @@ test("the settings surface keeps focus inside and returns it on close", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openSettingsMap(page);
-  const trigger = page.getByRole("button", { name: "Settings" });
+  await page.getByTestId("nav-trigger").click();
+  await expect(page.getByTestId("navigation")).toBeVisible();
+  const trigger = page.getByTestId("settings-trigger");
   await trigger.focus();
   await page.keyboard.press("Enter");
 
@@ -142,7 +152,7 @@ test("the settings surface keeps focus inside and returns it on close", async ({
 
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(page.getByTestId("nav-trigger")).toBeFocused();
 });
 
 test("theme and accent controls are absent", async ({ page }) => {
@@ -274,7 +284,7 @@ test("map controls follow their visibility and side settings", async ({
 test("motion applies at once and survives reload", async ({ page }) => {
   await openSettingsMap(page);
   const html = page.locator("html");
-  const trigger = page.getByRole("button", { name: "Settings" });
+  const trigger = page.getByTestId("nav-trigger");
   const durations = () =>
     trigger.evaluate((element) =>
       getComputedStyle(element).transitionDuration

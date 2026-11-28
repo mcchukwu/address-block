@@ -53,10 +53,10 @@ test.describe("share and more", () => {
     const selected = await selectCentre(page);
 
     await page.getByRole("button", { name: "Share" }).click();
-    const menu = page.getByRole("menu");
-    await expect(menu).toBeVisible();
+    const sheet = page.getByTestId("action-sheet");
+    await expect(sheet).toBeVisible();
 
-    const links = menu.locator('a[target="_blank"]');
+    const links = sheet.locator('a[target="_blank"]');
     await expect(links).toHaveCount(5);
     for (const link of await links.all()) {
       const rel = await link.getAttribute("rel");
@@ -68,28 +68,28 @@ test.describe("share and more", () => {
     const text = encodeURIComponent(selected.words);
     const url = encodeURIComponent(selected.url);
     await expect(
-      menu.getByRole("menuitem", { name: "WhatsApp" }),
+      sheet.getByRole("link", { name: "WhatsApp" }),
     ).toHaveAttribute(
       "href",
       `https://wa.me/?text=${encodeURIComponent(message)}`,
     );
     await expect(
-      menu.getByRole("menuitem", { name: "Telegram" }),
+      sheet.getByRole("link", { name: "Telegram" }),
     ).toHaveAttribute("href", `https://t.me/share/url?url=${url}&text=${text}`);
-    await expect(menu.getByRole("menuitem", { name: "X" })).toHaveAttribute(
+    await expect(sheet.getByRole("link", { name: "X" })).toHaveAttribute(
       "href",
       `https://x.com/intent/tweet?url=${url}&text=${text}`,
     );
-    await expect(menu.getByRole("menuitem", { name: "Email" })).toHaveAttribute(
+    await expect(sheet.getByRole("link", { name: "Email" })).toHaveAttribute(
       "href",
       `mailto:?subject=${text}&body=${encodeURIComponent(message)}`,
     );
-    await expect(menu.getByRole("menuitem", { name: "SMS" })).toHaveAttribute(
+    await expect(sheet.getByRole("link", { name: "SMS" })).toHaveAttribute(
       "href",
       `sms:?body=${encodeURIComponent(message)}`,
     );
 
-    await menu.getByRole("menuitem", { name: "Copy link" }).click();
+    await sheet.getByRole("button", { name: "Copy link" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       selected.url,
     );
@@ -118,7 +118,7 @@ test.describe("share and more", () => {
     expect(await page.evaluate(() => window.__shared?.text)).toBe(
       selected.words,
     );
-    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.getByTestId("action-sheet")).toHaveCount(0);
   });
 
   test("the more menu copies the link, coordinates and short code", async ({
@@ -130,7 +130,7 @@ test.describe("share and more", () => {
     await expect(more).toBeVisible();
 
     await more.click();
-    await page.getByRole("menuitem", { name: "Copy link" }).click();
+    await page.getByTestId("action-sheet").getByRole("button", { name: "Copy link" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       selected.url,
     );
@@ -140,7 +140,7 @@ test.describe("share and more", () => {
     await expect(more).toBeFocused();
 
     await more.click();
-    await page.getByRole("menuitem", { name: "Copy coordinates" }).click();
+    await page.getByTestId("action-sheet").getByRole("button", { name: "Copy coordinates" }).click();
     const centre = cellCenterFor(selected.cell);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       `${centre.lat.toFixed(6)}, ${centre.lng.toFixed(6)}`,
@@ -150,7 +150,7 @@ test.describe("share and more", () => {
     ).toBeVisible();
 
     await more.click();
-    await page.getByRole("menuitem", { name: "Copy short code" }).click();
+    await page.getByTestId("action-sheet").getByRole("button", { name: "Copy short code" }).click();
     const address = encodeCellAddress(selected.cell);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       formatBase32(address.base32),
@@ -166,7 +166,7 @@ test.describe("share and more", () => {
     const more = page.getByRole("button", { name: "More actions" });
 
     await more.click();
-    await page.getByRole("menuitem", { name: "QR code" }).click();
+    await page.getByTestId("action-sheet").getByRole("button", { name: "QR code" }).click();
     const dialog = page.getByRole("dialog", { name: "QR code" });
     await expect(dialog).toBeVisible();
     const qr = dialog.getByTestId("qr-code");

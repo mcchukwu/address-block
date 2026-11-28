@@ -18,30 +18,26 @@ import {
   viewportCenter,
 } from "./cell-view";
 import { MapCellIndicator } from "./map-cell-indicator";
-import { MapChrome } from "./map-chrome";
 import { MapControls } from "./map-controls";
+import { MapHeader } from "./map-header";
+import { MapStatus } from "./map-status";
+import { AddressDock } from "./address-dock";
+import { SearchBox } from "../search/search-box";
 import { pulseEnabled } from "./pulse";
 import { SelectionPulse } from "./selection-pulse";
 import { startViewFor } from "./start-view";
+import { useAddressDockHeight } from "./use-address-dock-height";
 import { useGoogleMap } from "./use-google-map";
+import { useMapNavigation } from "./use-map-navigation";
 import { useMapTheme } from "./use-map-theme";
 import { useSelectionPulse } from "./use-selection-pulse";
 import { useSelectionUrl } from "./use-selection-url";
-import type { LatLng, MapFailureKind } from "./types";
-
-const FAILURE_COPY: Record<MapFailureKind, string> = {
-  "missing-key": "The map key is missing. The map cannot be shown.",
-  blocked: "The map could not load. Check your connection and try again.",
-  timeout:
-    "The map is taking too long to load. Check your connection and try again.",
-  mount: "The map could not load. Check your connection and try again.",
-  auth: "The map key is not authorised. The map cannot be shown.",
-};
 
 const GRID_ZOOM_THRESHOLD = 19;
 
 export function MapScreen({ code }: { code?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const { mainRef, dockRef } = useAddressDockHeight();
   const [boundsParts, setBoundsParts] = useState<GridBounds[]>([]);
   const [startView] = useState(() => {
     const stored = useAppStore.getState();
@@ -68,6 +64,7 @@ export function MapScreen({ code }: { code?: string }) {
     gridZoomThreshold: GRID_ZOOM_THRESHOLD,
   });
   const selection = useSelectionUrl(code, adapter, startView);
+  const navigation = useMapNavigation(adapter, selection);
   const selectRef = useRef(selection.selectCell);
   selectRef.current = selection.selectCell;
   const pulse = useSelectionPulse(
@@ -127,69 +124,64 @@ export function MapScreen({ code }: { code?: string }) {
     }
   }
 
-  function locateAt(position: LatLng): void {
-    const cell = cellIdFor(position);
-    selection.selectCell(cell);
-    adapter?.animateTo(cellCenterFor(cell), EDGE_NUDGE_DURATION_MS);
-  }
-
   return (
-    <main className="relative h-dvh w-full overflow-hidden">
+    <main
+      ref={mainRef}
+      className="relative h-dvh w-full overflow-hidden"
+    >
       <h1 className="sr-only">Map</h1>
       <div
-        key={theme}
-        ref={hostRef}
-        data-testid="map-host"
-        className="absolute inset-0 focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
-        role="region"
-        tabIndex={0}
-        aria-label="Map. Press Enter to select the cell at the centre."
-        onKeyDown={onKeyDown}
-      />
-      {pulse ? (
-        <SelectionPulse key={pulse.key} x={pulse.x} y={pulse.y} />
-      ) : null}
-      {!adapter && !failure ? (
+        data-testid="map-region"
+        className="absolute inset-0"
+      >
         <div
-          className="absolute inset-0 z-20 grid place-items-center bg-background text-sm text-muted-foreground"
-          role="status"
-        >
-          Loading the map
-        </div>
-      ) : null}
-      {failure ? (
-        <div
-          className="absolute inset-0 z-20 grid place-items-center bg-background"
-          role="alert"
-        >
-          <div className="max-w-[22rem] rounded-md border border-border bg-card p-6 text-center shadow-panel">
-            <h2 className="mb-2 text-lg font-semibold">Map unavailable</h2>
-            <p className="text-sm text-muted-foreground">
-              {FAILURE_COPY[failure]}
-            </p>
-          </div>
-        </div>
-      ) : null}
-      {adapter && !failure ? (
-        <MapControls
-          controls={controls}
-          mapType={mapType}
-          onZoomIn={() => adapter.zoomBy(1)}
-          onZoomOut={() => adapter.zoomBy(-1)}
-          onMapTypeChange={(type) => adapter.setMapType(type)}
-          onLocate={locateAt}
+          key={theme}
+          ref={hostRef}
+          data-testid="map-host"
+          className="map-host absolute inset-0 focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
+          role="region"
+          tabIndex={0}
+          aria-label="Map. Press Enter to select the cell at the centre."
+          onKeyDown={onKeyDown}
         />
-      ) : null}
-      <div className="pointer-events-none absolute top-[calc(7.5rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-20 [&>*]:pointer-events-auto md:top-[calc(4.75rem_+_env(safe-area-inset-top))] md:left-auto md:right-[calc(1rem_+_env(safe-area-inset-right))]">
-        {selectedView?.offscreen ? (
-          <MapCellIndicator
-            angle={selectedView.offscreen.angle}
-            label={selectedView.offscreen.label}
-            onActivate={activateIndicator}
+        {pulse ? (
+          <SelectionPulse key={pulse.key} x={pulse.x} y={pulse.y} />
+        ) : null}
+        <MapStatus ready={adapter !== null} failure={failure} />
+        {adapter && !failure ? (
+          <MapControls
+            controls={controls}
+            mapType={mapType}
+            onZoomIn={() => adapter.zoomBy(1)}
+            onZoomOut={() => adapter.zoomBy(-1)}
+            onMapTypeChange={(type) => adapter.setMapType(type)}
+            onLocate={navigation.locateAt}
+            indicator={
+              selectedView?.offscreen ? (
+                <MapCellIndicator
+                  angle={selectedView.offscreen.angle}
+                  label={selectedView.offscreen.label}
+                  onActivate={activateIndicator}
+                />
+              ) : null
+            }
           />
         ) : null}
+        <MapHeader />
+        <div
+          data-testid="search-slot"
+          role="search"
+          aria-label="Search"
+          className="absolute top-[calc(4.75rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-40 w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] xl:left-1/2 xl:w-[22rem] xl:-translate-x-1/2"
+        >
+          <SearchBox
+            onSelectCell={navigation.selectCell}
+            onSelectPlace={navigation.selectPlace}
+          />
+        </div>
       </div>
-      <MapChrome
+      <AddressDock
+        dockRef={dockRef}
         selectedCell={selection.selectedCell}
         invalidCode={selection.invalidCode}
       />

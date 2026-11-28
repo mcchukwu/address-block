@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellIdFor } from "../spec/grid-2";
-import { expectNoAxeViolationsIn, openMap } from "./support";
+import {
+  expectNoAxeViolationsIn,
+  openMap,
+  settleAnimations,
+} from "./support";
 
 const STORE_KEY = "address-block:store";
 
@@ -25,9 +29,12 @@ async function selectCentre(page: Page): Promise<SelectedCell> {
 }
 
 async function openSaved(page: Page) {
+  await page.getByTestId("nav-trigger").click();
+  await expect(page.getByTestId("navigation")).toBeVisible();
   await page.getByTestId("saved-trigger").click();
   const panel = page.getByTestId("saved-panel");
   await expect(panel).toBeVisible();
+  await settleAnimations(panel);
   return panel;
 }
 
@@ -49,7 +56,7 @@ test("saves the selected cell and toggles it off", async ({ page }) => {
   await expect(
     page.getByRole("status").filter({ hasText: "Saved to saved places." }),
   ).toBeVisible();
-  await expect(page.getByTestId("saved-count")).toHaveText("1");
+  await expect(page.getByTestId("saved-count")).toHaveCount(0);
 
   const panel = await openSaved(page);
   await expectNoAxeViolationsIn(page, '[data-testid="saved-panel"]');
@@ -60,7 +67,6 @@ test("saves the selected cell and toggles it off", async ({ page }) => {
 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByTestId("saved-count")).toHaveCount(0);
 });
 
 test("renames a saved place and keeps the name after reopening", async ({
@@ -110,14 +116,12 @@ test("removes a saved place", async ({ page }) => {
   await expect(panel.getByTestId("saved-item")).toHaveCount(0);
   await expect(panel.getByTestId("saved-empty")).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByTestId("saved-count")).toHaveCount(0);
 });
 
 test("saved places survive reload", async ({ page }) => {
   await openMap(page);
   const selected = await selectCentre(page);
   await page.getByTestId("save-action").click();
-  await expect(page.getByTestId("saved-count")).toHaveText("1");
 
   await page.reload();
   await waitForMap(page);
