@@ -7,6 +7,7 @@ import type {
   MapControlSetting,
 } from "../store-schema";
 import { ActionSheet, ActionSheetButton, SHEET_ITEM } from "./action-sheet";
+import { CONTROL_HOVER } from "./control-style";
 import { LocateControl } from "./locate-control";
 import { MAP_TYPES, type LatLng, type MapType } from "./types";
 
@@ -56,7 +57,7 @@ export function MapControls({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 hover:bg-foreground/10 hover:text-foreground"
+            className={cn("size-11", CONTROL_HOVER)}
             aria-label="Zoom in"
             onClick={onZoomIn}
           >
@@ -66,7 +67,7 @@ export function MapControls({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 hover:bg-foreground/10 hover:text-foreground"
+            className={cn("size-11", CONTROL_HOVER)}
             aria-label="Zoom out"
             onClick={onZoomOut}
           >
@@ -91,7 +92,7 @@ export function MapControls({
                 size="icon"
                 data-testid="map-control-map-type"
                 data-side={controls.mapType.side}
-                className="size-11 hover:bg-foreground/10 hover:text-foreground"
+                className={cn("size-11", CONTROL_HOVER)}
                 aria-label="Map type"
               >
                 <MapIcon aria-hidden="true" />

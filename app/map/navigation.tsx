@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Bookmark, Map as MapIcon, Settings } from "lucide-react";
 import { brand } from "../brand";
 import { SavedList } from "../saved/saved-list";
 import { SettingsBody } from "../settings/settings-body";
@@ -10,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/dialog";
+import { CONTROL_HOVER } from "./control-style";
 import { MenuGlyph } from "./menu-glyph";
 import { NavCard } from "./nav-card";
 import { Surface } from "./surface";
@@ -44,7 +46,7 @@ export function NavigationControl() {
             size="icon"
             aria-label="Open navigation"
             data-testid="nav-trigger"
-            className="relative size-11 border-border bg-card shadow-panel hover:bg-foreground/10 hover:text-foreground"
+            className={`relative size-11 border-border bg-card shadow-panel ${CONTROL_HOVER}`}
           >
             <MenuGlyph state="menu" />
           </Button>
@@ -66,7 +68,7 @@ export function NavigationControl() {
               size="icon"
               aria-label="Close navigation"
               data-testid="nav-close"
-              className="size-11 border-border bg-card shadow-panel hover:bg-foreground/10 hover:text-foreground"
+              className={`size-11 border-border bg-card shadow-panel ${CONTROL_HOVER}`}
               onClick={() => setNavOpen(false)}
             >
               <MenuGlyph state="close" />
@@ -76,7 +78,10 @@ export function NavigationControl() {
             </span>
           </header>
 
-          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-y-auto px-4 pt-10 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] sm:px-6">
+          <div
+            data-testid="nav-content"
+            className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-6 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] sm:px-6 sm:pt-10"
+          >
             <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
               Navigate
             </p>
@@ -88,12 +93,16 @@ export function NavigationControl() {
               motion.
             </p>
 
-            <nav aria-label="Main navigation" className="mt-10">
-              <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
+            <nav aria-label="Main navigation" className="mt-6 sm:mt-10">
+              <div
+                data-testid="nav-list"
+                className="grid gap-1 border-0 bg-transparent sm:grid-cols-3 sm:gap-px sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-border"
+              >
                 <NavCard
                   number="01"
                   title="Map"
                   detail="Return to the map."
+                  icon={<MapIcon aria-hidden="true" className="size-5" />}
                   testId="nav-map"
                   to="/"
                   onClick={() => setNavOpen(false)}
@@ -102,6 +111,7 @@ export function NavigationControl() {
                   number="02"
                   title="Saved places"
                   detail="Cells kept on this device."
+                  icon={<Bookmark aria-hidden="true" className="size-5" />}
                   testId="saved-trigger"
                   onClick={() => openSurface("saved")}
                 />
@@ -109,13 +119,14 @@ export function NavigationControl() {
                   number="03"
                   title="Settings"
                   detail="Map, grid and motion."
+                  icon={<Settings aria-hidden="true" className="size-5" />}
                   testId="settings-trigger"
                   onClick={() => openSurface("settings")}
                 />
               </div>
             </nav>
 
-            <p className="mt-auto pt-10 text-xs text-muted-foreground">
+            <p className="mt-auto pt-6 text-xs text-muted-foreground sm:pt-10">
               More coming soon. {brand.domain}
             </p>
           </div>

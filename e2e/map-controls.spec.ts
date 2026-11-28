@@ -114,16 +114,38 @@ test("the menu and map controls share one hover treatment", async ({
   const zoom = page.getByRole("button", { name: "Zoom in" });
   const background = (locator: ReturnType<Page["locator"]>) =>
     locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const iconColor = (locator: ReturnType<Page["locator"]>) =>
+    locator.evaluate((element) => getComputedStyle(element).color);
 
-  await nav.hover();
-  await page.waitForTimeout(200);
-  const navHover = await background(nav);
-  await zoom.hover();
-  await page.waitForTimeout(200);
-  const zoomHover = await background(zoom);
+  async function compare(): Promise<{ background: string; icon: string }> {
+    await nav.hover();
+    await page.waitForTimeout(200);
+    const navHover = await background(nav);
+    const navIcon = await iconColor(nav.locator(".menu-glyph"));
+    await zoom.hover();
+    await page.waitForTimeout(200);
+    const zoomHover = await background(zoom);
+    const zoomIcon = await iconColor(zoom.locator("svg"));
 
-  expect(zoomHover).toBe(navHover);
-  expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
+    expect(zoomHover).toBe(navHover);
+    expect(zoomIcon).toBe(navIcon);
+    expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
+    return { background: navHover, icon: navIcon };
+  }
+
+  const light = await compare();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  const dark = await compare();
+  expect(dark.background).not.toBe(light.background);
+
+  await nav.click();
+  const close = page.getByTestId("nav-close");
+  await close.hover();
+  await page.waitForTimeout(200);
+  expect(await background(close)).toBe(dark.background);
+  expect(await iconColor(close.locator(".menu-glyph"))).toBe(dark.icon);
+  await page.keyboard.press("Escape");
 });
 
 test("the controls stack and share one width", async ({ page }) => {

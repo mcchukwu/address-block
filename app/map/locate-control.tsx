@@ -16,6 +16,7 @@ import {
   positionFor,
   type LocateState,
 } from "./locate";
+import { CONTROL_HOVER } from "./control-style";
 import type { LatLng } from "./types";
 
 type ViewState = "idle" | "locating" | LocateState;
@@ -89,7 +90,7 @@ export function LocateControl({ onLocated }: LocateControlProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className="size-11 hover:bg-foreground/10 hover:text-foreground"
+        className={`size-11 ${CONTROL_HOVER}`}
         aria-label="Locate me"
         data-testid="map-control-locate"
         onClick={() => void begin()}

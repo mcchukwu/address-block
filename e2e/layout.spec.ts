@@ -196,6 +196,66 @@ test.describe("layout", () => {
     await expect(navigation).toBeHidden();
   });
 
+  test("mobile navigation is a compact menu that scrolls inside the screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 400 });
+    await openMap(page);
+    await page.getByTestId("nav-trigger").click();
+
+    const navigation = page.getByTestId("navigation");
+    await expect(navigation).toBeVisible();
+    const list = page.getByTestId("nav-list");
+    const content = page.getByTestId("nav-content");
+    await expect(list).toBeVisible();
+
+    const items = [
+      { testId: "nav-map", label: "Map" },
+      { testId: "saved-trigger", label: "Saved places" },
+      { testId: "settings-trigger", label: "Settings" },
+    ] as const;
+    for (const { testId, label } of items) {
+      const item = page.getByTestId(testId);
+      await expect(item).toBeVisible();
+      await expect(item).toContainText(label);
+      const box = await item.boundingBox();
+      expect(box?.height).toBeLessThanOrEqual(68);
+      const labelLines = await item
+        .getByText(label, { exact: true })
+        .evaluate((element) => element.getClientRects().length);
+      expect(labelLines, label).toBe(1);
+      await expect(item.locator("svg").first()).toBeVisible();
+    }
+
+    for (const detail of [
+      "Return to the map.",
+      "Cells kept on this device.",
+      "Map, grid and motion.",
+    ]) {
+      await expect(list.getByText(detail)).toBeHidden();
+    }
+    for (const number of ["01", "02", "03"]) {
+      await expect(list.getByText(number, { exact: true })).toBeHidden();
+    }
+    expect(
+      await list.evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).borderTopWidth),
+      ),
+    ).toBe(0);
+
+    const overflow = await content.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    );
+    expect(overflow).toBeGreaterThan(0);
+    await content.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    expect(await content.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+      0,
+    );
+    await expectNoPageScroll(page);
+  });
+
   test("the four actions fill one row without overflow at 320 px", async ({
     page,
   }) => {

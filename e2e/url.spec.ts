@@ -153,6 +153,26 @@ test("an invalid code shows a panel error and leaves the map usable", async ({
   expect(pathname(page)).toBe(expected.words.join("."));
 });
 
+test("a normal agent receives the app shell for a word URL", async ({
+  request,
+}) => {
+  const response = await request.get(
+    `${PRODUCTION}/default.jargon.ninja.patient`,
+    {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      },
+    },
+  );
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/html");
+  const body = await response.text();
+  expect(body).toContain("window.__reactRouterContext");
+  expect(body).not.toContain('property="og:title"');
+});
+
 test("a dotted path reloads on a production style server", async ({ page }) => {
   await openMap(page);
   const selected = await selectCentre(page);

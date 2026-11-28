@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       ".react-router/**",
+      ".vercel/**",
       "build/**",
       "node_modules/**",
       "playwright-report/**",
