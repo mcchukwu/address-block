@@ -4,6 +4,7 @@ import { cellCenterFor, type CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
 import { brand } from "../brand";
 import { addressFor } from "./cell-address";
+import { DirectionsMenu } from "./directions-menu";
 import { MoreMenu } from "./more-menu";
 import { ShareMenu } from "./share-menu";
 import { cellAddressUrl, coordinatesText, shortCodeFor } from "./share-links";
@@ -77,6 +78,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <DirectionsMenu point={cellCenterFor(cell)} />
       {browser.nativeShare ? (
         <Button
           type="button"

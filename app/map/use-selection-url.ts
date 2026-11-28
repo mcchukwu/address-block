@@ -67,7 +67,12 @@ export function useSelectionUrl(
       useAppStore.getState().rememberSelection(null);
       return;
     }
-    if (guard.current === code) {
+    if (guard.current !== null) {
+      // A newer selection superseded this route change. Applying the older
+      // code here would overwrite the cell the user just picked.
+      if (guard.current !== code) {
+        return;
+      }
       guard.current = null;
       return;
     }
