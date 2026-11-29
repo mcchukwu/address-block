@@ -1,4 +1,5 @@
 import { next } from "@vercel/functions";
+// Vercel loads the middleware as native ESM, so relative imports keep the .js suffix.
 import { previewOrApp } from "./app/share/link-preview.js";
 
 export const config = {
