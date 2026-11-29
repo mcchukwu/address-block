@@ -4,12 +4,12 @@ import {
   fail,
   MAX_CANONICAL,
   wordIndicesForCanonical,
-} from "./address-core-2";
+} from "./address-core-2.js";
 import {
   WORDS,
   WORD_LIST_SHA256,
   WORD_LIST_VERSION,
-} from "./words-3";
+} from "./words-3.js";
 
 export { WORDS, WORD_LIST_SHA256, WORD_LIST_VERSION };
 

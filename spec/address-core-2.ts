@@ -3,13 +3,13 @@ import {
   GRID_MAX_ROW,
   GRID_MIN_COLUMN,
   GRID_MIN_ROW,
-} from "./grid-2";
-import { columnRangeForRow as gridColumnRangeForRow } from "./grid-2-bands";
-import { deinterleave, interleave, packCell, unpackCell } from "./address-bits";
-import { fail } from "./address-error-2";
+} from "./grid-2.js";
+import { columnRangeForRow as gridColumnRangeForRow } from "./grid-2-bands.js";
+import { deinterleave, interleave, packCell, unpackCell } from "./address-bits.js";
+import { fail } from "./address-error-2.js";
 
-export { CellAddressError, fail } from "./address-error-2";
-export type { CellAddressErrorCode } from "./address-error-2";
+export { CellAddressError, fail } from "./address-error-2.js";
+export type { CellAddressErrorCode } from "./address-error-2.js";
 
 export const CELL_ADDRESS_VERSION = "cell-address-2";
 export const CELL_ADDRESS_GRID_VERSION = "grid-2";

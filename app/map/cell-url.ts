@@ -2,8 +2,8 @@ import {
   cellAddressWords,
   decodeCellAddressBase32,
   decodeCellAddressWords,
-} from "../../spec/address-2";
-import type { CellId } from "../../spec/grid-2";
+} from "../../spec/address-2.js";
+import type { CellId } from "../../spec/grid-2.js";
 
 export function encodeCellCode(cellId: CellId): string {
   return cellAddressWords(cellId).join(".");

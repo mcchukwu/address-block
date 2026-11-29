@@ -1,5 +1,5 @@
 import { next } from "@vercel/functions";
-import { previewOrApp } from "./app/share/link-preview";
+import { previewOrApp } from "./app/share/link-preview.js";
 
 export const config = {
   runtime: "nodejs",

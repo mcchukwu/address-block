@@ -3,7 +3,7 @@ import {
   GRID_MAX_LATITUDE,
   GRID_MIN_LATITUDE,
   GRID_ROW_DEGREES,
-} from "./grid-2-bands";
+} from "./grid-2-bands.js";
 
 export {
   bandColumnsForIndex,
@@ -24,7 +24,7 @@ export {
   GRID_TABLE_SHA256,
   GRID_VERSION,
   stepForRow,
-} from "./grid-2-bands";
+} from "./grid-2-bands.js";
 
 export interface GridPoint {
   lat: number;

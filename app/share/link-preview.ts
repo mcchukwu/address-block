@@ -1,5 +1,5 @@
-import { brand } from "../brand";
-import { decodeCellCode, encodeCellCode } from "../map/cell-url";
+import { brand } from "../brand.js";
+import { decodeCellCode, encodeCellCode } from "../map/cell-url.js";
 
 export const CRAWLER_UA_SOURCE =
   ".*(bot|crawler|spider|slurp|facebookexternalhit|Embedly|embedly|Iframely|iframely|WhatsApp|whatsapp|Telegram|Discord|Slack|LinkedIn|Twitter|Pinterest|Skype|Google-InspectionTool).*";
