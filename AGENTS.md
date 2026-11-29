@@ -40,6 +40,10 @@ Web: React Router (SPA), Vite, TypeScript, Tailwind v4, shadcn/ui (Radix, vaul, 
 - Color is never the only signal. Visible focus. 44 px touch targets. No page scroll on either axis.
 - Use dvh and safe-area insets. Content edges sit on a 4 px grid. Hover backgrounds extend outside the layout box.
 - The same layout logic must port to the mobile app: search on top, address and actions within thumb reach.
+- New features enter through an existing surface (address box, menu, drawer, sheet). Do not add persistent controls unless the task says so.
+- Every component defines loading, empty, error and offline states. Use skeletons, not spinners, after 200 ms.
+- One signature animation: the four words resolving. Other motion only answers a user action.
+- Heavy or rarely used UI is lazy loaded. Do not raise the initial JavaScript budget without a measured reason.
 
 ## Output
 Finish with one line: `done` or `blocked: <reason>`. No reports, plans or summaries.
