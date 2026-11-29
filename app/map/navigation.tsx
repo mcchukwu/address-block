@@ -74,7 +74,7 @@ export function NavigationControl() {
             >
               <MenuGlyph state="close" />
             </Button>
-            <BrandMark className="size-7 shrink-0 text-foreground" />
+            <BrandMark className="size-8 shrink-0 text-foreground" />
           </header>
 
           <div

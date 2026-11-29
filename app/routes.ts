@@ -6,5 +6,6 @@ const design = import.meta.env.DEV
 
 export default [
   ...design,
+  route("/embed", "routes/embed.tsx"),
   route("/:code?", "routes/map.tsx"),
 ] satisfies RouteConfig;

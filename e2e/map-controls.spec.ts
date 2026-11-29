@@ -139,11 +139,19 @@ test("the menu and map controls share one hover treatment", async ({
     const brandIcon = await iconColor(
       brandSurface.locator('[data-brand-mark="wtb"]'),
     );
+    const tokens = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        foreground: style.getPropertyValue("--foreground").trim(),
+        card: style.getPropertyValue("--card").trim(),
+      };
+    });
 
     expect(zoomHover).toBe(navHover);
     expect(zoomIcon).toBe(navIcon);
-    expect(brandHover).toBe(navHover);
-    expect(brandIcon).toBe(navIcon);
+    expect(brandHover).toBe(tokens.foreground);
+    expect(brandIcon).toBe(tokens.card);
+    expect(brandHover).not.toBe(navHover);
     expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
     return { background: navHover, icon: navIcon };
   }

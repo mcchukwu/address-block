@@ -8,20 +8,33 @@ const LAGOS = cellIdFor(lagosCenter);
 const LAGOS_CELL_CENTER = cellCenterFor(LAGOS);
 
 describe("start view", () => {
-  it("opens at the cell at the centre of Lagos when there is nothing stored", () => {
+  it("selects the default cell at the centre of Lagos when there is nothing stored", () => {
     const view = startViewFor(undefined, {
       selectedCell: null,
       camera: null,
     });
 
     expect(view).toEqual({
-      selectedCell: null,
+      selectedCell: LAGOS,
       camera: { center: LAGOS_CELL_CENTER, zoom: 20 },
       invalidCode: false,
     });
     expect(lagosCamera()).toEqual({
       center: LAGOS_CELL_CENTER,
       zoom: 20,
+    });
+  });
+
+  it("centers the default cell when a camera was stored without a selection", () => {
+    const view = startViewFor(undefined, {
+      selectedCell: null,
+      camera: { center: { lat: 6.53, lng: 3.39 }, zoom: 18 },
+    });
+
+    expect(view).toEqual({
+      selectedCell: LAGOS,
+      camera: lagosCamera(),
+      invalidCode: false,
     });
   });
 

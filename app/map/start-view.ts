@@ -16,22 +16,25 @@ interface StoredView {
   camera: AppCamera | null;
 }
 
+export function defaultCell(): CellId {
+  return cellIdFor(lagosCenter);
+}
+
 export function lagosCamera(): AppCamera {
   return {
-    center: cellCenterFor(cellIdFor(lagosCenter)),
+    center: cellCenterFor(defaultCell()),
     zoom: DEFAULT_ZOOM,
   };
 }
 
 function fromStored(stored: StoredView): StartView {
-  const selectedCell = stored.selectedCell;
+  const selectedCell = stored.selectedCell ?? defaultCell();
   return {
     selectedCell,
     camera:
-      stored.camera ??
-      (selectedCell === null
+      stored.selectedCell === null
         ? lagosCamera()
-        : {
+        : (stored.camera ?? {
             center: cellCenterFor(selectedCell),
             zoom: DEFAULT_ZOOM,
           }),

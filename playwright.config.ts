@@ -29,6 +29,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
+    {
+      command: "node e2e/fixtures/serve.mjs",
+      url: "http://127.0.0.1:5274/embed-host.html",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
   ],
   projects: [
     {

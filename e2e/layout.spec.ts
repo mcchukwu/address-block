@@ -8,6 +8,7 @@ import {
   expectNoAxeViolations,
   expectTouchTargets,
   openMap,
+  settleAnimations,
 } from "./support";
 
 declare global {
@@ -60,7 +61,7 @@ test.describe("layout", () => {
     await expect(search).toBeVisible();
     await expect(box).toBeVisible();
     await expect(actions).toBeAttached();
-    await expect(actions).toBeEmpty();
+    await expect(actions.getByRole("button")).toHaveCount(4);
 
     const [bar, slot, dockBox, address, mapBox] = await Promise.all([
       boxOf(header),
@@ -88,6 +89,13 @@ test.describe("layout", () => {
     const navigation = page.getByTestId("navigation");
     await expect(navigation).toBeVisible();
     await expect(navigation).toHaveAttribute("data-slot", "dialog-content");
+    await settleAnimations(navigation);
+    const navMark = await boxOf(
+      navigation.locator('[data-brand-mark="wtb"]'),
+    );
+    if (!navMark) throw new Error("navigation brand mark has no box");
+    expect(navMark.width).toBeCloseTo(32, 0);
+    expect(navMark.height).toBeCloseTo(32, 0);
     const navigationBox = await boxOf(navigation);
     expect(navigationBox?.width).toBeLessThanOrEqual(1440);
     await expect
@@ -132,7 +140,7 @@ test.describe("layout", () => {
     await expectTouchTargets(page);
   });
 
-  test("the brand button matches the map control treatment", async ({ page }) => {
+  test("the brand button inverts the map control treatment", async ({ page }) => {
     await openMap(page);
     for (const [width, height] of [
       [390, 844],
@@ -154,8 +162,8 @@ test.describe("layout", () => {
       }
       expect(brandBox.width).toBeCloseTo(44, 0);
       expect(brandBox.height).toBeCloseTo(44, 0);
-      expect(surfaceBox.width).toBeCloseTo(28, 0);
-      expect(surfaceBox.height).toBeCloseTo(28, 0);
+      expect(surfaceBox.width).toBeCloseTo(32, 0);
+      expect(surfaceBox.height).toBeCloseTo(32, 0);
       expect(surfaceBox.x + surfaceBox.width).toBeCloseTo(
         controls.x + controls.width,
         0,
@@ -165,32 +173,44 @@ test.describe("layout", () => {
       expect(markBox.width).toBeCloseTo(surfaceBox.width, 0);
       expect(markBox.height).toBeCloseTo(surfaceBox.height, 0);
 
-      const [markColor, controlColor] = await Promise.all([
-        mark.evaluate((element) => getComputedStyle(element).color),
-        page
-          .getByRole("button", { name: "Zoom in" })
-          .locator("svg")
-          .evaluate((element) => getComputedStyle(element).color),
-      ]);
-      expect(markColor, `${width} px brand colour`).toBe(controlColor);
-
-      const surfaceStyle = await surface.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return {
-          padding: [
-            style.paddingTop,
-            style.paddingRight,
-            style.paddingBottom,
-            style.paddingLeft,
-          ],
-          radius: style.borderTopLeftRadius,
-          background: style.backgroundColor,
-          shadow: style.boxShadow,
-        };
-      });
+      const [markColor, controlColor, surfaceStyle, tokens] =
+        await Promise.all([
+          mark.evaluate((element) => getComputedStyle(element).color),
+          page
+            .getByRole("button", { name: "Zoom in" })
+            .locator("svg")
+            .evaluate((element) => getComputedStyle(element).color),
+          surface.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return {
+              padding: [
+                style.paddingTop,
+                style.paddingRight,
+                style.paddingBottom,
+                style.paddingLeft,
+              ],
+              radius: style.borderTopLeftRadius,
+              background: style.backgroundColor,
+              shadow: style.boxShadow,
+            };
+          }),
+          page.evaluate(() => {
+            const style = getComputedStyle(document.documentElement);
+            return {
+              foreground: style.getPropertyValue("--foreground").trim(),
+              card: style.getPropertyValue("--card").trim(),
+            };
+          }),
+        ]);
+      expect(markColor, `${width} px brand colour`).toBe(tokens.card);
+      expect(controlColor, `${width} px control colour`).toBe(
+        tokens.foreground,
+      );
+      expect(surfaceStyle.background, `${width} px brand surface`).toBe(
+        tokens.foreground,
+      );
       expect(surfaceStyle.padding).toEqual(["0px", "0px", "0px", "0px"]);
       expect(surfaceStyle.radius).toBe("0px");
-      expect(surfaceStyle.background).not.toBe("rgba(0, 0, 0, 0)");
       expect(surfaceStyle.shadow).not.toBe("none");
     }
   });
@@ -276,7 +296,9 @@ test.describe("layout", () => {
     expect(address.y).toBeGreaterThanOrEqual(dockBox.y);
     expect(address.y + address.height).toBeLessThanOrEqual(844 - 16);
     expect(await dock.evaluate((element) => element.tagName)).toBe("NAV");
-    await expect(page.getByTestId("action-row")).toBeEmpty();
+    await expect(page.getByTestId("action-row").getByRole("button")).toHaveCount(
+      4,
+    );
 
     await page.getByTestId("nav-trigger").click();
     const navigation = page.getByTestId("navigation");
@@ -715,13 +737,13 @@ test.describe("layout", () => {
     }
   });
 
-  test("the empty box shows a one line hint", async ({ page }) => {
+  test("an invalid code shows a one line hint", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
-    await page.addInitScript(() => localStorage.clear());
     await openMap(page);
+    await page.goto("/not-a-code");
 
     const hint = page.getByTestId("address-hint");
-    await expect(hint).toHaveText("Select a cell on the map.");
+    await expect(hint).toHaveText("That cell address is not valid.");
     const lineHeight = await hint.evaluate((element) => {
       const style = getComputedStyle(element);
       return {

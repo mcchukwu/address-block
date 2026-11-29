@@ -12,7 +12,7 @@
     "build": "react-router build",
     "typecheck": "react-router typegen && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run --exclude packages/** --exclude spec/spec.verify.test.ts --exclude spec/spec.verify-2.test.ts",
+    "test": "vitest run --exclude 'packages/**' --exclude 'spec/spec.verify.test.ts' --exclude 'spec/spec.verify-2.test.ts'",
     "packages:build": "node packages/npm/scripts/build.mjs",
     "packages:test": "npm run packages:build && vitest run packages/npm/test && go -C spec test ./...",
     "spec:verify": "vitest run spec/spec.verify.test.ts",
@@ -77,6 +77,7 @@
     ],
     "ignore": [
       "e2e/google-maps.stub.js",
+      "public/embed.js",
       "app/lib/utils.ts",
       "spec/grid.ts",
       "spec/grid-lines.ts",

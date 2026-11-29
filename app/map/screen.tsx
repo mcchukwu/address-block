@@ -30,12 +30,19 @@ import { useAddressDockHeight } from "./use-address-dock-height";
 import { useGoogleMap } from "./use-google-map";
 import { useMapNavigation } from "./use-map-navigation";
 import { useMapTheme } from "./use-map-theme";
+import { useResumeSelection } from "./use-resume-selection";
 import { useSelectionPulse } from "./use-selection-pulse";
 import { useSelectionUrl } from "./use-selection-url";
 
 const GRID_ZOOM_THRESHOLD = 19;
 
-export function MapScreen({ code }: { code?: string }) {
+export function MapScreen({
+  code,
+  embedded = false,
+}: {
+  code?: string;
+  embedded?: boolean;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { mainRef, dockRef } = useAddressDockHeight();
   const [boundsParts, setBoundsParts] = useState<GridBounds[]>([]);
@@ -63,7 +70,7 @@ export function MapScreen({ code }: { code?: string }) {
     gridStrength,
     gridZoomThreshold: GRID_ZOOM_THRESHOLD,
   });
-  const selection = useSelectionUrl(code, adapter, startView);
+  const selection = useSelectionUrl(code, adapter, startView, !embedded);
   const navigation = useMapNavigation(adapter, selection);
   const selectRef = useRef(selection.selectCell);
   selectRef.current = selection.selectCell;
@@ -72,6 +79,7 @@ export function MapScreen({ code }: { code?: string }) {
     selection.selectedCell,
     pulseEnabled(motion, systemReducedMotion),
   );
+  useResumeSelection(code, adapter, embedded);
 
   useEffect(() => {
     if (!adapter) {
@@ -168,7 +176,7 @@ export function MapScreen({ code }: { code?: string }) {
             }
           />
         ) : null}
-        <MapHeader />
+        {embedded ? null : <MapHeader />}
         <div
           data-testid="search-slot"
           role="search"

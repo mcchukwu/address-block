@@ -8,6 +8,8 @@ import {
   openMap,
 } from "./support";
 
+const LAGOS = { lat: 6.5244, lng: 3.3792 };
+
 const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
 
 function ringFor(cellId: string): number[][] {
@@ -57,11 +59,11 @@ async function readGrid(page: Page): Promise<{
   });
 }
 
-test("cold load shows the map and the empty address panel", async ({ page }) => {
+test("cold load shows the map and the default address", async ({ page }) => {
   await openMap(page);
-  await expect(page.getByTestId("address-panel")).toContainText(
-    "Select a cell on the map.",
-  );
+  const words = encodeCellAddress(cellIdFor(LAGOS)).words.join(".");
+  await expect(page.getByTestId("cell-address")).toHaveText(words);
+  await expect(page.getByTestId("address-hint")).toHaveCount(0);
   await expect(page.locator("h1")).toHaveCount(1);
 });
 

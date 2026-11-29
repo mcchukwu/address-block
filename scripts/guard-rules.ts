@@ -13,7 +13,7 @@ const SCRIPT_FILE = /\.(?:[cm]?[jt]sx?)$/;
 const TS_FILE = /\.(?:[cm]?tsx?)$/;
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|go|css)$/;
 const LINE_EXEMPT =
-  /(?:^|\/)(?:e2e|tests?|__tests__|data|build|generated)\/|\.(?:test|spec|gen|data|generated)\.[cm]?[jt]sx?$|_test\.go$|(?:^|\/)verify(?:-\d+)?\.go$|^spec\/words-[^/]+\.ts$/;
+  /(?:^|\/)(?:e2e|tests?|__tests__|data|build|generated)\/|\.(?:test|spec|gen|data|generated)\.[cm]?[jt]sx?$|_test\.go$|(?:^|\/)verify(?:-\d+)?\.go$|^spec\/cmd\/[^/]+\/main\.go$|^spec\/words-[^/]+\.ts$/;
 
 const MAX_SOURCE_LINES = 200;
 

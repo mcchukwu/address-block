@@ -4,7 +4,7 @@ import { cellCenterFor, type CellId } from "#spec/grid";
 import { useAppStore } from "../store";
 import { decodeCellCode, encodeCellCode } from "./cell-url";
 import type { GoogleMapAdapter } from "./google-adapter";
-import type { StartView } from "./start-view";
+import { defaultCell, type StartView } from "./start-view";
 
 export interface SelectionUrl {
   selectedCell: CellId | null;
@@ -17,6 +17,7 @@ export function useSelectionUrl(
   code: string | undefined,
   adapter: GoogleMapAdapter | null,
   start: StartView,
+  syncUrl = true,
 ): SelectionUrl {
   const navigate = useNavigate();
   const [selectedCell, setSelectedCell] = useState<CellId | null>(
@@ -46,7 +47,7 @@ export function useSelectionUrl(
       if (start.selectedCell !== null) {
         useAppStore.getState().rememberSelection(start.selectedCell);
         const canonical = encodeCellCode(start.selectedCell);
-        if (code !== canonical) {
+        if (syncUrl && code !== canonical) {
           guard.current = canonical;
           navigate(`/${canonical}`, { replace: true });
         }
@@ -61,10 +62,18 @@ export function useSelectionUrl(
     }
 
     if (code === undefined) {
-      setSelectedCell(null);
+      if (!syncUrl) {
+        return;
+      }
+      const last = useAppStore.getState().selectedCell ?? defaultCell();
+      setSelectedCell(last);
       setInvalidCode(false);
-      adapter.setSelectedCell(null);
-      useAppStore.getState().rememberSelection(null);
+      adapter.setSelectedCell(last);
+      adapter.setCenter(cellCenterFor(last));
+      useAppStore.getState().rememberSelection(last);
+      const canonical = encodeCellCode(last);
+      guard.current = canonical;
+      navigate(`/${canonical}`, { replace: true });
       return;
     }
     if (guard.current !== null) {
@@ -92,7 +101,7 @@ export function useSelectionUrl(
     if (code !== canonical) {
       navigate(`/${canonical}`, { replace: true });
     }
-  }, [adapter, code, navigate, start]);
+  }, [adapter, code, navigate, start, syncUrl]);
 
   const selectCell = useCallback(
     (cell: CellId) => {
@@ -101,13 +110,13 @@ export function useSelectionUrl(
       setInvalidCode(false);
       adapter?.setSelectedCell(cell);
       useAppStore.getState().rememberSelection(cell);
-      if (code === next) {
+      if (!syncUrl || code === next) {
         return;
       }
       guard.current = next;
       navigate(`/${next}`, { replace: true });
     },
-    [adapter, code, navigate],
+    [adapter, code, navigate, syncUrl],
   );
 
   const copyLink = useCallback((): string | null => {

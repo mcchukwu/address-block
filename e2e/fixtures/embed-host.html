@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Address picker fixture</title>
+  </head>
+  <body>
+    <div id="picker"></div>
+    <label for="address">Address</label>
+    <input id="address" />
+    <script>
+      window.__embedMessages = [];
+      window.addEventListener("address-block:change", function (event) {
+        window.__embedMessages.push(event.detail);
+      });
+    </script>
+    <script
+      src="http://127.0.0.1:5273/embed.js"
+      data-target="#address"
+      data-container="#picker"
+    ></script>
+  </body>
+</html>

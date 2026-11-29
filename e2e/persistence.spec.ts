@@ -36,7 +36,7 @@ async function waitForMap(page: Page): Promise<void> {
     .toBe(true);
 }
 
-test("a clean visit opens at the cell at the centre of Lagos", async ({
+test("a clean visit opens at the default cell at the centre of Lagos", async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
@@ -46,7 +46,10 @@ test("a clean visit opens at the cell at the centre of Lagos", async ({
   const expected = cellCenterFor(cellIdFor(LAGOS));
   expect(near(center, expected)).toBe(true);
   expect(await page.evaluate(() => window.__map.getZoom())).toBe(20);
-  expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
+  expect(await page.evaluate(() => window.__gridLog.selected)).not.toBeNull();
+  expect(new URL(page.url()).pathname.slice(1)).toBe(
+    encodeCellAddress(cellIdFor(LAGOS)).words.join("."),
+  );
 });
 
 test("a stored selection puts its dotted words in the URL", async ({ page }) => {
