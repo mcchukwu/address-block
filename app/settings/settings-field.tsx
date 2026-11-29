@@ -3,7 +3,9 @@ import { MAP_TYPES } from "../map/types";
 import type {
   ControlSide,
   MotionPreference,
+  ThemePreference,
 } from "../store-schema";
+import { Button } from "@/ui/button";
 import {
   Select,
   SelectContent,
@@ -31,6 +33,12 @@ export const MOTIONS: ReadonlyArray<Choice<MotionPreference>> = [
   { value: "full", label: "Full" },
 ];
 
+const THEMES: ReadonlyArray<Choice<ThemePreference>> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
 export function Row({
   label,
   children,
@@ -56,6 +64,33 @@ export function Heading({ children }: { children: ReactNode }) {
     <h3 className="pt-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
       {children}
     </h3>
+  );
+}
+
+export function ThemeRow({
+  value,
+  onChange,
+}: {
+  value: ThemePreference;
+  onChange: (value: ThemePreference) => void;
+}) {
+  return (
+    <Row label="Theme">
+      <div role="group" aria-label="Theme" className="flex items-center gap-1">
+        {THEMES.map((option) => (
+          <Button
+            key={option.value}
+            type="button"
+            variant={option.value === value ? "default" : "outline"}
+            aria-pressed={option.value === value}
+            className="min-h-11 px-2.5"
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </div>
+    </Row>
   );
 }
 

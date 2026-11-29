@@ -71,21 +71,21 @@ export function SearchResults({
 }: SearchResultsProps) {
   if (status === "loading") {
     return (
-      <div className={PANEL}>
+      <div id="search-results" className={PANEL}>
         <Loading />
       </div>
     );
   }
   if (status === "empty") {
     return (
-      <div className={PANEL}>
+      <div id="search-results" className={PANEL}>
         <Message testId="search-empty">No places found.</Message>
       </div>
     );
   }
   if (status === "error") {
     return (
-      <div className={PANEL}>
+      <div id="search-results" className={PANEL}>
         <Message
           testId="search-error"
           tone="error"
@@ -98,7 +98,7 @@ export function SearchResults({
   }
   if (status === "offline") {
     return (
-      <div className={PANEL}>
+      <div id="search-results" className={PANEL}>
         <Message
           testId="search-offline"
           action={{ label: "Retry", onClick: onRetry }}

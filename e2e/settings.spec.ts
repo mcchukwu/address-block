@@ -9,13 +9,14 @@ import {
 const STORE_KEY = "address-block:store";
 
 function gridToken(page: Page, name: string): Promise<string> {
-  return page.evaluate(
-    (token) =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(token)
-        .trim(),
-    name,
-  );
+  return page.evaluate((token) => {
+    const host = document.querySelector<HTMLElement>(
+      '[data-testid="map-host"]',
+    );
+    return getComputedStyle(host ?? document.documentElement)
+      .getPropertyValue(token)
+      .trim();
+  }, name);
 }
 
 async function openSettingsMap(page: Page): Promise<void> {
@@ -60,10 +61,8 @@ test("the settings surface is a dialog on wide screens and a bottom drawer on mo
   await page.setViewportSize({ width: 390, height: 844 });
   await openPanel(page);
   await expect(panel).toHaveAttribute("data-slot", "drawer-content");
-  await expect(panel).toHaveAttribute("data-vaul-snap-points", "true");
+  await expect(panel).toHaveAttribute("data-vaul-snap-points", "false");
   await expect(page.locator('[data-slot="dialog-content"]')).toHaveCount(0);
-  const box = await panel.boundingBox();
-  if (!box) throw new Error("settings drawer has no box");
   await expect
     .poll(async () => {
       const current = await panel.boundingBox();
@@ -72,9 +71,131 @@ test("the settings surface is a dialog on wide screens and a bottom drawer on mo
     .toBeLessThanOrEqual(1);
   const settled = await panel.boundingBox();
   if (!settled) throw new Error("settings drawer has no box");
-  expect(settled.y).toBeGreaterThan(0);
-  expect(settled.y).toBeLessThan(120);
+  expect(settled.y).toBeGreaterThanOrEqual(64);
+  expect(settled.height).toBeGreaterThan(400);
+  expect(settled.height).toBeLessThanOrEqual(844 - 64);
   await expectNoAxeViolationsIn(page, '[data-testid="settings-panel"]');
+});
+
+test("the mobile saved drawer fits its content instead of the screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSettingsMap(page);
+  await page.getByTestId("nav-trigger").click();
+  await expect(page.getByTestId("navigation")).toBeVisible();
+  await page.getByTestId("saved-trigger").click();
+  const panel = page.getByTestId("saved-panel");
+  await expect(panel).toBeVisible();
+  await settleAnimations(panel);
+
+  const box = await panel.boundingBox();
+  if (!box) throw new Error("saved drawer has no box");
+  expect(box.height).toBeLessThan(360);
+  expect(box.y + box.height).toBeCloseTo(844, 0);
+
+  const gap = await panel.evaluate((element) => {
+    const footer = element.querySelector("footer");
+    const last = element.querySelector('[data-testid="saved-empty"]');
+    if (!footer || !last) return -1;
+    return footer.getBoundingClientRect().top -
+      last.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeLessThan(48);
+});
+
+test("drawer headers and their actions share one left edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSettingsMap(page);
+  await page.getByTestId("nav-trigger").click();
+  await page.getByTestId("settings-trigger").click();
+  const panel = page.getByTestId("settings-panel");
+  await expect(panel).toBeVisible();
+  await settleAnimations(panel);
+
+  const edges = await panel.evaluate((element) => {
+    const read = (selector: string) => {
+      const target = element.querySelector(selector);
+      return target ? target.getBoundingClientRect().left : -1;
+    };
+    return {
+      title: read('[data-slot="drawer-title"]'),
+      description: read('[data-slot="drawer-description"]'),
+      label: read("[data-settings-label]"),
+      footer: read("footer button"),
+    };
+  });
+  expect(edges.title).toBeCloseTo(edges.description, 0);
+  expect(edges.title).toBeCloseTo(edges.label, 0);
+  expect(edges.title).toBeCloseTo(edges.footer, 0);
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Map type" }).click();
+  const sheet = page.getByTestId("action-sheet");
+  await expect(sheet).toBeVisible();
+  await settleAnimations(sheet);
+  const sheetBox = await sheet.boundingBox();
+  if (!sheetBox) throw new Error("action sheet has no box");
+  expect(sheetBox.height).toBeLessThan(500);
+  const actionEdges = await sheet.evaluate((element) => {
+    const read = (selector: string) => {
+      const target = element.querySelector(selector);
+      return target ? target.getBoundingClientRect().left : -1;
+    };
+    return {
+      title: read('[data-slot="drawer-title"]'),
+      description: read('[data-slot="drawer-description"]'),
+      action: read("button"),
+    };
+  });
+  expect(actionEdges.title).toBeCloseTo(actionEdges.description, 0);
+  expect(actionEdges.title).toBeCloseTo(actionEdges.action, 0);
+});
+
+test("wide dialog headers and their actions share one left edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openSettingsMap(page);
+  await openPanel(page);
+
+  const panel = page.getByTestId("settings-panel");
+  const edges = await panel.evaluate((element) => {
+    const read = (selector: string) => {
+      const target = element.querySelector(selector);
+      return target ? target.getBoundingClientRect().left : -1;
+    };
+    return {
+      title: read('[data-slot="dialog-title"]'),
+      description: read('[data-slot="dialog-description"]'),
+      footer: read("footer button"),
+    };
+  });
+  expect(edges.title).toBeCloseTo(edges.description, 0);
+  expect(edges.title).toBeCloseTo(edges.footer, 0);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  await page.getByRole("button", { name: "Map type" }).click();
+  const sheet = page.getByTestId("action-sheet");
+  await expect(sheet).toBeVisible();
+  await settleAnimations(sheet);
+  const actionEdges = await sheet.evaluate((element) => {
+    const read = (selector: string) => {
+      const target = element.querySelector(selector);
+      return target ? target.getBoundingClientRect().left : -1;
+    };
+    return {
+      title: read('[data-slot="dialog-title"]'),
+      description: read('[data-slot="dialog-description"]'),
+      action: read("button"),
+    };
+  });
+  expect(actionEdges.title).toBeCloseTo(actionEdges.description, 0);
+  expect(actionEdges.title).toBeCloseTo(actionEdges.action, 0);
 });
 
 test("the settings drawer fits a 320 px screen with a pinned footer", async ({
@@ -155,11 +276,17 @@ test("the settings surface keeps focus inside and returns it on close", async ({
   await expect(page.getByTestId("nav-trigger")).toBeFocused();
 });
 
-test("theme and accent controls are absent", async ({ page }) => {
+test("the theme control is present while accent stays absent", async ({
+  page,
+}) => {
   await openSettingsMap(page);
   await openPanel(page);
 
-  await expect(page.getByRole("combobox", { name: "Theme" })).toHaveCount(0);
+  const theme = page.getByRole("group", { name: "Theme" });
+  await expect(theme).toBeVisible();
+  for (const name of ["System", "Light", "Dark"]) {
+    await expect(theme.getByRole("button", { name })).toBeVisible();
+  }
   await expect(page.getByRole("combobox", { name: "Accent" })).toHaveCount(0);
   await expect(
     page.getByRole("combobox", { name: "Motion", exact: true }),
@@ -343,12 +470,17 @@ test("reset restores every default and keeps them after reload", async ({
   await page.getByRole("switch", { name: "Show map type control" }).click();
   await chooseSetting(page, "Map type control side", "Left");
   await chooseSetting(page, "Motion", "Reduced");
+  await page
+    .getByRole("group", { name: "Theme" })
+    .getByRole("button", { name: "Light" })
+    .click();
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
 
   await page.getByRole("button", { name: "Reset settings" }).click();
 
   const html = page.locator("html");
   const roadmapGrid = await gridToken(page, "--map-grid-roadmap");
-  await expect(html).not.toHaveClass(/\bdark\b/);
+  await expect(html).toHaveClass(/\bdark\b/);
   await expect(html).toHaveAttribute("data-motion", "system");
   expect(
     await page.evaluate(() => document.documentElement.dataset.accent),
@@ -384,7 +516,7 @@ test("reset restores every default and keeps them after reload", async ({
 
   await page.reload();
   await openSettingsMap(page);
-  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
     .toBe(roadmapGrid);

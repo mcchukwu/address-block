@@ -16,6 +16,7 @@ Web: React Router (SPA), Vite, TypeScript, Tailwind v4, shadcn/ui (Radix, vaul, 
 - Use maintained libraries for solved problems. Add UI through the shadcn CLI. Do not hand build primitives such as dialogs, drawers, menus, tooltips or toasts.
 - `qrcode.react` renders the share QR code. QR encoding is a solved problem and the code must work offline.
 - `@vercel/functions` provides `next()` for the Routing Middleware that serves link previews.
+- `lighthouse` and `chrome-launcher` run the mobile performance gate against the production build.
 - Keep performance: lazy load the map and any heavy screen, import icons by name, use LazyMotion, and stay inside the JavaScript budget.
 - Every user facing choice lives in the settings store, never in a constant. Persisted state is versioned, migrated, and falls back to defaults when corrupt.
 

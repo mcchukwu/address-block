@@ -39,7 +39,7 @@ export function MapControls({
       role="group"
       aria-label="Map controls"
       className={cn(
-        "absolute right-[calc(1rem_+_env(safe-area-inset-right))] bottom-[calc(var(--address-dock-height,9rem)_+_3rem_+_env(safe-area-inset-bottom))] z-20 xl:bottom-[calc(3rem_+_env(safe-area-inset-bottom))]",
+        "absolute right-[calc(1rem_+_env(safe-area-inset-right))] bottom-[calc(var(--address-dock-height,9rem)_+_3rem_+_env(safe-area-inset-bottom))] z-20 lg:bottom-[calc(3rem_+_env(safe-area-inset-bottom))]",
         CONTROL_CLASS,
       )}
     >

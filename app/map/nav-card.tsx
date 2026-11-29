@@ -4,20 +4,16 @@ import { Link } from "react-router";
 import { Button } from "@/ui/button";
 import { CONTROL_HOVER } from "./control-style";
 
-const CARD = `group flex min-h-14 w-full items-center gap-3 whitespace-nowrap rounded-lg bg-transparent p-2 text-left sm:min-h-36 sm:flex-col sm:items-start sm:justify-between sm:gap-6 sm:whitespace-normal sm:rounded-none sm:bg-card sm:p-5 ${CONTROL_HOVER}`;
+const CARD = `group flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-transparent bg-transparent p-2 text-left sm:min-h-32 sm:flex-col sm:items-start sm:justify-between sm:gap-4 sm:rounded-lg sm:border-border sm:bg-card sm:p-5 sm:whitespace-normal ${CONTROL_HOVER}`;
 
 export function NavCard({
-  number,
   title,
-  detail,
   icon,
   testId,
   to,
   onClick,
 }: {
-  number: string;
   title: string;
-  detail: string;
   icon: ReactNode;
   testId: string;
   to?: string;
@@ -25,24 +21,18 @@ export function NavCard({
 }) {
   const content = (
     <>
-      <span className="hidden text-xs font-medium tracking-[0.18em] text-muted-foreground sm:block">
-        {number}
+      <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground sm:size-7">
+        {icon}
       </span>
-      <span className="flex w-full min-w-0 items-center gap-3 sm:grid sm:gap-2">
-        <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground sm:hidden">
-          {icon}
-        </span>
-        <span className="grid min-w-0 flex-1 gap-2">
-          <span className="flex items-center justify-between gap-3">
-            <span className="text-base font-semibold sm:text-xl">{title}</span>
-            <ChevronRight
-              aria-hidden="true"
-              className="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block"
-            />
+      <span className="grid min-w-0 flex-1 gap-2 sm:w-full sm:flex-none">
+        <span className="flex min-w-0 items-center justify-between gap-3">
+          <span className="min-w-0 text-base font-semibold break-words sm:text-xl">
+            {title}
           </span>
-          <span className="hidden text-sm text-muted-foreground sm:block">
-            {detail}
-          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block"
+          />
         </span>
       </span>
     </>

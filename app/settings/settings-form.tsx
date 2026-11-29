@@ -8,10 +8,12 @@ import {
   SelectRow,
   SIDES,
   SwitchRow,
+  ThemeRow,
 } from "./settings-field";
 
 export function SettingsForm() {
   const settings = useAppStore((state) => state.settings);
+  const setTheme = useAppStore((state) => state.setTheme);
   const setMotion = useAppStore((state) => state.setMotion);
   const setMapType = useAppStore((state) => state.setMapType);
   const setGridVisible = useAppStore((state) => state.setGridVisible);
@@ -21,6 +23,8 @@ export function SettingsForm() {
 
   return (
     <div className="grid gap-1">
+      <Heading>Appearance</Heading>
+      <ThemeRow value={settings.theme} onChange={setTheme} />
       <Heading>Accessibility</Heading>
       <SelectRow
         label="Motion"

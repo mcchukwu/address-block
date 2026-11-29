@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/ui/button";
 import {
@@ -37,7 +37,6 @@ export function Surface({
   onClosed,
 }: SurfaceProps) {
   const wide = useWideScreen();
-  const [snap, setSnap] = useState<number | string | null>(1);
 
   function closed(event: Event): void {
     event.preventDefault();
@@ -76,16 +75,10 @@ export function Surface({
   }
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={onOpenChange}
-      snapPoints={[0.55, 1]}
-      activeSnapPoint={snap}
-      setActiveSnapPoint={setSnap}
-    >
+    <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         data-testid={testId}
-        className="h-[calc(100dvh-4rem)] max-h-[calc(100dvh-4rem)] overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-4rem)]"
+        className="max-h-[calc(100dvh-4rem)] overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-4rem)]"
         onCloseAutoFocus={closed}
       >
         <DrawerHeader className="flex-row items-start justify-between gap-2 text-left">

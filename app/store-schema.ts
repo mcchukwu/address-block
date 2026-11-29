@@ -3,6 +3,7 @@ import { toMapType, type LatLng, type MapType } from "./map/types";
 import { normalizeSavedPlaces, type SavedPlace } from "./saved-places";
 
 export type MotionPreference = "system" | "reduced" | "full";
+export type ThemePreference = "system" | "light" | "dark";
 export type ControlSide = "left" | "right";
 export type MapControlName = "zoom" | "mapType";
 
@@ -12,6 +13,7 @@ export interface MapControlSetting {
 }
 
 interface Settings {
+  theme: ThemePreference;
   mapType: MapType;
   gridVisible: boolean;
   gridStrength: number;
@@ -31,10 +33,11 @@ export interface PersistedState {
   saved: SavedPlace[];
 }
 
-export const STORE_VERSION = 3;
+export const STORE_VERSION = 4;
 
 function defaultSettings(): Settings {
   return {
+    theme: "dark",
     mapType: "roadmap",
     gridVisible: true,
     gridStrength: 1,
@@ -65,6 +68,10 @@ function record(value: unknown): UnknownRecord {
 
 function asMotion(value: unknown): MotionPreference {
   return value === "reduced" || value === "full" ? value : "system";
+}
+
+function asTheme(value: unknown): ThemePreference {
+  return value === "light" || value === "system" ? value : "dark";
 }
 
 function asBoolean(value: unknown, fallback: boolean): boolean {
@@ -138,6 +145,7 @@ export function normalizePersisted(value: unknown): PersistedState {
   const fallback = defaultSettings();
   return {
     settings: {
+      theme: asTheme(settings.theme),
       mapType:
         typeof settings.mapType === "string"
           ? toMapType(settings.mapType)
@@ -167,6 +175,7 @@ export function migratePersisted(
     const source = record(value);
     return normalizePersisted({
       settings: {
+        theme: source.theme,
         mapType: source.mapType,
         gridVisible: source.gridVisible,
         gridStrength: source.gridStrength,

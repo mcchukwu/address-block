@@ -52,7 +52,10 @@ test.describe("layout", () => {
     const mapRegion = page.getByTestId("map-region");
 
     await expect(header).toBeVisible();
-    await expect(header).toContainText(brand.name);
+    await expect(
+      header.locator('[data-brand-mark="wtb"]'),
+    ).toBeVisible();
+    await expect(header).not.toContainText(brand.name);
     await expect(page.getByTestId("nav-trigger")).toBeVisible();
     await expect(search).toBeVisible();
     await expect(box).toBeVisible();
@@ -127,6 +130,100 @@ test.describe("layout", () => {
 
     await expectNoAxeViolations(page);
     await expectTouchTargets(page);
+  });
+
+  test("the brand button matches the map control treatment", async ({ page }) => {
+    await openMap(page);
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(100);
+      const brand = page.getByTestId("brand-home");
+      const surface = page.getByTestId("brand-surface");
+      const mark = surface.locator('[data-brand-mark="wtb"]');
+      const [brandBox, surfaceBox, markBox, controls] = await Promise.all([
+        boxOf(brand),
+        boxOf(surface),
+        boxOf(mark),
+        boxOf(page.getByTestId("map-controls")),
+      ]);
+      if (!brandBox || !surfaceBox || !markBox || !controls) {
+        throw new Error(`${width} px brand layout is missing`);
+      }
+      expect(brandBox.width).toBeCloseTo(44, 0);
+      expect(brandBox.height).toBeCloseTo(44, 0);
+      expect(surfaceBox.width).toBeCloseTo(28, 0);
+      expect(surfaceBox.height).toBeCloseTo(28, 0);
+      expect(surfaceBox.x + surfaceBox.width).toBeCloseTo(
+        controls.x + controls.width,
+        0,
+      );
+      expect(markBox.x).toBeCloseTo(surfaceBox.x, 0);
+      expect(markBox.y).toBeCloseTo(surfaceBox.y, 0);
+      expect(markBox.width).toBeCloseTo(surfaceBox.width, 0);
+      expect(markBox.height).toBeCloseTo(surfaceBox.height, 0);
+
+      const [markColor, controlColor] = await Promise.all([
+        mark.evaluate((element) => getComputedStyle(element).color),
+        page
+          .getByRole("button", { name: "Zoom in" })
+          .locator("svg")
+          .evaluate((element) => getComputedStyle(element).color),
+      ]);
+      expect(markColor, `${width} px brand colour`).toBe(controlColor);
+
+      const surfaceStyle = await surface.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          padding: [
+            style.paddingTop,
+            style.paddingRight,
+            style.paddingBottom,
+            style.paddingLeft,
+          ],
+          radius: style.borderTopLeftRadius,
+          background: style.backgroundColor,
+          shadow: style.boxShadow,
+        };
+      });
+      expect(surfaceStyle.padding).toEqual(["0px", "0px", "0px", "0px"]);
+      expect(surfaceStyle.radius).toBe("0px");
+      expect(surfaceStyle.background).not.toBe("rgba(0, 0, 0, 0)");
+      expect(surfaceStyle.shadow).not.toBe("none");
+    }
+  });
+
+  test("wide laptops move the address box and search to the top", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await openMap(page);
+
+    const [header, search, dock, controls] = await Promise.all([
+      boxOf(page.getByTestId("map-header")),
+      boxOf(page.getByTestId("search-slot")),
+      boxOf(page.getByTestId("address-dock")),
+      boxOf(page.getByTestId("map-controls")),
+    ]);
+    if (!header || !search || !dock || !controls) {
+      throw new Error("missing wide laptop layout box");
+    }
+
+    expect(header.y).toBe(16);
+    expect(dock.x).toBe(16);
+    expect(dock.width).toBe(352);
+    expect(Math.abs(dock.y - search.y)).toBeLessThanOrEqual(1);
+    expect(search.x).toBeGreaterThanOrEqual(dock.x + dock.width + 8);
+    expect(search.x + search.width).toBeLessThanOrEqual(1024 - 16);
+    expect(controls.y + controls.height).toBeLessThanOrEqual(800 - 47);
+    await expectContentEdgesOnGrid(
+      page,
+      '[data-testid="search-slot"], [data-testid="address-panel"], [data-testid="action-row"]',
+    );
+    await expectNoPageScroll(page);
+    await expectNoAxeViolations(page);
   });
 
   test("mobile floats the header and search while the address is a bottom drawer", async ({
@@ -232,7 +329,7 @@ test.describe("layout", () => {
       "Cells kept on this device.",
       "Map, grid and motion.",
     ]) {
-      await expect(list.getByText(detail)).toBeHidden();
+      await expect(list.getByText(detail)).toHaveCount(0);
     }
     for (const number of ["01", "02", "03"]) {
       await expect(list.getByText(number, { exact: true })).toBeHidden();
@@ -254,6 +351,113 @@ test.describe("layout", () => {
       0,
     );
     await expectNoPageScroll(page);
+  });
+
+  test("navigation cards are separate, spaced and never clip", async ({
+    page,
+  }) => {
+    await openMap(page);
+    for (const [width, height] of [
+      [320, 700],
+      [390, 844],
+      [640, 900],
+      [1024, 900],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.getByTestId("nav-trigger").click();
+      const navigation = page.getByTestId("navigation");
+      await expect(navigation).toBeVisible();
+      const list = page.getByTestId("nav-list");
+      await expect(list).toBeVisible();
+
+      for (const number of ["01", "02", "03"]) {
+        await expect(
+          list.getByText(number, { exact: true }),
+          `${width} px shows ${number}`,
+        ).toHaveCount(0);
+      }
+
+      const layout = await list.evaluate((element) => {
+        const items = Array.from(
+          element.querySelectorAll<HTMLElement>(
+            '[data-testid="nav-map"], [data-testid="saved-trigger"], [data-testid="settings-trigger"]',
+          ),
+        ).map((item) => {
+          const rect = item.getBoundingClientRect();
+          const style = getComputedStyle(item);
+          const clipped = Array.from(
+            item.querySelectorAll<HTMLElement>("*"),
+          ).flatMap((child) => {
+            const text = child.textContent?.trim() ?? "";
+            if (text.length === 0) return [];
+            const childRect = child.getBoundingClientRect();
+            const outside =
+              childRect.left < rect.left - 1 ||
+              childRect.right > rect.right + 1 ||
+              childRect.top < rect.top - 1 ||
+              childRect.bottom > rect.bottom + 1;
+            const scrolls =
+              child.scrollWidth > child.clientWidth + 1 ||
+              child.scrollHeight > child.clientHeight + 1;
+            return outside || scrolls
+              ? [
+                  `${text} ${Math.round(childRect.width)}x${Math.round(
+                    childRect.height,
+                  )} scroll ${child.scrollWidth}/${child.clientWidth}`,
+                ]
+              : [];
+          });
+          return {
+            top: rect.top,
+            left: rect.left,
+            right: rect.right,
+            bottom: rect.bottom,
+            width: rect.width,
+            radius: Number.parseFloat(style.borderTopLeftRadius),
+            border: Number.parseFloat(style.borderTopWidth),
+            clipped,
+          };
+        });
+        return {
+          items,
+          scroll: element.scrollWidth - element.clientWidth,
+        };
+      });
+
+      expect(layout.items, `${width} px cards`).toHaveLength(3);
+      expect(layout.scroll, `${width} px list overflow`).toBeLessThanOrEqual(1);
+      for (const item of layout.items) {
+        expect(item.width, `${width} px card width`).toBeGreaterThan(0);
+        expect(item.clipped, `${width} px clipped text`).toEqual([]);
+        if (width >= 640) {
+          expect(item.radius, `${width} px radius`).toBeGreaterThanOrEqual(8);
+          expect(item.border, `${width} px border`).toBeGreaterThanOrEqual(1);
+        }
+      }
+
+      const [first, second, third] = layout.items;
+      if (width >= 640) {
+        expect(Math.abs(first.top - second.top)).toBeLessThanOrEqual(1);
+        expect(Math.abs(second.top - third.top)).toBeLessThanOrEqual(1);
+        expect(second.left - first.right, `${width} px gap`).toBeGreaterThanOrEqual(
+          15,
+        );
+        expect(third.left - second.right, `${width} px gap`).toBeGreaterThanOrEqual(
+          15,
+        );
+      } else {
+        expect(second.top - first.bottom, `${width} px gap`).toBeGreaterThanOrEqual(
+          11,
+        );
+        expect(third.top - second.bottom, `${width} px gap`).toBeGreaterThanOrEqual(
+          11,
+        );
+      }
+      await expectNoPageScroll(page);
+      await page.keyboard.press("Escape");
+      await expect(navigation).toBeHidden();
+    }
   });
 
   test("the four actions fill one row without overflow at 320 px", async ({

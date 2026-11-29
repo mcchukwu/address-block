@@ -36,6 +36,7 @@ export interface MapMountOptions {
   mapId: string;
   apiKey: string;
   mapType?: MapType;
+  colorScheme: "light" | "dark";
   gridZoomThreshold: number;
 }
 

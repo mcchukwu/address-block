@@ -12,7 +12,7 @@ const config = JSON.parse(
   readFileSync(join(process.cwd(), "vercel.json"), "utf8"),
 ) as { rewrites: Rewrite[] };
 
-const ORIGIN = "https://addressblock.app";
+const ORIGIN = "https://wheretobox.com";
 const WORDS = "default.jargon.ninja.patient";
 const BROWSER =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";

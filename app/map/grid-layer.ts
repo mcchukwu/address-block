@@ -43,7 +43,7 @@ export class GridLayer {
     this.mapType = options.mapType;
     this.strength = options.strength ?? 1;
     this.zoomThreshold = options.zoomThreshold;
-    const palette = readMapPalette(this.mapType);
+    const palette = readMapPalette(this.mapType, this.map.getDiv());
     this.data.setStyle(gridStyleFor(this.mapType, this.strength, palette));
     this.data.setMap(this.map);
   }
@@ -73,7 +73,7 @@ export class GridLayer {
       return;
     }
     const path = cellPath(cell);
-    const palette = readMapPalette(this.mapType);
+    const palette = readMapPalette(this.mapType, this.map.getDiv());
     if (!this.hoverPolygon) {
       this.hoverPolygon = new google.maps.Polygon({
         map: this.map,
@@ -101,7 +101,7 @@ export class GridLayer {
     this.drawnParts = [];
   }
   private refreshStyles(): void {
-    const palette = readMapPalette(this.mapType);
+    const palette = readMapPalette(this.mapType, this.map.getDiv());
     this.data.setStyle(gridStyleFor(this.mapType, this.strength, palette));
     this.hoverPolygon?.setOptions(hoverStyleFor(this.mapType, palette));
     if (this.selectedFeature) {
@@ -182,7 +182,7 @@ export class GridLayer {
     if (this.selectedFeature) {
       this.data.overrideStyle(
         this.selectedFeature,
-        selectedStyleFor(this.mapType, readMapPalette(this.mapType)),
+        selectedStyleFor(this.mapType, readMapPalette(this.mapType, this.map.getDiv())),
       );
     }
   }

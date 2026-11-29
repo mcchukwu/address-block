@@ -37,7 +37,6 @@ export function ActionSheet({
 }: ActionSheetProps) {
   const wide = useWideScreen();
   const [open, setOpen] = useState(false);
-  const [snap, setSnap] = useState<number | string | null>(0.6);
   const close = () => setOpen(false);
 
   if (wide) {
@@ -58,23 +57,17 @@ export function ActionSheet({
   }
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={setOpen}
-      snapPoints={[0.6, 1]}
-      activeSnapPoint={snap}
-      setActiveSnapPoint={setSnap}
-    >
+    <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
       <DrawerContent
         data-testid={testId}
-        className="h-[calc(100dvh-4rem)] max-h-[calc(100dvh-4rem)] overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-4rem)]"
+        className="max-h-[calc(100dvh-4rem)] overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-4rem)]"
       >
         <DrawerHeader className="text-left">
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
-        <div className="grid gap-1 overflow-y-auto px-3 pb-[calc(1rem_+_env(safe-area-inset-bottom))]">
+        <div className="grid max-h-[calc(100dvh-12rem)] gap-1 overflow-y-auto px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))]">
           {children(close)}
         </div>
       </DrawerContent>

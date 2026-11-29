@@ -17,6 +17,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - run: npm run check
       - run: npx playwright install --with-deps chromium
+      - run: npm run check
       - run: npm run e2e

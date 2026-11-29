@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openMap, stubGoogleMaps } from "./support";
+import { openMap, stubGoogleMaps, useSystemTheme } from "./support";
 
 async function center(page: Page): Promise<{ lat: number; lng: number }> {
   const point = await page.evaluate(() => window.__map.getCenter());
@@ -21,7 +21,10 @@ async function selectCentre(page: Page): Promise<void> {
 
 function palette(page: Page, type: string) {
   return page.evaluate((next) => {
-    const style = getComputedStyle(document.documentElement);
+    const host = document.querySelector<HTMLElement>(
+      '[data-testid="map-host"]',
+    );
+    const style = getComputedStyle(host ?? document.documentElement);
     const read = (role: string) =>
       style.getPropertyValue(`--map-${role}-${next}`).trim();
     return {
@@ -109,8 +112,12 @@ test("the menu and map controls share one hover treatment", async ({
   isMobile,
 }) => {
   test.skip(isMobile, "Hover is pointer-only.");
+  await useSystemTheme(page);
+  await page.emulateMedia({ colorScheme: "light" });
   await openMap(page);
   const nav = page.getByTestId("nav-trigger");
+  const brand = page.getByTestId("brand-home");
+  const brandSurface = page.getByTestId("brand-surface");
   const zoom = page.getByRole("button", { name: "Zoom in" });
   const background = (locator: ReturnType<Page["locator"]>) =>
     locator.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -126,9 +133,17 @@ test("the menu and map controls share one hover treatment", async ({
     await page.waitForTimeout(200);
     const zoomHover = await background(zoom);
     const zoomIcon = await iconColor(zoom.locator("svg"));
+    await brand.hover();
+    await page.waitForTimeout(200);
+    const brandHover = await background(brandSurface);
+    const brandIcon = await iconColor(
+      brandSurface.locator('[data-brand-mark="wtb"]'),
+    );
 
     expect(zoomHover).toBe(navHover);
     expect(zoomIcon).toBe(navIcon);
+    expect(brandHover).toBe(navHover);
+    expect(brandIcon).toBe(navIcon);
     expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
     return { background: navHover, icon: navIcon };
   }
@@ -170,6 +185,8 @@ test("grid, hover and selected colours come from tokens for every type and theme
   page,
   isMobile,
 }) => {
+  await useSystemTheme(page);
+  await page.emulateMedia({ colorScheme: "light" });
   await stubGoogleMaps(page);
   await page.goto("/");
   await expect
@@ -221,6 +238,10 @@ test("grid, hover and selected colours come from tokens for every type and theme
   await expect
     .poll(() => page.evaluate(() => window.__mapStats.mounts.length))
     .toBeGreaterThan(mounts);
+  await expect(page.getByTestId("map-host")).toHaveAttribute(
+    "data-tile-theme",
+    "dark",
+  );
 
   for (const type of types) {
     await check(type);
@@ -255,9 +276,11 @@ test("the selection pulse is off under reduced motion", async ({ page }) => {
   await expect(page.getByTestId("selection-pulse")).toHaveCount(0);
 });
 
-test("a theme change remounts the map with the selection and camera intact", async ({
+test("a theme change remounts the map with the dark color scheme", async ({
   page,
 }) => {
+  await useSystemTheme(page);
+  await page.emulateMedia({ colorScheme: "light" });
   await openMap(page);
   await selectCentre(page);
   const selected = await page.evaluate(
@@ -268,11 +291,22 @@ test("a theme change remounts the map with the selection and camera intact", asy
   await page.evaluate((next) => window.__map.panTo(next.lat, next.lng), moved);
   await page.waitForTimeout(400);
   const mounts = await page.evaluate(() => window.__mapStats.mounts.length);
+  expect(
+    await page.evaluate(() => window.__mapStats.mounts.at(-1)?.colorScheme),
+  ).toBe("LIGHT");
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await expect
     .poll(() => page.evaluate(() => window.__mapStats.mounts.length))
     .toBeGreaterThan(mounts);
+  await expect(page.getByTestId("map-host")).toHaveAttribute(
+    "data-tile-theme",
+    "dark",
+  );
+  expect(
+    await page.evaluate(() => window.__mapStats.mounts.at(-1)?.colorScheme),
+  ).toBe("DARK");
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);

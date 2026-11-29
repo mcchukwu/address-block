@@ -26,6 +26,7 @@ describe("grid styles", () => {
 
   it("keeps the selected and hover strokes readable", () => {
     for (const type of ["roadmap", "terrain", "satellite", "hybrid"] as const) {
+      expect(gridStyleFor(type, 1, PALETTE).strokeWeight).toBe(1);
       expect(selectedStyleFor(type, PALETTE).strokeWeight).toBe(2.3);
       expect(hoverStyleFor(type, PALETTE).fillOpacity).toBe(1);
       expect(hoverStyleFor(type, PALETTE).strokeWeight).toBe(1);

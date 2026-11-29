@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Bookmark, Map as MapIcon, Settings } from "lucide-react";
 import { brand } from "../brand";
+import { BrandMark } from "../brand-mark";
 import { SavedList } from "../saved/saved-list";
 import { SettingsBody } from "../settings/settings-body";
 import { Button } from "@/ui/button";
@@ -73,9 +74,7 @@ export function NavigationControl() {
             >
               <MenuGlyph state="close" />
             </Button>
-            <span className="text-base font-semibold tracking-tight">
-              {brand.name}
-            </span>
+            <BrandMark className="size-7 shrink-0 text-foreground" />
           </header>
 
           <div
@@ -96,29 +95,23 @@ export function NavigationControl() {
             <nav aria-label="Main navigation" className="mt-6 sm:mt-10">
               <div
                 data-testid="nav-list"
-                className="grid gap-1 border-0 bg-transparent sm:grid-cols-3 sm:gap-px sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-border"
+                className="grid gap-3 sm:grid-cols-3 sm:gap-4"
               >
                 <NavCard
-                  number="01"
                   title="Map"
-                  detail="Return to the map."
                   icon={<MapIcon aria-hidden="true" className="size-5" />}
                   testId="nav-map"
                   to="/"
                   onClick={() => setNavOpen(false)}
                 />
                 <NavCard
-                  number="02"
                   title="Saved places"
-                  detail="Cells kept on this device."
                   icon={<Bookmark aria-hidden="true" className="size-5" />}
                   testId="saved-trigger"
                   onClick={() => openSurface("saved")}
                 />
                 <NavCard
-                  number="03"
                   title="Settings"
-                  detail="Map, grid and motion."
                   icon={<Settings aria-hidden="true" className="size-5" />}
                   testId="settings-trigger"
                   onClick={() => openSurface("settings")}

@@ -1,0 +1,13 @@
+.map-host .gm-style-cc,
+.map-host div:has(> a[href*="google.com/maps"]),
+.map-host div:has(> a[aria-label*="Google Maps"]) {
+  transform: translateY(calc(-1 * var(--map-attribution-offset, 0px))) !important;
+}
+
+@media (min-width: 1024px) {
+  .map-host .gm-style-cc,
+  .map-host div:has(> a[href*="google.com/maps"]),
+  .map-host div:has(> a[aria-label*="Google Maps"]) {
+    transform: none !important;
+  }
+}

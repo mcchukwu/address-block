@@ -143,6 +143,30 @@ test("drawer snaps between heights", async ({ page }) => {
     .toBeLessThan((half?.y ?? 0) - 20);
 });
 
+test("drawer headers align left on wide screens", async ({ page }) => {
+  await openDesign(page);
+  await page.getByRole("button", { name: "Open drawer" }).click();
+
+  const header = page.locator('[data-slot="drawer-header"]');
+  await expect(header).toBeVisible();
+  expect(
+    await header.evaluate((element) => getComputedStyle(element).textAlign),
+  ).toBe("left");
+
+  const title = page.locator('[data-slot="drawer-title"]');
+  const firstAction = header
+    .locator("xpath=following-sibling::*[1]")
+    .getByRole("button")
+    .first();
+  await expect(firstAction).toBeVisible();
+  const [titleBox, actionBox] = await Promise.all([
+    title.boundingBox(),
+    firstAction.boundingBox(),
+  ]);
+  if (!titleBox || !actionBox) throw new Error("missing drawer boxes");
+  expect(titleBox.x).toBeCloseTo(actionBox.x, 0);
+});
+
 test("presence animates with motion by default", async ({ page }) => {
   await openDesign(page);
   await page.getByRole("button", { name: "Show presence" }).click();

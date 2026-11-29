@@ -53,6 +53,7 @@ function snapshot(state: {
 
 const defaults = {
   settings: {
+    theme: "dark",
     mapType: "roadmap",
     gridVisible: true,
     gridStrength: 1,
@@ -101,6 +102,7 @@ describe("app store", () => {
 
     expect(migratePersisted(older, 0)).toEqual({
       settings: {
+        theme: "dark",
         mapType: "satellite",
         gridVisible: false,
         gridStrength: 0.4,
@@ -116,6 +118,7 @@ describe("app store", () => {
     });
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
+        theme: "dark",
         mapType: "satellite",
         gridVisible: false,
         gridStrength: 0.4,
@@ -131,7 +134,7 @@ describe("app store", () => {
     });
   });
 
-  it("ignores stored theme and accent customisation", async () => {
+  it("keeps a stored theme and ignores accent customisation", async () => {
     const { useAppStore } = await loadStore({
       [STORE_KEY]: JSON.stringify({
         version: 1,
@@ -147,7 +150,10 @@ describe("app store", () => {
       }),
     });
 
-    expect(useAppStore.getState().settings).toEqual(defaults.settings);
+    expect(useAppStore.getState().settings).toEqual({
+      ...defaults.settings,
+      theme: "dark",
+    });
   });
 
   it("falls back to defaults when the stored JSON is corrupt", async () => {
@@ -164,6 +170,7 @@ describe("app store", () => {
         version: 1,
         state: {
           settings: {
+            theme: "neon",
             mapType: "moon",
             gridVisible: "yes",
             gridStrength: 99,
@@ -196,6 +203,16 @@ describe("app store", () => {
     });
   });
 
+  it("stores the selected theme", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    useAppStore.getState().setTheme("dark");
+
+    expect(useAppStore.getState().settings.theme).toBe("dark");
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.settings.theme).toBe("dark");
+  });
+
   it("resets settings to defaults but keeps the remembered state", async () => {
     const { useAppStore } = await loadStore();
     useAppStore.getState().setMapType("satellite");
@@ -203,6 +220,7 @@ describe("app store", () => {
     useAppStore.getState().setGridStrength(0.2);
     useAppStore.getState().setControlVisible("zoom", false);
     useAppStore.getState().setControlSide("zoom", "left");
+    useAppStore.getState().setTheme("dark");
     useAppStore.getState().setMotion("reduced");
     useAppStore.getState().rememberSelection("333854:274662");
     useAppStore.getState().rememberCamera({
@@ -227,6 +245,7 @@ describe("app store", () => {
         version: 1,
         state: {
           settings: {
+            theme: "light",
             mapType: "terrain",
             gridVisible: false,
             gridStrength: 0.6,
@@ -244,6 +263,7 @@ describe("app store", () => {
 
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
+        theme: "light",
         mapType: "terrain",
         gridVisible: false,
         gridStrength: 0.6,

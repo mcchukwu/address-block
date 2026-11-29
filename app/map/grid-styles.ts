@@ -42,9 +42,12 @@ function readToken(style: CSSStyleDeclaration, name: string): string {
   return value;
 }
 
-export function readMapPalette(type: MapType): MapPalette {
+export function readMapPalette(
+  type: MapType,
+  element: HTMLElement = document.documentElement,
+): MapPalette {
   const names = TOKENS[type];
-  const style = getComputedStyle(document.documentElement);
+  const style = getComputedStyle(element);
   return {
     grid: readToken(style, names.grid),
     hoverFill: readToken(style, names.hoverFill),
@@ -61,7 +64,7 @@ export function gridStyleFor(
   return {
     strokeColor: palette.grid,
     strokeOpacity: Math.min(1, Math.max(0, strength)),
-    strokeWeight: 0.5,
+    strokeWeight: 1,
     fillOpacity: 0,
     clickable: false,
     zIndex: 1,

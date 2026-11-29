@@ -17,14 +17,14 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "npm run dev -- --host 127.0.0.1 --port 5273 --strictPort",
+        "VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map npm run dev -- --host 127.0.0.1 --port 5273 --strictPort",
       url: "http://127.0.0.1:5273",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
       command:
-        "npm run build && npx vite preview --outDir build/client --host 127.0.0.1 --port 4273 --strictPort",
+        "VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map npm run build && npx vite preview --outDir build/client --host 127.0.0.1 --port 4273 --strictPort",
       url: "http://127.0.0.1:4273",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

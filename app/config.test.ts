@@ -9,6 +9,8 @@ describe("map config", () => {
   it("reads the map settings from the environment", async () => {
     vi.stubEnv("VITE_MAPS_API_KEY", "test-key");
     vi.stubEnv("VITE_MAPS_MAP_ID", "test-map");
+    vi.stubEnv("VITE_MAPS_MAP_ID_LIGHT", "");
+    vi.stubEnv("VITE_MAPS_MAP_ID_DARK", "");
     vi.resetModules();
 
     const config = await import("./config");
@@ -29,7 +31,7 @@ describe("map config", () => {
     expect(config.mapsMapIdFor("dark")).toBe("dark-map");
   });
 
-  it("falls back to the single map ID when a theme ID is missing", async () => {
+  it("falls back to the light map when a theme ID is missing", async () => {
     vi.stubEnv("VITE_MAPS_MAP_ID", "fallback-map");
     vi.stubEnv("VITE_MAPS_MAP_ID_LIGHT", "");
     vi.stubEnv("VITE_MAPS_MAP_ID_DARK", "");
@@ -39,5 +41,30 @@ describe("map config", () => {
 
     expect(config.mapsMapIdFor("light")).toBe("fallback-map");
     expect(config.mapsMapIdFor("dark")).toBe("fallback-map");
+  });
+
+  it("uses one map ID for both themes when they share it", async () => {
+    vi.stubEnv("VITE_MAPS_MAP_ID", "same-map");
+    vi.stubEnv("VITE_MAPS_MAP_ID_LIGHT", "same-map");
+    vi.stubEnv("VITE_MAPS_MAP_ID_DARK", "same-map");
+    vi.resetModules();
+
+    const config = await import("./config");
+
+    expect(config.mapsMapIdFor("light")).toBe("same-map");
+    expect(config.mapsMapIdFor("dark")).toBe("same-map");
+  });
+
+  it("never uses the API key as a map ID", async () => {
+    vi.stubEnv("VITE_MAPS_API_KEY", "api-key");
+    vi.stubEnv("VITE_MAPS_MAP_ID", "api-key");
+    vi.stubEnv("VITE_MAPS_MAP_ID_LIGHT", "api-key");
+    vi.stubEnv("VITE_MAPS_MAP_ID_DARK", "api-key");
+    vi.resetModules();
+
+    const config = await import("./config");
+
+    expect(config.mapsMapId).toBe("DEMO_MAP_ID");
+    expect(config.mapsMapIdFor("dark")).toBe("DEMO_MAP_ID");
   });
 });

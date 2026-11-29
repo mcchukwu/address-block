@@ -75,6 +75,7 @@ export class GoogleMapAdapter {
         zoom: options.zoom,
         mapId: options.mapId,
         mapTypeId: options.mapType ?? this.mapType,
+        colorScheme: options.colorScheme === "dark" ? "DARK" : "LIGHT",
         // The kit owns the interactive controls; the required logo and terms stay.
         disableDefaultUI: true,
         zoomControl: false,

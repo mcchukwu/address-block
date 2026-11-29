@@ -1,4 +1,5 @@
 import { brand } from "../brand";
+import { BrandMark } from "../brand-mark";
 import { NavigationControl } from "./navigation";
 
 export function MapHeader() {
@@ -11,9 +12,15 @@ export function MapHeader() {
       <a
         href="/"
         aria-label={`${brand.name} home`}
-        className="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-3 text-base font-semibold tracking-tight shadow-panel focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
+        data-testid="brand-home"
+        className="group inline-flex h-11 w-11 shrink-0 items-center justify-end focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        {brand.name}
+        <span
+          data-testid="brand-surface"
+          className="flex size-7 items-center justify-center bg-card text-foreground shadow-panel ring-1 ring-border transition-all group-hover:bg-hover group-hover:text-foreground dark:group-hover:bg-hover"
+        >
+          <BrandMark className="size-full" />
+        </span>
       </a>
     </header>
   );

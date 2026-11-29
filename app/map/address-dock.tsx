@@ -19,11 +19,11 @@ export function AddressDock({
       ref={dockRef}
       aria-label="Address and actions"
       data-testid="address-dock"
-      className="fixed inset-x-0 bottom-0 z-40 w-full rounded-t-3xl border-t border-border bg-card pt-3 pb-[calc(1rem_+_env(safe-area-inset-bottom))] shadow-panel xl:absolute xl:top-[calc(4.75rem_+_env(safe-area-inset-top))] xl:right-auto xl:bottom-auto xl:left-[calc(1rem_+_env(safe-area-inset-left))] xl:w-[22rem] xl:rounded-lg xl:border-t-0 xl:p-3 xl:ring-1 xl:ring-border"
+      className="fixed inset-x-0 bottom-0 z-40 w-full rounded-t-3xl border-t border-border bg-card pt-3 pb-[calc(1rem_+_env(safe-area-inset-bottom))] shadow-panel lg:absolute lg:top-[calc(4.75rem_+_env(safe-area-inset-top))] lg:right-auto lg:bottom-auto lg:left-[calc(1rem_+_env(safe-area-inset-left))] lg:w-[22rem] lg:rounded-lg lg:border-t-0 lg:p-3 lg:ring-1 lg:ring-border"
     >
       <div
         data-testid="address-shell"
-        className="ml-[calc(1rem_+_env(safe-area-inset-left))] w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] xl:ml-0 xl:w-auto"
+        className="ml-[calc(1rem_+_env(safe-area-inset-left))] w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] lg:ml-0 lg:w-auto"
       >
         <AddressBox selectedCell={selectedCell} invalidCode={invalidCode} />
         <div

@@ -10,7 +10,13 @@ interface Feature {
 }
 
 interface MapStats {
-  mounts: Array<{ lat: number; lng: number; zoom: number; mapId: string }>;
+  mounts: Array<{
+    lat: number;
+    lng: number;
+    zoom: number;
+    mapId: string;
+    colorScheme: string | null;
+  }>;
   centers: Array<{ lat: number; lng: number }>;
 }
 
@@ -78,6 +84,25 @@ export async function stubGoogleMaps(page: Page): Promise<void> {
       body: googleMapsStub,
     }),
   );
+}
+
+
+/** Starts with the system theme so media emulation can switch light and dark. */
+export async function useSystemTheme(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "address-block:store",
+      JSON.stringify({
+        version: 4,
+        state: {
+          settings: { theme: "system" },
+          selectedCell: null,
+          camera: null,
+          saved: [],
+        },
+      }),
+    );
+  });
 }
 
 export async function openMap(page: Page): Promise<void> {

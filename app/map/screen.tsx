@@ -138,6 +138,7 @@ export function MapScreen({ code }: { code?: string }) {
           key={theme}
           ref={hostRef}
           data-testid="map-host"
+          data-tile-theme={theme}
           className="map-host absolute inset-0 focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
           role="region"
           tabIndex={0}
@@ -172,7 +173,7 @@ export function MapScreen({ code }: { code?: string }) {
           data-testid="search-slot"
           role="search"
           aria-label="Search"
-          className="absolute top-[calc(4.75rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-40 w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] xl:left-1/2 xl:w-[22rem] xl:-translate-x-1/2"
+          className="absolute top-[calc(4.75rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-40 w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] lg:left-1/2 lg:w-[17rem] lg:-translate-x-1/2 xl:w-[22rem]"
         >
           <SearchBox
             onSelectCell={navigation.selectCell}

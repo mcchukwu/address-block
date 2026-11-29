@@ -21,6 +21,7 @@ import {
   type MapControlName,
   type MotionPreference,
   type PersistedState,
+  type ThemePreference,
 } from "./store-schema";
 import { STORE_KEY } from "./storage-keys";
 
@@ -33,6 +34,7 @@ export interface AppState extends PersistedState {
   setGridStrength: (strength: number) => void;
   setControlVisible: (control: MapControlName, visible: boolean) => void;
   setControlSide: (control: MapControlName, side: ControlSide) => void;
+  setTheme: (theme: ThemePreference) => void;
   setMotion: (motion: MotionPreference) => void;
   resetSettings: () => void;
   rememberSelection: (cell: PersistedState["selectedCell"]) => void;
@@ -143,6 +145,8 @@ export const useAppStore = create<AppState>()(
             },
           },
         })),
+      setTheme: (theme) =>
+        set((state) => ({ settings: { ...state.settings, theme } })),
       setMotion: (motion) =>
         set((state) => ({ settings: { ...state.settings, motion } })),
       resetSettings: () => {

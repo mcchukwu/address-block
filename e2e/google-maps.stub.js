@@ -64,6 +64,7 @@
       lng: options.center.lng,
       zoom: zoom,
       mapId: options.mapId,
+      colorScheme: options.colorScheme || null,
       element: element,
     });
 

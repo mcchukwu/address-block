@@ -51,6 +51,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
         mapId: current.mapId,
         apiKey: mapsApiKey,
         mapType: current.mapType,
+        colorScheme: current.mapTheme,
         gridZoomThreshold: current.gridZoomThreshold,
       })
       .then(() => {

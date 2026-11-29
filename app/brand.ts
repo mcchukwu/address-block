@@ -1,5 +1,5 @@
 export const brand = {
-  name: "Address Block",
-  domain: "addressblock.app",
+  name: "wheretobox.com",
+  domain: "wheretobox.com",
   tagline: "Four words for every 3 m cell on Earth.",
 } as const;

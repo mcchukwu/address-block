@@ -24,4 +24,15 @@ test("the document carries the brand config", async ({ page }) => {
     "content",
     brand.tagline,
   );
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/favicon.ico",
+  );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    "href",
+    "/apple-touch-icon.png",
+  );
+  await expect(
+    page.getByTestId("map-header").locator('[data-brand-mark="wtb"]'),
+  ).toBeVisible();
 });

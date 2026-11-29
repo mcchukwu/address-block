@@ -223,13 +223,14 @@ test("grid lines stay geographic through pan and zoom", async ({ page }) => {
 test("map type switches the grid stroke", async ({ page }) => {
   await openMap(page);
   for (const type of ["satellite", "terrain", "roadmap"] as const) {
-    const stroke = await page.evaluate(
-      (next) =>
-        getComputedStyle(document.documentElement)
-          .getPropertyValue(`--map-grid-${next}`)
-          .trim(),
-      type,
-    );
+    const stroke = await page.evaluate((next) => {
+      const host = document.querySelector<HTMLElement>(
+        '[data-testid="map-host"]',
+      );
+      return getComputedStyle(host ?? document.documentElement)
+        .getPropertyValue(`--map-grid-${next}`)
+        .trim();
+    }, type);
     await page.evaluate((next) => window.__map.setMapType(next), type);
     await expect
       .poll(() => page.evaluate(() => window.__gridLog.style?.strokeColor))
@@ -288,29 +289,32 @@ test("the address overlay and controls stay clear of each other", async ({
   expect(layout.controlsBottom).toBeLessThanOrEqual(layout.panelTop);
 });
 
-test("Google attribution moves above the address overlay", async ({ page }) => {
+test("Google attribution clears the address dock on mobile and stays at the map edge on wide screens", async ({ page }) => {
   await openMap(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
     const host = document.querySelector<HTMLElement>(".map-host");
     if (!host) throw new Error("no map host");
-    const logo = document.createElement("a");
-    logo.href = "https://maps.google.com/maps?ll=0,0";
-    logo.textContent = "Google";
-    logo.style.cssText =
+    const logoBox = document.createElement("div");
+    logoBox.dataset.testid = "attribution-logo";
+    logoBox.style.cssText =
       "position:absolute;left:8px;bottom:0;height:14px;width:72px";
+    const logo = document.createElement("a");
+    logo.href = "https://www.google.com/maps?ll=0,0";
+    logo.textContent = "Google";
+    logoBox.append(logo);
     const legal = document.createElement("div");
     legal.className = "gm-style-cc";
     legal.textContent = "Map data";
     legal.style.cssText =
       "position:absolute;right:8px;bottom:0;height:14px;width:96px";
-    host.append(logo, legal);
+    host.append(logoBox, legal);
   });
   await expect
     .poll(() =>
       page.evaluate(() => {
         const logo = document.querySelector<HTMLElement>(
-          '.map-host a[href^="https://maps.google.com/maps"]',
+          '[data-testid="attribution-logo"]',
         );
         return logo ? getComputedStyle(logo).transform : "none";
       }),
@@ -321,7 +325,7 @@ test("Google attribution moves above the address overlay", async ({ page }) => {
     const rect = (selector: string) =>
       document.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ??
       null;
-    const logo = rect('.map-host a[href^="https://maps.google.com/maps"]');
+    const logo = rect('[data-testid="attribution-logo"]');
     const legal = rect(".map-host .gm-style-cc");
     const dock = rect('[data-testid="address-dock"]');
     const controls = rect('[data-testid="map-controls"]');
@@ -336,8 +340,86 @@ test("Google attribution moves above the address overlay", async ({ page }) => {
       : null;
   });
   if (!layout) throw new Error("missing attribution layout");
-  expect(layout.logoBottom).toBeLessThanOrEqual(layout.dockTop - 12);
-  expect(layout.legalBottom).toBeLessThanOrEqual(layout.dockTop - 12);
+  expect(
+    Math.abs(layout.logoBottom - (layout.dockTop - 8)),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(layout.legalBottom - (layout.dockTop - 8)),
+  ).toBeLessThanOrEqual(1);
   expect(layout.controlsBottom).toBeLessThanOrEqual(layout.logoTop - 8);
+
+  const center = await page.evaluate(() => window.__map.getCenter());
+  if (!center) throw new Error("no map center");
+  await page.evaluate((point) => {
+    window.__map.clickAt(point.lat, point.lng);
+  }, center);
+  await expect
+    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
+    .toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const rect = (selector: string) =>
+          document
+            .querySelector<HTMLElement>(selector)
+            ?.getBoundingClientRect() ?? null;
+        const logo = rect('[data-testid="attribution-logo"]');
+        const dock = rect('[data-testid="address-dock"]');
+        return logo && dock
+          ? Math.abs(logo.bottom - (dock.top - 8))
+          : 999;
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const logo = document.querySelector<HTMLElement>(
+          '[data-testid="attribution-logo"]',
+        );
+        return logo ? getComputedStyle(logo).transform : "none";
+      }),
+    )
+    .toBe("none");
+  const wide = await page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ??
+      null;
+    const logo = rect('[data-testid="attribution-logo"]');
+    const legal = rect(".map-host .gm-style-cc");
+    return logo && legal
+      ? { logoBottom: logo.bottom, legalBottom: legal.bottom }
+      : null;
+  });
+  if (!wide) throw new Error("missing wide attribution layout");
+  expect(wide.logoBottom).toBeGreaterThanOrEqual(890);
+  expect(wide.legalBottom).toBeGreaterThanOrEqual(890);
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const logo = document.querySelector<HTMLElement>(
+          '[data-testid="attribution-logo"]',
+        );
+        return logo ? getComputedStyle(logo).transform : "none";
+      }),
+    )
+    .toBe("none");
+  const laptop = await page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)?.getBoundingClientRect() ??
+      null;
+    const logo = rect('[data-testid="attribution-logo"]');
+    const legal = rect(".map-host .gm-style-cc");
+    return logo && legal
+      ? { logoBottom: logo.bottom, legalBottom: legal.bottom }
+      : null;
+  });
+  if (!laptop) throw new Error("missing laptop attribution layout");
+  expect(laptop.logoBottom).toBeGreaterThanOrEqual(790);
+  expect(laptop.legalBottom).toBeGreaterThanOrEqual(790);
 });
 
