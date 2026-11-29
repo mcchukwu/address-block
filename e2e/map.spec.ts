@@ -318,10 +318,23 @@ test("Google attribution clears the address dock on mobile and stays at the map 
         const logo = document.querySelector<HTMLElement>(
           '[data-testid="attribution-logo"]',
         );
-        return logo ? getComputedStyle(logo).transform : "none";
+        const legal = document.querySelector<HTMLElement>(
+          ".map-host .gm-style-cc",
+        );
+        const dock = document.querySelector<HTMLElement>(
+          '[data-testid="address-dock"]',
+        );
+        if (!logo || !legal || !dock) {
+          return false;
+        }
+        const target = dock.getBoundingClientRect().top - 8;
+        return (
+          Math.abs(logo.getBoundingClientRect().bottom - target) <= 1 &&
+          Math.abs(legal.getBoundingClientRect().bottom - target) <= 1
+        );
       }),
     )
-    .not.toBe("none");
+    .toBe(true);
 
   const layout = await page.evaluate(() => {
     const rect = (selector: string) =>

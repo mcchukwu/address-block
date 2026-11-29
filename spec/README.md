@@ -1,4 +1,4 @@
-# address-block spec
+# Wherehood spec
 
 Frozen cell grid and address spec. This directory is the Go module
 `github.com/mcchukwu/address-block/spec`; the npm and Dart packages mirror the

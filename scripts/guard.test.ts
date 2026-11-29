@@ -11,6 +11,36 @@ describe("guard", () => {
     expect(rulesFor("app/a.ts", "react-router")).toEqual([]);
   });
 
+  it("flags the old site name except in the package and host config", () => {
+    const oldBrand = ["whereto", "box"].join("");
+    const oldHost = [
+      ["address", "block"].join("-"),
+      "vercel",
+      "app",
+    ].join(".");
+    const oldName = ["address", "block"].join("-");
+    const oldBlock = ["address", "block"].join("");
+
+    expect(rulesFor("app/a.tsx", `Visit ${oldBrand}`)).toContain(
+      "legacy-name",
+    );
+    expect(rulesFor("app/a.tsx", `Visit ${oldHost}`)).toContain(
+      "legacy-name",
+    );
+    expect(rulesFor("app/a.tsx", `Visit ${oldName}`)).toContain(
+      "legacy-name",
+    );
+    expect(rulesFor("README.md", `# Address ${oldBlock}`)).toContain(
+      "legacy-name",
+    );
+    expect(rulesFor("package.json", oldHost)).toEqual([]);
+    expect(rulesFor("packages/npm/package.json", oldName)).toEqual([]);
+    expect(rulesFor("vercel.json", oldHost)).toEqual([]);
+    expect(rulesFor(".vercel/project.json", oldHost)).toEqual([]);
+    expect(rulesFor("app/storage-keys.ts", `"${oldName}:store"`)).toEqual([]);
+    expect(rulesFor("README.md", `from "${oldName}"`)).toEqual([]);
+  });
+
   it("flags em dashes", () => {
     const dash = String.fromCodePoint(0x2014);
     expect(rulesFor("spec/a.md", `left ${dash} right`)).toContain("em-dash");

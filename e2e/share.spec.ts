@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { brand } from "../app/brand";
 import {
   encodeCellAddress,
   formatBase32,
@@ -33,7 +34,7 @@ async function selectCentre(page: Page): Promise<SelectedCell> {
   return {
     cell,
     words,
-    url: `${new URL(page.url()).origin}/${words}`,
+    url: `https://${brand.domain}/${words}`,
   };
 }
 

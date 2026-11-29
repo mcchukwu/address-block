@@ -19,6 +19,20 @@ async function selectCentre(page: Page): Promise<void> {
     .toBe(true);
 }
 
+/** Selects a different cell so the pulse cannot be the one from page load. */
+async function selectNearCentre(page: Page): Promise<void> {
+  const before = await page.getByTestId("cell-address").textContent();
+  if (before === null) {
+    throw new Error("no initial address");
+  }
+  const point = await center(page);
+  const next = { lat: point.lat + 0.0002, lng: point.lng + 0.0002 };
+  await page.evaluate((near) => {
+    window.__map.clickAt(near.lat, near.lng);
+  }, next);
+  await expect(page.getByTestId("cell-address")).not.toHaveText(before);
+}
+
 function palette(page: Page, type: string) {
   return page.evaluate((next) => {
     const host = document.querySelector<HTMLElement>(
@@ -262,7 +276,7 @@ test("the selection pulse plays once on the selected cell", async ({ page }) => 
   await expect
     .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
     .toBe(true);
-  await selectCentre(page);
+  await selectNearCentre(page);
   const pulse = page.getByTestId("selection-pulse");
   await expect.poll(() => pulse.count()).toBe(1);
   const animation = await pulse.evaluate((element) => {
@@ -280,7 +294,7 @@ test("the selection pulse plays once on the selected cell", async ({ page }) => 
 test("the selection pulse is off under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openMap(page);
-  await selectCentre(page);
+  await selectNearCentre(page);
   await expect(page.getByTestId("selection-pulse")).toHaveCount(0);
 });
 

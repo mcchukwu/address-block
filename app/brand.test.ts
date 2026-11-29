@@ -7,7 +7,9 @@ describe("brand", () => {
     expect(new URL(`https://${brand.domain}`).host).toBe(brand.domain);
   });
 
-  it("uses the host Vercel serves until a domain is registered", () => {
-    expect(brand.domain).toBe("address-block.vercel.app");
+  it("names the site Wherehood on its canonical domain", () => {
+    expect(brand.name).toBe("Wherehood");
+    expect(brand.domain).toBe("wherehood.com");
+    expect(brand.tagline).toBe("Four words for every 3 m cell on Earth.");
   });
 });

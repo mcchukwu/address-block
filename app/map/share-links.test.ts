@@ -1,4 +1,5 @@
 import {
+  canonicalAddressUrl,
   cellAddressUrl,
   coordinatesText,
   shareHref,
@@ -54,6 +55,14 @@ describe("cell address URL", () => {
   it("encodes spaces, quotes, ampersands and unicode", () => {
     expect(cellAddressUrl("https://example.com", 'a b&c/"東京')).toBe(
       "https://example.com/a%20b%26c%2F%22%E6%9D%B1%E4%BA%AC",
+    );
+  });
+});
+
+describe("canonical address URL", () => {
+  it("uses the canonical domain instead of the current host", () => {
+    expect(canonicalAddressUrl("default.jargon.ninja.patient")).toBe(
+      "https://wherehood.com/default.jargon.ninja.patient",
     );
   });
 });

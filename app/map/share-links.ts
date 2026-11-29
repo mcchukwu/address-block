@@ -1,5 +1,6 @@
 import { encodeCellAddress, formatBase32 } from "#spec/address";
 import type { CellId } from "#spec/grid";
+import { brand } from "../brand";
 import type { LatLng } from "./types";
 
 export type ShareNetwork = "whatsapp" | "telegram" | "x" | "email" | "sms";
@@ -15,6 +16,10 @@ function withTrailingSlash(origin: string): string {
 
 export function cellAddressUrl(origin: string, words: string): string {
   return `${withTrailingSlash(origin)}${encodeURIComponent(words)}`;
+}
+
+export function canonicalAddressUrl(words: string): string {
+  return cellAddressUrl(`https://${brand.domain}`, words);
 }
 
 export function shareHref(network: ShareNetwork, message: ShareMessage): string {

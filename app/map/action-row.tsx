@@ -8,14 +8,17 @@ import { DirectionsMenu } from "./directions-menu";
 import { MoreMenu } from "./more-menu";
 import { SaveToggle } from "./save-toggle";
 import { ShareMenu } from "./share-menu";
-import { cellAddressUrl, coordinatesText, shortCodeFor } from "./share-links";
+import {
+  canonicalAddressUrl,
+  coordinatesText,
+  shortCodeFor,
+} from "./share-links";
 
 interface ActionRowProps {
   selectedCell: CellId | null;
 }
 
 interface BrowserContext {
-  origin: string;
   nativeShare: boolean;
 }
 
@@ -27,7 +30,6 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
 
   useEffect(() => {
     setBrowser({
-      origin: window.location.origin,
       nativeShare: typeof navigator.share === "function",
     });
   }, []);
@@ -41,7 +43,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   }
 
   const words = address.words.join(".");
-  const url = cellAddressUrl(browser.origin, words);
+  const url = canonicalAddressUrl(words);
   const cell = address.cellId;
 
   async function copy(value: string, message: string): Promise<void> {

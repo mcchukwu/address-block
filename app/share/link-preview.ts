@@ -16,10 +16,7 @@ interface LinkPreview {
   imageUrl: string;
 }
 
-function linkPreviewFor(
-  code: string,
-  origin: string,
-): LinkPreview | null {
+function linkPreviewFor(code: string): LinkPreview | null {
   if (code.length === 0 || code.includes("/")) {
     return null;
   }
@@ -28,6 +25,7 @@ function linkPreviewFor(
     return null;
   }
   const words = encodeCellCode(cell);
+  const origin = `https://${brand.domain}`;
   return {
     words,
     canonicalUrl: new URL(`/${words}`, origin).href,
@@ -86,10 +84,7 @@ export function previewOrApp(
 ): Response {
   const url = new URL(request.url);
   const userAgent = request.headers.get("user-agent") ?? "";
-  const preview = linkPreviewFor(
-    url.pathname.replace(/^\/+/, ""),
-    url.origin,
-  );
+  const preview = linkPreviewFor(url.pathname.replace(/^\/+/, ""));
   if (preview === null || !isCrawler(userAgent)) {
     return appShell();
   }

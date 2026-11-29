@@ -1,7 +1,12 @@
 export const ERROR_REPORTER = "app/error-reporter.ts";
 const TOKEN_FILE = "app/tokens.css";
 
-const LEGACY_NAME = /\b(?:angular|abiso)\b/i;
+const LEGACY_NAME =
+  /\b(?:angular|abiso|wheretobox|addressblock|address block|address-block\.vercel\.app)\b/i;
+const LEGACY_NAME_FILES = new Set(["vercel.json", ".vercel/project.json"]);
+const LEGACY_ADDRESS_BLOCK = /\baddress-block\b/gi;
+const LEGACY_ADDRESS_BLOCK_MODULE =
+  /(?:from\s+|require\s*\(\s*)["']address-block["']/g;
 const EM_DASH = /\u2014/;
 const PLACEHOLDER = /\b(?:TODO|FIXME)\b/;
 const CONSOLE_CALL = /\bconsole\s*(?:\?\.|\.|\[)/;
@@ -40,6 +45,29 @@ interface Violation {
   detail: string;
 }
 
+function legacyNameAllowed(file: string): boolean {
+  return (
+    LEGACY_NAME_FILES.has(file) ||
+    /(?:^|\/)(?:package|package-lock)\.json$/.test(file)
+  );
+}
+
+// The package name stays in module specifiers, message types, storage keys
+// and paths. Anywhere else it is the old site name and must not ship.
+function hasLegacyAddressBlock(content: string): boolean {
+  const withoutModules = content.replace(LEGACY_ADDRESS_BLOCK_MODULE, "");
+  for (const match of withoutModules.matchAll(LEGACY_ADDRESS_BLOCK)) {
+    const index = match.index ?? 0;
+    const before = withoutModules[index - 1] ?? "";
+    const after = withoutModules[index + match[0].length] ?? "";
+    if (/[/:\-`]/.test(before) || /[/:\-`]/.test(after)) {
+      continue;
+    }
+    return true;
+  }
+  return false;
+}
+
 function lineCount(content: string): number {
   if (content.length === 0) {
     return 0;
@@ -54,7 +82,10 @@ export function inspect(file: string, content: string): Violation[] {
   const add = (rule: Rule, detail: string) => violations.push({ rule, detail });
 
   if (!GUARD_FILES.has(file)) {
-    if (LEGACY_NAME.test(content)) {
+    if (
+      !legacyNameAllowed(file) &&
+      (LEGACY_NAME.test(content) || hasLegacyAddressBlock(content))
+    ) {
       add("legacy-name", "legacy project name");
     }
     if (EM_DASH.test(content)) {

@@ -4,6 +4,7 @@ import { cellCenterFor, type CellId } from "#spec/grid";
 import { useAppStore } from "../store";
 import { decodeCellCode, encodeCellCode } from "./cell-url";
 import type { GoogleMapAdapter } from "./google-adapter";
+import { canonicalAddressUrl } from "./share-links";
 import { defaultCell, type StartView } from "./start-view";
 
 export interface SelectionUrl {
@@ -123,7 +124,7 @@ export function useSelectionUrl(
     if (selectedCell === null) {
       return null;
     }
-    return `${window.location.origin}/${encodeCellCode(selectedCell)}`;
+    return canonicalAddressUrl(encodeCellCode(selectedCell));
   }, [selectedCell]);
 
   return { selectedCell, invalidCode, selectCell, copyLink };

@@ -149,4 +149,37 @@ describe("link preview middleware", () => {
 
     expect(await response.text()).not.toContain("script");
   });
+
+  it("snapshots the title and OG tags on any host", async () => {
+    const response = previewOrApp(
+      new Request("https://preview.example/default.jargon.ninja.patient", {
+        headers: { "user-agent": CRAWLERS[0] },
+      }),
+      appShell,
+    );
+    const html = await response.text();
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+    const og = [
+      ...html.matchAll(
+        /<meta property="og:([^"]+)" content="([^"]*)" \/>/g,
+      ),
+    ].map(([, name, content]) => `${name}: ${content}`);
+
+    expect({ title, og }).toMatchInlineSnapshot(`
+      {
+        "og": [
+          "type: website",
+          "site_name: Wherehood",
+          "title: default.jargon.ninja.patient",
+          "description: default.jargon.ninja.patient. Four words for every 3 m cell on Earth.",
+          "url: https://wherehood.com/default.jargon.ninja.patient",
+          "image: https://wherehood.com/og-image.png",
+          "image:width: 1200",
+          "image:height: 630",
+          "image:alt: Wherehood card",
+        ],
+        "title": "default.jargon.ninja.patient · Wherehood",
+      }
+    `);
+  });
 });
