@@ -1,0 +1,24 @@
+@keyframes marker-flag-wave {
+  0%,
+  100% {
+    transform: rotate(0deg) skewY(0deg);
+  }
+  25% {
+    transform: rotate(-2.2deg) skewY(1.4deg);
+  }
+  50% {
+    transform: rotate(1.6deg) skewY(-1deg);
+  }
+  75% {
+    transform: rotate(-1deg) skewY(0.6deg);
+  }
+}
+
+@layer utilities {
+  .marker-flag {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: marker-flag-wave var(--motion-wave) var(--motion-ease-wave)
+      infinite;
+  }
+}

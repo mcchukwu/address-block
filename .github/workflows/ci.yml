@@ -17,6 +17,13 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      - run: dart pub get
+        working-directory: packages/dart
+      - run: dart test
+        working-directory: packages/dart
       - run: npm run e2e

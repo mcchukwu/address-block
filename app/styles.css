@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./tokens.css";
 @import "./map/attribution.css";
+@import "./map/marker.css";
 
 @custom-variant dark (&:is(.dark *));
 

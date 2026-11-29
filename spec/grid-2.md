@@ -122,6 +122,6 @@ address version uses bit 11 as a version marker.
 
 For every vector, `cellIdFor(lat, lng)` must equal `cellId` exactly and
 `cellBoundsFor(cellId)` must equal `bounds` as binary64 values. The TypeScript
-verifier and `verify-2.go` must agree on every file. A change to the row
+verifier and `cmd/verify-2` must agree on every file. A change to the row
 constant, the table, the normalization rule or the formulas requires a new
 grid version and new vectors.

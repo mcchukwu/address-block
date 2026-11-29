@@ -5,8 +5,8 @@ import { advancedMarkerElement } from "./google-sdk";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ZOOM_TO_CELL_MS = 300;
-const PIN_PATH =
-  "M16 1C7.7 1 1 7.7 1 16c0 10.5 12.3 21.7 14.3 23.4a1.1 1.1 0 0 0 1.4 0C18.7 37.7 31 26.5 31 16 31 7.7 24.3 1 16 1Z";
+const FLAG_PATH =
+  "M10.5 5.8C15.7 4.2 19.3 7.4 24.4 5.8 26 5.3 27.5 5.1 29 5.4V17.2C27.5 16.9 26 17.1 24.4 17.6 19.3 19.2 15.7 16 10.5 17.6Z";
 
 function svgShape<K extends keyof SVGElementTagNameMap>(
   name: K,
@@ -30,24 +30,28 @@ function markerButton(): HTMLButtonElement {
   svg.setAttribute("focusable", "false");
   svg.dataset.brandMark = "selected-cell";
 
-  const pin = svgShape("path");
-  pin.setAttribute("d", PIN_PATH);
-  pin.setAttribute("fill", "currentColor");
+  const ground = svgShape("ellipse");
+  ground.setAttribute("cx", "9");
+  ground.setAttribute("cy", "36.4");
+  ground.setAttribute("rx", "4.2");
+  ground.setAttribute("ry", "1.3");
+  ground.setAttribute("fill", "currentColor");
+  ground.setAttribute("opacity", "0.25");
 
-  const block = svgShape("rect");
-  block.setAttribute("x", "9");
-  block.setAttribute("y", "9");
-  block.setAttribute("width", "14");
-  block.setAttribute("height", "14");
-  block.setAttribute("rx", "2");
-  block.setAttribute("fill", "var(--card)");
+  const pole = svgShape("path");
+  pole.setAttribute("d", "M9 5.5v30.5");
+  pole.setAttribute("stroke", "currentColor");
+  pole.setAttribute("stroke-width", "2.4");
+  pole.setAttribute("stroke-linecap", "round");
+  pole.setAttribute("fill", "none");
 
-  const cross = svgShape("path");
-  cross.setAttribute("d", "M9 16h14M16 9v14");
-  cross.setAttribute("stroke", "currentColor");
-  cross.setAttribute("stroke-width", "1.3");
+  const flag = svgShape("path");
+  flag.setAttribute("d", FLAG_PATH);
+  flag.setAttribute("fill", "currentColor");
+  flag.setAttribute("data-marker-part", "flag");
+  flag.setAttribute("class", "marker-flag");
 
-  svg.append(pin, block, cross);
+  svg.append(ground, pole, flag);
   button.append(svg);
   return button;
 }

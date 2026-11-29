@@ -4,8 +4,8 @@
 // vectors can be implemented from the specification without TypeScript or
 // JavaScript semantics. Run from the repository root:
 //
-//	go run spec/verify.go -grid spec/bands-1.json \
-//	  -vectors spec/vectors-1.json -words spec/words-3.txt
+//	go -C spec run ./cmd/verify -grid bands-1.json \
+//	  -vectors vectors-1.json -words words-3.txt
 package main
 
 import (

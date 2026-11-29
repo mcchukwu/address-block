@@ -1,0 +1,31 @@
+{
+  "name": "address-block",
+  "version": "0.1.0",
+  "description": "Cells and speakable addresses for any 3 m place on Earth.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./grid": {
+      "types": "./dist/grid-2.d.ts",
+      "default": "./dist/grid-2.js"
+    },
+    "./address": {
+      "types": "./dist/address-2.d.ts",
+      "default": "./dist/address-2.js"
+    }
+  },
+  "files": [
+    "dist",
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

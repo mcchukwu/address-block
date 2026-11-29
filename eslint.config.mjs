@@ -11,8 +11,8 @@ export default tseslint.config(
       "node_modules/**",
       "playwright-report/**",
       "test-results/**",
-      "spec/verify.go",
-      "spec/verify-2.go",
+      "spec/cmd/verify/main.go",
+      "spec/cmd/verify-2/main.go",
     ],
   },
   {

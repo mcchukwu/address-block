@@ -235,16 +235,18 @@ describe("TypeScript and Go agreement", () => {
     const output = execFileSync(
       "go",
       [
+        "-C",
+        "spec",
         "run",
-        "spec/verify-2.go",
+        "./cmd/verify-2",
         "-grid",
-        "spec/bands-2.json",
+        "bands-2.json",
         "-grid-vectors",
-        "spec/grid-vectors-3.json,spec/grid-vectors-4.json",
+        "grid-vectors-3.json,grid-vectors-4.json",
         "-vectors",
-        "spec/vectors-2.json",
+        "vectors-2.json",
         "-words",
-        "spec/words-3.txt",
+        "words-3.txt",
       ],
       { encoding: "utf8" },
     );

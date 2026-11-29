@@ -18,3 +18,6 @@
 .agent/
 .vercel
 .env*
+/packages/npm/dist/
+/packages/dart/.dart_tool/
+/packages/dart/pubspec.lock

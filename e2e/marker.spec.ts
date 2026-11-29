@@ -146,6 +146,43 @@ test("activation respects reduced motion", async ({ page }) => {
   ).toBe(true);
 });
 
+test("the marker is a branded waving flag", async ({ page }) => {
+  await openMap(page);
+  await selectCentre(page);
+  await setZoom(page, 18);
+  await expect(marker(page)).toBeVisible();
+
+  const flag = marker(page).locator('[data-marker-part="flag"]');
+  await expect(flag).toHaveCount(1);
+
+  const style = await marker(page).evaluate((element) => {
+    const part = element.querySelector<SVGElement>('[data-marker-part="flag"]');
+    if (!part) {
+      throw new Error("The marker flag is missing");
+    }
+    return {
+      colour: getComputedStyle(element).color,
+      fill: getComputedStyle(part).fill,
+      animation: getComputedStyle(part).animationName,
+    };
+  });
+  expect(style.fill).toBe(style.colour);
+  expect(style.animation).toBe("marker-flag-wave");
+});
+
+test("the flag rests under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openMap(page);
+  await selectCentre(page);
+  await setZoom(page, 18);
+  await expect(marker(page)).toBeVisible();
+
+  const animation = await marker(page)
+    .locator('[data-marker-part="flag"]')
+    .evaluate((element) => getComputedStyle(element).animationName);
+  expect(animation).toBe("none");
+});
+
 test("the marker appears whenever the grid is hidden", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openMap(page);

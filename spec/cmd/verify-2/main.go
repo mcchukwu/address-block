@@ -2,9 +2,9 @@
 //
 // It is not shipped with the web app. Run from the repository root:
 //
-//	go run spec/verify-2.go -grid spec/bands-2.json \
-//	  -grid-vectors spec/grid-vectors-3.json,spec/grid-vectors-4.json \
-//	  -vectors spec/vectors-2.json -words spec/words-3.txt
+//	go -C spec run ./cmd/verify-2 -grid bands-2.json \
+//	  -grid-vectors grid-vectors-3.json,grid-vectors-4.json \
+//	  -vectors vectors-2.json -words words-3.txt
 package main
 
 import (

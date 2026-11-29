@@ -1,0 +1,8 @@
+name: address_block
+description: Cells and speakable addresses for any 3 m place on Earth.
+version: 0.1.0
+repository: https://github.com/mcchukwu/address-block
+environment:
+  sdk: ^3.4.0
+dev_dependencies:
+  test: ^1.25.0
