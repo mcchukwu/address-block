@@ -1,0 +1,27 @@
+# Words whose spelling does not match their sound. Soft flags for review.
+aisle
+answer
+beauty
+biscuit
+bureau
+calf
+castle
+chaos
+choir
+colonel
+debt
+doubt
+foreign
+half
+island
+listen
+often
+people
+queue
+rhythm
+salmon
+subtle
+sword
+talk
+walk
+yacht

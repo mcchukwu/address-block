@@ -41,6 +41,12 @@ describe("guard", () => {
     expect(rulesFor("README.md", `from "${oldName}"`)).toEqual([]);
   });
 
+  it("keeps vendored word audit data out of the legacy name scan", () => {
+    const word = ["ang", "ular"].join("");
+    expect(rulesFor("scripts/word-audit/data/cmudict.dict", word)).toEqual([]);
+    expect(rulesFor("scripts/word-audit/data/ldnoobw/en", word)).toEqual([]);
+  });
+
   it("flags em dashes", () => {
     const dash = String.fromCodePoint(0x2014);
     expect(rulesFor("spec/a.md", `left ${dash} right`)).toContain("em-dash");

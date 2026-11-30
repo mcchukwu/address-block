@@ -4,6 +4,9 @@ const TOKEN_FILE = "app/tokens.css";
 const LEGACY_NAME =
   /\b(?:angular|abiso|wheretobox|addressblock|address block|address-block\.vercel\.app)\b/i;
 const LEGACY_NAME_FILES = new Set(["vercel.json", ".vercel/project.json"]);
+// Vendored dictionaries contain ordinary English words that happen to be old
+// project names. They are data, not project copy.
+const VENDORED_WORD_DATA = /^scripts\/word-audit\/data\//;
 const LEGACY_ADDRESS_BLOCK = /\baddress-block\b/gi;
 const LEGACY_ADDRESS_BLOCK_MODULE =
   /(?:from\s+|require\s*\(\s*)["']address-block["']/g;
@@ -48,6 +51,7 @@ interface Violation {
 function legacyNameAllowed(file: string): boolean {
   return (
     LEGACY_NAME_FILES.has(file) ||
+    VENDORED_WORD_DATA.test(file) ||
     /(?:^|\/)(?:package|package-lock)\.json$/.test(file)
   );
 }
