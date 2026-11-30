@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
+import { useAppStore } from "../store";
 import { addressFor } from "./cell-address";
 
 const COPY_FEEDBACK_MS = 1500;
@@ -16,6 +17,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [fallback, setFallback] = useState(false);
   const fallbackRef = useRef<HTMLInputElement>(null);
+  const dismissFirstRun = useAppStore((state) => state.dismissFirstRun);
   const address = addressFor(selectedCell);
   const words = address?.words.join(".") ?? null;
   const resolveKey = address?.base32 ?? "empty";
@@ -48,6 +50,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
     if (words === null) {
       return;
     }
+    dismissFirstRun();
     try {
       await navigator.clipboard.writeText(words);
       setFallback(false);

@@ -1,4 +1,4 @@
-import { SAMPLE_WORDS } from "./content";
+import { SAMPLE_WORDS } from "../sample-address";
 import { HERO_CELLS, HERO_CENTER_INDEX } from "./hero-cells";
 
 describe("hero cells", () => {

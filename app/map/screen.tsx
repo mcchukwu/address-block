@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   cellCenterFor,
   cellIdFor,
@@ -22,6 +17,7 @@ import { MapControls } from "./map-controls";
 import { MapHeader } from "./map-header";
 import { MapStatus } from "./map-status";
 import { AddressDock } from "./address-dock";
+import { EXAMPLE_CELL } from "./first-run-content";
 import { SearchBox } from "../search/search-box";
 import { pulseEnabled } from "./pulse";
 import { SelectionPulse } from "./selection-pulse";
@@ -193,6 +189,8 @@ export function MapScreen({
         dockRef={dockRef}
         selectedCell={selection.selectedCell}
         invalidCode={selection.invalidCode}
+        embedded={embedded}
+        onTryExample={() => navigation.selectCell(EXAMPLE_CELL)}
       />
     </main>
   );

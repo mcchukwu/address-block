@@ -1,11 +1,3 @@
-export const SAMPLE_ADDRESS = "default.jargon.ninja.patient";
-export const SAMPLE_WORDS = [
-  "default",
-  "jargon",
-  "ninja",
-  "patient",
-] as const;
-
 export const REPOSITORY_URL = "https://github.com/mcchukwu/address-block";
 export const SPEC_URL = `${REPOSITORY_URL}/tree/main/spec`;
 export const CONTACT_URL = `${REPOSITORY_URL}/issues`;

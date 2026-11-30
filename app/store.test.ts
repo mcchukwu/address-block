@@ -42,12 +42,14 @@ function snapshot(state: {
   selectedCell: unknown;
   camera: unknown;
   saved: unknown;
+  firstRun: unknown;
 }) {
   return {
     settings: state.settings,
     selectedCell: state.selectedCell,
     camera: state.camera,
     saved: state.saved,
+    firstRun: state.firstRun,
   };
 }
 
@@ -66,6 +68,7 @@ const defaults = {
   selectedCell: null,
   camera: null,
   saved: [],
+  firstRun: true,
 };
 
 describe("app store", () => {
@@ -81,6 +84,38 @@ describe("app store", () => {
     const { useAppStore } = await loadStore();
 
     expect(snapshot(useAppStore.getState())).toEqual(defaults);
+  });
+
+  it("dismisses the first run story and keeps it dismissed after reload", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    expect(useAppStore.getState().firstRun).toBe(true);
+    useAppStore.getState().dismissFirstRun();
+    expect(useAppStore.getState().firstRun).toBe(false);
+    expect(
+      JSON.parse(storage.values.get(STORE_KEY) ?? "{}").state.firstRun,
+    ).toBe(false);
+
+    vi.resetModules();
+    const reloaded = await loadStore(Object.fromEntries(storage.values));
+
+    expect(reloaded.useAppStore.getState().firstRun).toBe(false);
+  });
+
+  it("does not show the story to a store that already has a selection", async () => {
+    const { useAppStore } = await loadStore({
+      [STORE_KEY]: JSON.stringify({
+        version: 4,
+        state: {
+          settings: { theme: "dark" },
+          selectedCell: "333854:274662",
+          camera: null,
+          saved: [],
+        },
+      }),
+    });
+
+    expect(useAppStore.getState().firstRun).toBe(false);
   });
 
   it("migrates a version 0 snapshot to the current schema", async () => {
@@ -115,6 +150,7 @@ describe("app store", () => {
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
       saved: [],
+      firstRun: false,
     });
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
@@ -131,6 +167,7 @@ describe("app store", () => {
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
       saved: [],
+      firstRun: false,
     });
   });
 
@@ -276,6 +313,7 @@ describe("app store", () => {
       selectedCell: "333854:274662",
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 19 },
       saved: [],
+      firstRun: false,
     });
   });
 

@@ -1,6 +1,7 @@
 import { cellCenterFor, cellIdFor, type CellId } from "#spec/grid";
 import { toMapType, type LatLng, type MapType } from "./map/types";
 import { normalizeSavedPlaces, type SavedPlace } from "./saved-places";
+import { firstRunFromStore } from "./store-first-run";
 
 export type MotionPreference = "system" | "reduced" | "full";
 export type ThemePreference = "system" | "light" | "dark";
@@ -31,9 +32,10 @@ export interface PersistedState {
   selectedCell: CellId | null;
   camera: AppCamera | null;
   saved: SavedPlace[];
+  firstRun: boolean;
 }
 
-export const STORE_VERSION = 4;
+export const STORE_VERSION = 5;
 
 function defaultSettings(): Settings {
   return {
@@ -55,6 +57,7 @@ export function defaultPersistedState(): PersistedState {
     selectedCell: null,
     camera: null,
     saved: [],
+    firstRun: true,
   };
 }
 
@@ -143,6 +146,9 @@ export function normalizePersisted(value: unknown): PersistedState {
   const settings = record(source.settings);
   const controls = record(settings.controls);
   const fallback = defaultSettings();
+  const selectedCell = asCell(source.selectedCell);
+  const camera = asCamera(source.camera);
+  const saved = normalizeSavedPlaces(source.saved);
   return {
     settings: {
       theme: asTheme(settings.theme),
@@ -158,9 +164,10 @@ export function normalizePersisted(value: unknown): PersistedState {
       },
       motion: asMotion(settings.motion),
     },
-    selectedCell: asCell(source.selectedCell),
-    camera: asCamera(source.camera),
-    saved: normalizeSavedPlaces(source.saved),
+    selectedCell,
+    camera,
+    saved,
+    firstRun: firstRunFromStore(source.firstRun, { selectedCell, camera, saved }),
   };
 }
 

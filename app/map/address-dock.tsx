@@ -1,19 +1,27 @@
 import type { RefObject } from "react";
 import type { CellId } from "#spec/grid";
+import { useAppStore } from "../store";
 import { ActionRow } from "./action-row";
 import { AddressBox } from "./address-box";
+import { FirstRun } from "./first-run";
 
 interface AddressDockProps {
   dockRef: RefObject<HTMLElement | null>;
   selectedCell: CellId | null;
   invalidCode: boolean;
+  embedded: boolean;
+  onTryExample: () => void;
 }
 
 export function AddressDock({
   dockRef,
   selectedCell,
   invalidCode,
+  embedded,
+  onTryExample,
 }: AddressDockProps) {
+  const firstRun = useAppStore((state) => state.firstRun);
+
   return (
     <nav
       ref={dockRef}
@@ -23,8 +31,11 @@ export function AddressDock({
     >
       <div
         data-testid="address-shell"
-        className="ml-[calc(1rem_+_env(safe-area-inset-left))] w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] lg:ml-0 lg:w-auto"
+        className="relative ml-[calc(1rem_+_env(safe-area-inset-left))] w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] lg:ml-0 lg:w-auto"
       >
+        {firstRun && !embedded && !invalidCode ? (
+          <FirstRun onTryExample={onTryExample} />
+        ) : null}
         <AddressBox selectedCell={selectedCell} invalidCode={invalidCode} />
         <div
           data-testid="action-row"

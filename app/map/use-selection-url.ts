@@ -110,6 +110,7 @@ export function useSelectionUrl(
       setSelectedCell(cell);
       setInvalidCode(false);
       adapter?.setSelectedCell(cell);
+      useAppStore.getState().dismissFirstRun();
       useAppStore.getState().rememberSelection(cell);
       if (!syncUrl || code === next) {
         return;

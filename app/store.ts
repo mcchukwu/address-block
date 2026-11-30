@@ -39,6 +39,7 @@ export interface AppState extends PersistedState {
   resetSettings: () => void;
   rememberSelection: (cell: PersistedState["selectedCell"]) => void;
   rememberCamera: (camera: AppCamera) => void;
+  dismissFirstRun: () => void;
   savePlace: (cell: CellId) => void;
   renamePlace: (cell: CellId, name: string) => void;
   removePlace: (cell: CellId) => void;
@@ -157,6 +158,7 @@ export const useAppStore = create<AppState>()(
         set((state) =>
           sameCamera(state.camera, camera) ? state : { camera },
         ),
+      dismissFirstRun: () => set({ firstRun: false }),
       savePlace: (cell) =>
         set((state) => ({ saved: addSavedPlace(state.saved, cell) })),
       renamePlace: (cell, name) =>
@@ -173,6 +175,7 @@ export const useAppStore = create<AppState>()(
         selectedCell: state.selectedCell,
         camera: state.camera,
         saved: state.saved,
+        firstRun: state.firstRun,
       }),
       migrate: migratePersisted,
       merge: (persisted, current) =>

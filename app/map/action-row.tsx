@@ -3,6 +3,7 @@ import { Share2 } from "lucide-react";
 import { cellCenterFor, type CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
 import { brand } from "../brand";
+import { useAppStore } from "../store";
 import { addressFor } from "./cell-address";
 import { DirectionsMenu } from "./directions-menu";
 import { MoreMenu } from "./more-menu";
@@ -47,6 +48,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   const cell = address.cellId;
 
   async function copy(value: string, message: string): Promise<void> {
+    useAppStore.getState().dismissFirstRun();
     try {
       await navigator.clipboard.writeText(value);
       setNotice(message);

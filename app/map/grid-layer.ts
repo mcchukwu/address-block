@@ -68,23 +68,7 @@ export class GridLayer {
       return;
     }
     this.hoveredCell = cell;
-    if (!cell || !this.gridIsVisible()) {
-      this.clearHover();
-      return;
-    }
-    const path = cellPath(cell);
-    const palette = readMapPalette(this.mapType, this.map.getDiv());
-    if (!this.hoverPolygon) {
-      this.hoverPolygon = new google.maps.Polygon({
-        map: this.map,
-        paths: path,
-        ...hoverStyleFor(this.mapType, palette),
-      });
-      return;
-    }
-    this.hoverPolygon.setPaths(path);
-    this.hoverPolygon.setOptions(hoverStyleFor(this.mapType, palette));
-    this.hoverPolygon.setMap(this.map);
+    this.syncHover();
   }
   public update(bounds: GridBounds, zoom: number, mapType: MapType): void {
     this.lastParts = splitBoundsAtAntimeridian(bounds);
@@ -100,6 +84,25 @@ export class GridLayer {
     this.selectedFeature = null;
     this.drawnParts = [];
   }
+  private syncHover(): void {
+    if (!this.hoveredCell || !this.gridIsVisible()) {
+      this.hoverPolygon?.setMap(null);
+      return;
+    }
+    const path = cellPath(this.hoveredCell);
+    const palette = readMapPalette(this.mapType, this.map.getDiv());
+    if (!this.hoverPolygon) {
+      this.hoverPolygon = new google.maps.Polygon({
+        map: this.map,
+        paths: path,
+        ...hoverStyleFor(this.mapType, palette),
+      });
+      return;
+    }
+    this.hoverPolygon.setPaths(path);
+    this.hoverPolygon.setOptions(hoverStyleFor(this.mapType, palette));
+    this.hoverPolygon.setMap(this.map);
+  }
   private refreshStyles(): void {
     const palette = readMapPalette(this.mapType, this.map.getDiv());
     this.data.setStyle(gridStyleFor(this.mapType, this.strength, palette));
@@ -111,12 +114,13 @@ export class GridLayer {
   private refresh(): void {
     if (!this.gridIsVisible()) {
       this.data.setMap(null);
-      this.clearHover();
+      this.hoverPolygon?.setMap(null);
       return;
     }
     this.data.setMap(this.map);
     this.refreshStyles();
     if (this.needsRebuild()) this.rebuildGrid();
+    this.syncHover();
   }
   private needsRebuild(): boolean {
     if (
@@ -185,10 +189,6 @@ export class GridLayer {
         selectedStyleFor(this.mapType, readMapPalette(this.mapType, this.map.getDiv())),
       );
     }
-  }
-  private clearHover(): void {
-    this.hoveredCell = null;
-    this.hoverPolygon?.setMap(null);
   }
   private gridIsVisible(): boolean {
     return (
