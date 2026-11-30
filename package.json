@@ -25,9 +25,11 @@
     "words": "node scripts/word-audit/cli.mjs",
     "words:baseline": "node scripts/word-audit/cli.mjs --write-baseline",
     "words:freeze": "node scripts/word-freeze.mjs",
+    "release:dry": "node scripts/release.mjs --dry-run",
+    "release:smoke": "node scripts/release.mjs --smoke",
     "budget": "node scripts/budget.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "check": "npm run packages:test && npm run lint && npm run typecheck && npm run secrets && npm run test && npm run knip && npm run build && npm run budget && npm run lighthouse && npm run spec:verify && npm run spec:verify2 && npm run spec:go && npm run spec:go2 && npm run words && npm run words:freeze && npm run guard",
+    "check": "npm run packages:test && npm run lint && npm run typecheck && npm run secrets && npm run test && npm run knip && npm run build && npm run budget && npm run lighthouse && npm run spec:verify && npm run spec:verify2 && npm run spec:go && npm run spec:go2 && npm run words && npm run words:freeze && npm run release:dry && npm run guard",
     "e2e": "playwright test",
     "shots": "playwright test --config playwright.shots.config.ts"
   },
@@ -82,6 +84,7 @@
     "ignore": [
       "e2e/google-maps.stub.js",
       "public/embed.js",
+      "scripts/release/npm-smoke.mjs",
       "app/lib/utils.ts",
       "spec/grid.ts",
       "spec/grid-lines.ts",

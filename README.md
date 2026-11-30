@@ -1,4 +1,4 @@
-# Wherehood
+# address-block
 
 Four words for every 3 m cell on Earth. A free, open way to name a spot without a street address. The core works offline.
 
@@ -26,6 +26,10 @@ npm run dev
 Create `.env.local` with `VITE_MAPS_API_KEY`, `VITE_MAPS_MAP_ID_LIGHT` and `VITE_MAPS_MAP_ID_DARK`. Without keys the app still runs, but the map reports that it cannot load.
 
 Open http://localhost:5173. Run the full gate with `npm run check` and the browser journeys with `npm run e2e`.
+
+## Release
+
+A `v` tag publishes `address-block` to npm, `address_block` to pub.dev and the Go module at `spec/vX.Y.Z`. The workflow uses trusted publishing, so no registry tokens are stored. Run `npm run release:dry` before tagging. After publishing, `npm run release:smoke` installs all three from their registries and replays the shared vectors.
 
 ## Project
 

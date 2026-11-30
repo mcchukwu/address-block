@@ -1,0 +1,112 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run every release check without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: npm ci
+      - run: npm run packages:build
+      - run: dart pub get
+        working-directory: packages/dart
+      - run: node scripts/release.mjs --dry-run
+        env:
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+      - name: Check the npm artifact
+        run: npm pack --dry-run
+        working-directory: packages/npm
+      - name: Smoke the local Dart vectors
+        run: |
+          cp ../../scripts/release/dart-smoke.dart check.dart
+          dart run check.dart ../../spec
+          rm check.dart
+        working-directory: packages/dart
+      - name: Check the pub.dev artifact
+        run: dart pub publish --dry-run
+        working-directory: packages/dart
+      - run: go test ./...
+        working-directory: spec
+
+  publish:
+    needs: preflight
+    if: |
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.dry_run == false && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: npm ci
+      - run: npm run packages:build
+      - run: dart pub get
+        working-directory: packages/dart
+      - run: node scripts/release.mjs --publish --tag "$GITHUB_REF_NAME"
+
+  smoke:
+    needs: publish
+    if: |
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.dry_run == false && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: node scripts/release.mjs --smoke
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}

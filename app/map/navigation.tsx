@@ -120,7 +120,7 @@ export function NavigationControl() {
             </nav>
 
             <p className="mt-auto pt-6 text-xs text-muted-foreground sm:pt-10">
-              More coming soon. {brand.domain}
+              © {brand.name}
             </p>
           </div>
         </DialogContent>

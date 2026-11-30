@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Cells and speakable addresses for any 3 m place on Earth.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcchukwu/address-block.git",
+    "directory": "packages/npm"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

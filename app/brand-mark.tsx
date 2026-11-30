@@ -5,7 +5,7 @@ export function BrandMark({ className }: { className?: string }) {
       fill="currentColor"
       aria-hidden="true"
       focusable="false"
-      data-brand-mark="wtb"
+      data-brand-mark="mark"
       className={className}
     >
       <path d="m58.81,117.63C26.34,117.63,0,91.29,0,58.81v117.61c0-16.24,6.59-30.94,17.23-41.58,10.64-10.64,25.34-17.22,41.58-17.22Z" />

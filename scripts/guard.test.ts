@@ -11,7 +11,7 @@ describe("guard", () => {
     expect(rulesFor("app/a.ts", "react-router")).toEqual([]);
   });
 
-  it("flags the old site name except in the package and host config", () => {
+  it("allows the repository name while flagging retired names", () => {
     const oldBrand = ["whereto", "box"].join("");
     const oldHost = [
       ["address", "block"].join("-"),
@@ -27,18 +27,24 @@ describe("guard", () => {
     expect(rulesFor("app/a.tsx", `Visit ${oldHost}`)).toContain(
       "legacy-name",
     );
-    expect(rulesFor("app/a.tsx", `Visit ${oldName}`)).toContain(
-      "legacy-name",
-    );
     expect(rulesFor("README.md", `# Address ${oldBlock}`)).toContain(
       "legacy-name",
     );
+    expect(rulesFor("app/a.tsx", `Visit ${oldName}`)).toEqual([]);
+    expect(rulesFor("README.md", `# ${oldName}`)).toEqual([]);
     expect(rulesFor("package.json", oldHost)).toEqual([]);
     expect(rulesFor("packages/npm/package.json", oldName)).toEqual([]);
     expect(rulesFor("vercel.json", oldHost)).toEqual([]);
     expect(rulesFor(".vercel/project.json", oldHost)).toEqual([]);
     expect(rulesFor("app/storage-keys.ts", `"${oldName}:store"`)).toEqual([]);
     expect(rulesFor("README.md", `from "${oldName}"`)).toEqual([]);
+  });
+
+  it("flags the brand name outside the app", () => {
+    const brandName = ["Where", "hood"].join("");
+    expect(rulesFor("README.md", `# ${brandName}`)).toContain("brand-name");
+    expect(rulesFor("spec/README.md", brandName)).toContain("brand-name");
+    expect(rulesFor("app/map/a.tsx", brandName)).toEqual([]);
   });
 
   it("keeps vendored word audit data out of the legacy name scan", () => {

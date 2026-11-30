@@ -33,6 +33,6 @@ test("the document carries the brand config", async ({ page }) => {
     "/apple-touch-icon.png",
   );
   await expect(
-    page.getByTestId("map-header").locator('[data-brand-mark="wtb"]'),
+    page.getByTestId("map-header").locator('[data-brand-mark="mark"]'),
   ).toBeVisible();
 });

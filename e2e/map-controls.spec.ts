@@ -151,7 +151,7 @@ test("the menu and map controls share one hover treatment", async ({
     await page.waitForTimeout(200);
     const brandHover = await background(brandSurface);
     const brandIcon = await iconColor(
-      brandSurface.locator('[data-brand-mark="wtb"]'),
+      brandSurface.locator('[data-brand-mark="mark"]'),
     );
     const tokens = await page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);

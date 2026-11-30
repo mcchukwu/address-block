@@ -35,4 +35,10 @@ jobs:
         working-directory: packages/dart
       - run: dart test
         working-directory: packages/dart
+      - name: Smoke the Dart release check
+        run: |
+          cp ../../scripts/release/dart-smoke.dart check.dart
+          dart run check.dart ../../spec
+          rm check.dart
+        working-directory: packages/dart
       - run: npm run e2e

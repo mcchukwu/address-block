@@ -1,4 +1,4 @@
-# Wherehood spec
+# address-block spec
 
 Frozen cell grid and address spec. This directory is the Go module
 `github.com/mcchukwu/address-block/spec`; the npm and Dart packages mirror the
@@ -16,6 +16,12 @@ fmt.Println(address.Words, address.Base32)
 ```
 
 Run `go test ./...` in this directory to check every shared vector.
+
+## Release pins
+
+`spec/pins.json` pins the grid-2 and cell-address-2 files that a release ships.
+`npm run release:dry` fails when a pinned file changes or the package versions
+drift.
 
 ## Freezing the word list
 

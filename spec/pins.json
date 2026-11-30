@@ -1,0 +1,18 @@
+{
+  "release": "0.1.0",
+  "grid": {
+    "version": "grid-2",
+    "files": {
+      "bands-2.json": "747b27e952656d4e631f20a1d5421303c48da2aa94b8bc3533390042ab7bf1c9",
+      "grid-vectors-3.json": "a0bcbc8ef100aa69ad4ef67f49756947100e40ad9e1823d484b05f61621fc54a",
+      "grid-vectors-4.json": "51ef60765ecd97ad4a58d4c88a69910d92db6021bd360f12641618d0fe620502"
+    }
+  },
+  "address": {
+    "version": "cell-address-2",
+    "files": {
+      "vectors-2.json": "96dd80fddac0fcff717f31e248152f2b11305f16ddff8eec33d4eef9013159d5",
+      "words-4.txt": "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa"
+    }
+  }
+}

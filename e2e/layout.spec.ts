@@ -54,7 +54,7 @@ test.describe("layout", () => {
 
     await expect(header).toBeVisible();
     await expect(
-      header.locator('[data-brand-mark="wtb"]'),
+      header.locator('[data-brand-mark="mark"]'),
     ).toBeVisible();
     await expect(header).not.toContainText(brand.name);
     await expect(page.getByTestId("nav-trigger")).toBeVisible();
@@ -89,9 +89,11 @@ test.describe("layout", () => {
     const navigation = page.getByTestId("navigation");
     await expect(navigation).toBeVisible();
     await expect(navigation).toHaveAttribute("data-slot", "dialog-content");
+    await expect(navigation).toContainText(`© ${brand.name}`);
+    await expect(navigation).not.toContainText(/coming soon/i);
     await settleAnimations(navigation);
     const navMark = await boxOf(
-      navigation.locator('[data-brand-mark="wtb"]'),
+      navigation.locator('[data-brand-mark="mark"]'),
     );
     if (!navMark) throw new Error("navigation brand mark has no box");
     expect(navMark.width).toBeCloseTo(32, 0);
@@ -150,7 +152,7 @@ test.describe("layout", () => {
       await page.waitForTimeout(100);
       const brand = page.getByTestId("brand-home");
       const surface = page.getByTestId("brand-surface");
-      const mark = surface.locator('[data-brand-mark="wtb"]');
+      const mark = surface.locator('[data-brand-mark="mark"]');
       const [brandBox, surfaceBox, markBox, controls] = await Promise.all([
         boxOf(brand),
         boxOf(surface),

@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { brand } from "../app/brand";
 
 const root = process.cwd();
 const read = (file: string): string => readFileSync(join(root, file), "utf8");
@@ -30,7 +31,7 @@ function readmeExample(): string {
 describe("public repository files", () => {
   it("describes the project and links the spec", () => {
     const readme = read("README.md");
-    expect(readme).toContain("# Wherehood");
+    expect(readme).toContain("# address-block");
     expect(readme).toContain("Four words for every 3 m cell on Earth.");
     expect(readme).toContain("spec/README.md");
     expect(readme).toContain("npm run dev");
@@ -58,13 +59,35 @@ describe("public repository files", () => {
     const license = read("LICENSE");
     expect(license.startsWith("MIT License")).toBe(true);
     expect(license).toContain("Permission is hereby granted");
-    expect(license).toContain("The Wherehood authors");
+    expect(license).toContain("The address-block authors");
   });
 
   it("gives a security contact", () => {
     const security = read("SECURITY.md");
-    expect(security).toMatch(/security@wherehood\.com/);
+    expect(security).toContain("security/advisories/new");
     expect(security).toContain("Do not open a public issue");
+  });
+
+  it("keeps the brand name out of technical files", () => {
+    for (const file of [
+      "README.md",
+      "spec/README.md",
+      "packages/npm/README.md",
+      "packages/dart/README.md",
+      "LICENSE",
+      "spec/LICENSE",
+      "packages/npm/LICENSE",
+      "packages/dart/LICENSE",
+      "SECURITY.md",
+    ]) {
+      expect(read(file), file).not.toContain(brand.name);
+    }
+  });
+
+  it("shows the copyright, not a coming soon note, in the navigation", () => {
+    const navigation = read("app/map/navigation.tsx");
+    expect(navigation).toContain("© {brand.name}");
+    expect(navigation).not.toMatch(/coming soon/i);
   });
 
   it("tells contributors how to check their work", () => {

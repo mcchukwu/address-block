@@ -7,9 +7,9 @@ const LEGACY_NAME_FILES = new Set(["vercel.json", ".vercel/project.json"]);
 // Vendored dictionaries contain ordinary English words that happen to be old
 // project names. They are data, not project copy.
 const VENDORED_WORD_DATA = /^scripts\/word-audit\/data\//;
-const LEGACY_ADDRESS_BLOCK = /\baddress-block\b/gi;
-const LEGACY_ADDRESS_BLOCK_MODULE =
-  /(?:from\s+|require\s*\(\s*)["']address-block["']/g;
+// The product name belongs in the app. Technical files use address-block.
+const BRAND_NAME = /\bwherehood\b/i;
+const BRAND_SURFACE = /^app\//;
 const EM_DASH = /\u2014/;
 const PLACEHOLDER = /\b(?:TODO|FIXME)\b/;
 const CONSOLE_CALL = /\bconsole\s*(?:\?\.|\.|\[)/;
@@ -36,6 +36,7 @@ const GUARD_FILES = new Set(["scripts/guard.mjs", "scripts/guard-rules.ts"]);
 
 type Rule =
   | "legacy-name"
+  | "brand-name"
   | "em-dash"
   | "placeholder"
   | "console"
@@ -56,22 +57,6 @@ function legacyNameAllowed(file: string): boolean {
   );
 }
 
-// The package name stays in module specifiers, message types, storage keys
-// and paths. Anywhere else it is the old site name and must not ship.
-function hasLegacyAddressBlock(content: string): boolean {
-  const withoutModules = content.replace(LEGACY_ADDRESS_BLOCK_MODULE, "");
-  for (const match of withoutModules.matchAll(LEGACY_ADDRESS_BLOCK)) {
-    const index = match.index ?? 0;
-    const before = withoutModules[index - 1] ?? "";
-    const after = withoutModules[index + match[0].length] ?? "";
-    if (/[/:\-`]/.test(before) || /[/:\-`]/.test(after)) {
-      continue;
-    }
-    return true;
-  }
-  return false;
-}
-
 function lineCount(content: string): number {
   if (content.length === 0) {
     return 0;
@@ -86,11 +71,11 @@ export function inspect(file: string, content: string): Violation[] {
   const add = (rule: Rule, detail: string) => violations.push({ rule, detail });
 
   if (!GUARD_FILES.has(file)) {
-    if (
-      !legacyNameAllowed(file) &&
-      (LEGACY_NAME.test(content) || hasLegacyAddressBlock(content))
-    ) {
+    if (!legacyNameAllowed(file) && LEGACY_NAME.test(content)) {
       add("legacy-name", "legacy project name");
+    }
+    if (!BRAND_SURFACE.test(file) && BRAND_NAME.test(content)) {
+      add("brand-name", "brand name outside the app");
     }
     if (EM_DASH.test(content)) {
       add("em-dash", "em dash (U+2014)");
