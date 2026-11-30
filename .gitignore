@@ -1,6 +1,5 @@
 .DS_Store
-.env
-.env.local
+.env*
 /node_modules/
 /.react-router/
 /build/
@@ -10,14 +9,7 @@
 /test-results/
 /shots/
 .agent/
-.agent/
-.agent/
-.agent/
-.agent/
-.agent/
-.agent/
 .vercel
-.env*
 /packages/npm/dist/
 /packages/dart/.dart_tool/
 /packages/dart/pubspec.lock
