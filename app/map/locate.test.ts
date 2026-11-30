@@ -30,23 +30,28 @@ describe("locate permission", () => {
 });
 
 describe("locate position", () => {
-  it("returns the position coordinates", async () => {
+  it("returns the position coordinates and its accuracy", async () => {
     const getCurrentPosition = vi.fn(
       (success: PositionCallbacks["success"]) => {
-        success({ coords: { latitude: 9.0765, longitude: 7.3986 } });
+        success({
+          coords: { latitude: 9.0765, longitude: 7.3986, accuracy: 35 },
+        });
       },
     );
 
     expect(await positionFor(getCurrentPosition)).toEqual({
       kind: "position",
       position: { lat: 9.0765, lng: 7.3986 },
+      accuracy: 35,
     });
   });
 
   it("asks for a recent accurate position", async () => {
     const getCurrentPosition = vi.fn(
       (success: PositionCallbacks["success"]) => {
-        success({ coords: { latitude: 9.0765, longitude: 7.3986 } });
+        success({
+          coords: { latitude: 9.0765, longitude: 7.3986, accuracy: 10 },
+        });
       },
     );
 

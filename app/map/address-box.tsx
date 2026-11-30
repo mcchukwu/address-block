@@ -66,50 +66,58 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
   return (
     <section aria-label="Address" data-testid="address-panel">
       {words !== null && address !== null ? (
-        <div className="flex min-w-0 items-center gap-2">
+        <>
+          <div className="flex min-w-0 items-center gap-2">
+            <p
+              data-testid="cell-address"
+              className="m-0 min-w-0 flex-1 text-lg leading-6 font-semibold"
+            >
+              {address.words.map((word, index) => (
+                <Fragment key={`${resolveKey}-${index}`}>
+                  {index > 0 ? "." : null}
+                  <span
+                    data-testid="address-word"
+                    data-word-index={index}
+                    className="address-word inline-block"
+                    style={{
+                      animationDelay: `calc(${index} * var(--motion-stagger))`,
+                    }}
+                  >
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Copy address"
+              data-testid="copy-address"
+              data-copied={copied}
+              className="size-11 shrink-0"
+              onClick={() => {
+                void copyWords();
+              }}
+            >
+              {copied ? (
+                <Check
+                  data-testid="copy-check"
+                  aria-hidden="true"
+                  className="copy-check"
+                />
+              ) : (
+                <Copy data-testid="copy-glyph" aria-hidden="true" />
+              )}
+            </Button>
+          </div>
           <p
-            data-testid="cell-address"
-            className="m-0 min-w-0 flex-1 text-lg leading-6 font-semibold"
+            data-testid="address-detail"
+            className="m-0 mt-1 text-sm leading-5 text-muted-foreground"
           >
-            {address.words.map((word, index) => (
-              <Fragment key={`${resolveKey}-${index}`}>
-                {index > 0 ? "." : null}
-                <span
-                  data-testid="address-word"
-                  data-word-index={index}
-                  className="address-word inline-block"
-                  style={{
-                    animationDelay: `calc(${index} * var(--motion-stagger))`,
-                  }}
-                >
-                  {word}
-                </span>
-              </Fragment>
-            ))}
+            Exact spot, 3 m square
           </p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Copy address"
-            data-testid="copy-address"
-            data-copied={copied}
-            className="size-11 shrink-0"
-            onClick={() => {
-              void copyWords();
-            }}
-          >
-            {copied ? (
-              <Check
-                data-testid="copy-check"
-                aria-hidden="true"
-                className="copy-check"
-              />
-            ) : (
-              <Copy data-testid="copy-glyph" aria-hidden="true" />
-            )}
-          </Button>
-        </div>
+        </>
       ) : (
         <p
           data-testid="address-hint"

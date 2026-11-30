@@ -103,6 +103,7 @@
     };
     this.setZoom = function (next) {
       zoom = next;
+      fire("zoom_changed");
       scheduleIdle();
     };
     this.getZoom = function () {
@@ -435,6 +436,44 @@
     };
   }
 
+  function Circle(options) {
+    options = options || {};
+    var map = options.map || null;
+    var layer = Object.assign({}, options);
+
+    function log() {
+      window.__accuracyLog = map
+        ? {
+            center: markerPosition(layer.center),
+            radius: layer.radius,
+            fillColor: layer.fillColor,
+            fillOpacity: layer.fillOpacity,
+            strokeColor: layer.strokeColor,
+          }
+        : null;
+    }
+
+    this.setMap = function (next) {
+      map = next;
+      log();
+    };
+    this.setOptions = function (next) {
+      layer = Object.assign({}, layer, next);
+      map = layer.map || null;
+      log();
+    };
+    this.getMap = function () {
+      return map;
+    };
+    this.getCenter = function () {
+      return layer.center;
+    };
+    this.getRadius = function () {
+      return layer.radius;
+    };
+    log();
+  }
+
   window.__map = {
     panTo: function (lat, lng) {
       if (lastMap) {
@@ -494,6 +533,7 @@
       },
       Map: FakeMap,
       LatLng: LatLng,
+      Circle: Circle,
       Data: Data,
       Polygon: Polygon,
       marker: {

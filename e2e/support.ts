@@ -68,6 +68,13 @@ declare global {
     };
     __mapStats: MapStats;
     __gridLog: GridLog;
+    __accuracyLog: {
+      center: { lat: number; lng: number } | null;
+      radius: number;
+      fillColor?: string;
+      fillOpacity?: number;
+      strokeColor?: string;
+    } | null;
   }
 }
 

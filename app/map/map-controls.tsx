@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Map as MapIcon, Minus, Plus } from "lucide-react";
+import { Check, Map as MapIcon, Minus, Plus, Satellite } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import type {
@@ -20,7 +20,10 @@ interface MapControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onMapTypeChange: (type: MapType) => void;
-  onLocate: (position: LatLng) => void;
+  onLocate: (position: LatLng, accuracy: number) => void;
+  showCheckSpot: boolean;
+  checkingSpot: boolean;
+  onCheckSpot: () => void;
   indicator?: ReactNode;
 }
 
@@ -31,6 +34,9 @@ export function MapControls({
   onZoomOut,
   onMapTypeChange,
   onLocate,
+  showCheckSpot,
+  checkingSpot,
+  onCheckSpot,
   indicator,
 }: MapControlsProps) {
   return (
@@ -119,6 +125,25 @@ export function MapControls({
             }
           </ActionSheet>
         </div>
+      ) : null}
+
+      {showCheckSpot ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          data-testid="map-control-check-spot"
+          aria-label="Check spot"
+          aria-pressed={checkingSpot}
+          className={cn(
+            "size-11",
+            CONTROL_HOVER,
+            checkingSpot && "bg-hover text-foreground",
+          )}
+          onClick={onCheckSpot}
+        >
+          <Satellite aria-hidden="true" />
+        </Button>
       ) : null}
 
       <LocateControl onLocated={onLocate} />

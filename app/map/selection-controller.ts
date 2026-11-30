@@ -3,6 +3,8 @@ import type { CameraAnimator } from "./camera";
 import { EDGE_NUDGE_DURATION_MS, isNearEdge } from "./cell-view";
 import type { GridLayer } from "./grid-layer";
 
+const REVEAL_DURATION_MS = 400;
+
 export class SelectionController {
   private selectedCell: CellId | null = null;
   private nudgedFor: CellId | null = null;
@@ -11,6 +13,7 @@ export class SelectionController {
     private readonly getGrid: () => GridLayer | null,
     private readonly getBoundsParts: () => GridBounds[],
     private readonly camera: CameraAnimator,
+    private readonly getZoom: () => number,
   ) {}
 
   public get cell(): CellId | null {
@@ -32,6 +35,17 @@ export class SelectionController {
 
   public sync(): void {
     this.getGrid()?.setSelectedCell(this.selectedCell);
+  }
+
+  public reveal(cell: CellId, zoomThreshold: number): void {
+    if (this.getZoom() >= zoomThreshold) {
+      return;
+    }
+    this.camera.animateTo(
+      cellCenterFor(cell),
+      REVEAL_DURATION_MS,
+      zoomThreshold,
+    );
   }
 
   public reset(): void {

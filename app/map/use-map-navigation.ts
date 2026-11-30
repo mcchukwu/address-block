@@ -18,8 +18,9 @@ export function useMapNavigation(
     adapter?.animateTo(point, EDGE_NUDGE_DURATION_MS);
   }
 
-  function locateAt(position: LatLng): void {
+  function locateAt(position: LatLng, accuracy: number): void {
     selectCell(cellIdFor(position));
+    adapter?.showAccuracy(position, accuracy);
   }
 
   return { selectCell, selectPlace, locateAt };

@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   cellCenterFor,
   cellIdFor,
-  type GridBounds,
 } from "#spec/grid";
 import { mapsMapIdFor } from "../config";
 import { useAppStore } from "../store";
@@ -23,7 +22,9 @@ import { pulseEnabled } from "./pulse";
 import { SelectionPulse } from "./selection-pulse";
 import { startViewFor } from "./start-view";
 import { useAddressDockHeight } from "./use-address-dock-height";
+import { useCheckSpot } from "./use-check-spot";
 import { useGoogleMap } from "./use-google-map";
+import { useMapEvents } from "./use-map-events";
 import { useMapNavigation } from "./use-map-navigation";
 import { useMapTheme } from "./use-map-theme";
 import { useResumeSelection } from "./use-resume-selection";
@@ -41,7 +42,6 @@ export function MapScreen({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { mainRef, dockRef } = useAddressDockHeight();
-  const [boundsParts, setBoundsParts] = useState<GridBounds[]>([]);
   const [startView] = useState(() => {
     const stored = useAppStore.getState();
     return startViewFor(code, {
@@ -68,36 +68,16 @@ export function MapScreen({
   });
   const selection = useSelectionUrl(code, adapter, startView, !embedded);
   const navigation = useMapNavigation(adapter, selection);
-  const selectRef = useRef(selection.selectCell);
-  selectRef.current = selection.selectCell;
+  const { boundsParts, zoom } = useMapEvents(adapter, selection.selectCell);
+  const checkSpot = useCheckSpot(adapter, selection.selectedCell, mapType);
+  const showCheckSpot =
+    selection.selectedCell !== null && zoom >= GRID_ZOOM_THRESHOLD;
   const pulse = useSelectionPulse(
     adapter,
     selection.selectedCell,
     pulseEnabled(motion, systemReducedMotion),
   );
   useResumeSelection(code, adapter, embedded);
-
-  useEffect(() => {
-    if (!adapter) {
-      return;
-    }
-    setBoundsParts(adapter.getBoundsParts());
-    const offIdle = adapter.on("idle", (viewport) => {
-      setBoundsParts(adapter.getBoundsParts());
-      useAppStore.getState().rememberCamera(viewport);
-    });
-    const offMapType = adapter.on("mapTypeChanged", (type) => {
-      useAppStore.getState().setMapType(type);
-    });
-    const offClick = adapter.on("click", (point) => {
-      selectRef.current(cellIdFor(point));
-    });
-    return () => {
-      offIdle();
-      offMapType();
-      offClick();
-    };
-  }, [adapter]);
 
   const selectedView =
     selection.selectedCell && boundsParts.length > 0
@@ -116,7 +96,9 @@ export function MapScreen({
     const point = part
       ? viewportCenter(part)
       : (adapter?.getCenter() ?? startView.camera.center);
-    selection.selectCell(cellIdFor(point));
+    const cell = cellIdFor(point);
+    selection.selectCell(cell);
+    adapter?.revealCell(cell);
   }
 
   function activateIndicator(): void {
@@ -161,6 +143,9 @@ export function MapScreen({
             onZoomOut={() => adapter.zoomBy(-1)}
             onMapTypeChange={(type) => adapter.setMapType(type)}
             onLocate={navigation.locateAt}
+            showCheckSpot={showCheckSpot}
+            checkingSpot={checkSpot.checking}
+            onCheckSpot={checkSpot.toggle}
             indicator={
               selectedView?.offscreen ? (
                 <MapCellIndicator

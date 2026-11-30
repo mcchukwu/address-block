@@ -22,7 +22,7 @@ import type { LatLng } from "./types";
 type ViewState = "idle" | "locating" | LocateState;
 
 interface LocateControlProps {
-  onLocated: (position: LatLng) => void;
+  onLocated: (position: LatLng, accuracy: number) => void;
 }
 
 export function LocateControl({ onLocated }: LocateControlProps) {
@@ -39,7 +39,7 @@ export function LocateControl({ onLocated }: LocateControlProps) {
       geolocation.getCurrentPosition(success, error, options),
     );
     if (outcome.kind === "position") {
-      onLocated(outcome.position);
+      onLocated(outcome.position, outcome.accuracy);
       setState("granted");
       return;
     }

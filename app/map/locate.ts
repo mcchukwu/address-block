@@ -9,12 +9,12 @@ export type LocatePermission =
 export type LocateState = LocatePermission | "timeout";
 
 export type PositionOutcome =
-  | { kind: "position"; position: LatLng }
+  | { kind: "position"; position: LatLng; accuracy: number }
   | { kind: "denied" | "unavailable" | "timeout" };
 
 export interface PositionCallbacks {
   success: (position: {
-    coords: { latitude: number; longitude: number };
+    coords: { latitude: number; longitude: number; accuracy: number };
   }) => void;
   error: (error: { code: number }) => void;
 }
@@ -80,6 +80,7 @@ export function positionFor(
               lat: position.coords.latitude,
               lng: position.coords.longitude,
             },
+            accuracy: accuracyFor(position.coords.accuracy),
           }),
         (error) => resolve({ kind: failureFor(error.code) }),
         {
@@ -102,4 +103,8 @@ function failureFor(code: number): Exclude<LocateState, "prompt" | "granted"> {
     return "timeout";
   }
   return "unavailable";
+}
+
+function accuracyFor(value: number): number {
+  return Number.isFinite(value) && value > 0 ? value : 0;
 }

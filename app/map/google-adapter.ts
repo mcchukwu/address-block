@@ -1,4 +1,5 @@
 import type { CellId, GridBounds } from "#spec/grid";
+import { AccuracyCircle } from "./accuracy-circle";
 import { CameraAnimator } from "./camera";
 import { GridLayer } from "./grid-layer";
 import { GridSync } from "./grid-sync";
@@ -6,6 +7,7 @@ import { loadGoogleMaps } from "./google-sdk";
 import { MapEventHub } from "./map-events";
 import { AuthFailureGuard, reportFailure } from "./map-failure";
 import { installMapListeners } from "./map-listeners";
+import { createMap } from "./map-mount";
 import { pixelFor } from "./map-projection";
 import { readBounds, readBoundsParts, readCenter, readZoom } from "./map-view";
 import { SelectedMarker } from "./selected-marker";
@@ -17,6 +19,7 @@ import {
   type MapMountOptions,
   type MapType,
 } from "./types";
+
 export class GoogleMapAdapter {
   public readonly id = "google";
   private readonly hoverEnabled =
@@ -27,15 +30,17 @@ export class GoogleMapAdapter {
   private readonly camera = new CameraAnimator(
     () => this.map,
     () => this.getCenter(),
-    (point) => {
-      this.centerValue = point;
-    },
+    (point) => { this.centerValue = point; },
+    () => this.getZoom(),
+    (zoom) => { this.zoomValue = zoom; },
   );
   private readonly selection = new SelectionController(
     () => this.grid,
     () => this.getBoundsParts(),
     this.camera,
+    () => this.getZoom(),
   );
+  private readonly accuracy = new AccuracyCircle(() => this.map);
   private readonly sync = new GridSync(
     () => this.map,
     () => this.grid,
@@ -48,6 +53,7 @@ export class GoogleMapAdapter {
   private grid: GridLayer | null = null;
   private selectedMarker: SelectedMarker | null = null;
   private gridVisible = false;
+  private gridZoomThreshold = 19;
   private gridStrength = 1;
   private mapType: MapType = "roadmap";
   private centerValue: LatLng = { lat: 0, lng: 0 };
@@ -69,22 +75,9 @@ export class GoogleMapAdapter {
     try {
       this.centerValue = options.center;
       this.zoomValue = options.zoom;
+      this.gridZoomThreshold = options.gridZoomThreshold;
       this.authFailure.install();
-      const map = new google.maps.Map(el, {
-        center: options.center,
-        zoom: options.zoom,
-        mapId: options.mapId,
-        mapTypeId: options.mapType ?? this.mapType,
-        colorScheme: options.colorScheme === "dark" ? "DARK" : "LIGHT",
-        // The kit owns the interactive controls; the required logo and terms stay.
-        disableDefaultUI: true,
-        zoomControl: false,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: false,
-        clickableIcons: false,
-        controlSize: 36,
-      });
+      const map = createMap(el, options, this.mapType);
       this.map = map;
       this.mapType = toMapType(map.getMapTypeId());
       this.listenerHandles.push(
@@ -99,7 +92,11 @@ export class GoogleMapAdapter {
           },
           onHover: (cell) => this.grid?.setHoveredCell(cell),
           onDrag: () => this.cancelCameraAnimation(),
-          onZoom: () => this.cancelCameraAnimation(),
+          onZoom: () => {
+            if (!this.camera.isApplying) {
+              this.cancelCameraAnimation();
+            }
+          },
         }),
       );
       this.grid = new GridLayer(map, {
@@ -124,6 +121,7 @@ export class GoogleMapAdapter {
     this.cancelCameraAnimation();
     this.authFailure.remove();
     this.sync.cancel();
+    this.accuracy.destroy();
     for (const handle of this.listenerHandles) {
       handle.remove();
     }
@@ -162,6 +160,7 @@ export class GoogleMapAdapter {
     }
     this.grid?.setMapType(type);
     this.sync.refresh();
+    this.accuracy.restyle(type);
   }
   public zoomBy(delta: number): void {
     this.setZoom(Math.min(25, Math.max(0, this.getZoom() + delta)));
@@ -173,18 +172,16 @@ export class GoogleMapAdapter {
     this.selection.set(cell);
     this.selectedMarker?.setCell(cell);
   }
-  public getCenter(): LatLng {
-    return readCenter(this.map, this.centerValue);
+  public revealCell(cell: CellId): void {
+    this.selection.reveal(cell, this.gridZoomThreshold);
   }
-  public getZoom(): number {
-    return readZoom(this.map, this.zoomValue);
+  public showAccuracy(position: LatLng, radius: number): void {
+    this.accuracy.show(position, radius, this.mapType);
   }
-  public getBounds(): GridBounds | null {
-    return readBounds(this.map);
-  }
-  public getBoundsParts(): GridBounds[] {
-    return readBoundsParts(this.map);
-  }
+  public getCenter(): LatLng { return readCenter(this.map, this.centerValue); }
+  public getZoom(): number { return readZoom(this.map, this.zoomValue); }
+  public getBounds(): GridBounds | null { return readBounds(this.map); }
+  public getBoundsParts(): GridBounds[] { return readBoundsParts(this.map); }
   public animateTo(center: LatLng, durationMs: number): void {
     this.camera.animateTo(center, durationMs);
   }

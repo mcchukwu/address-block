@@ -14,7 +14,7 @@ declare global {
 
 type LocateStub = "prompt" | "granted" | "denied" | "unavailable" | "timeout";
 
-const LAGOS = { latitude: 9.0765, longitude: 7.3986 };
+const LAGOS = { latitude: 9.0765, longitude: 7.3986, accuracy: 30 };
 
 async function stubLocate(page: Page, stub: LocateStub): Promise<void> {
   await page.addInitScript((mode) => {
@@ -172,6 +172,26 @@ test.describe("locate", () => {
 
     await page.getByTestId("locate-action").click();
     await expect(page.getByTestId("locate-dialog")).toHaveCount(0);
+  });
+
+  test("shows the reported location accuracy on the map", async ({ page }) => {
+    await stubLocate(page, "granted");
+    await openMap(page);
+    expect(await page.evaluate(() => window.__accuracyLog ?? null)).toBeNull();
+
+    await locateControl(page).click();
+
+    await expect
+      .poll(() => page.evaluate(() => window.__accuracyLog?.radius ?? 0))
+      .toBe(LAGOS.accuracy);
+    const circle = await page.evaluate(() => window.__accuracyLog);
+    if (!circle?.center) {
+      throw new Error("no accuracy circle");
+    }
+    expect(circle.center.lat).toBeCloseTo(LAGOS.latitude, 5);
+    expect(circle.center.lng).toBeCloseTo(LAGOS.longitude, 5);
+    expect(circle.fillOpacity).toBeGreaterThan(0);
+    expect(circle.fillOpacity).toBeLessThan(0.2);
   });
 
   test("denied explains how to allow location and offers a retry", async ({
