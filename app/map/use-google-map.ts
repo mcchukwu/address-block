@@ -35,6 +35,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
     map.setMapType(current.mapType);
     map.setGridVisible(current.gridVisible);
     map.setGridStrength(current.gridStrength);
+    const controller = new AbortController();
     let disposed = false;
     const offError = map.on("error", (error) => {
       if (!disposed) {
@@ -53,6 +54,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
         mapType: current.mapType,
         colorScheme: current.mapTheme,
         gridZoomThreshold: current.gridZoomThreshold,
+        signal: controller.signal,
       })
       .then(() => {
         if (disposed) {
@@ -63,6 +65,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
       });
     return () => {
       disposed = true;
+      controller.abort();
       offError();
       offIdle();
       cameraRef.current = { center: map.getCenter(), zoom: map.getZoom() };

@@ -210,9 +210,9 @@ test("grid, hover and selected colours come from tokens for every type and theme
   await useSystemTheme(page);
   await page.emulateMedia({ colorScheme: "light" });
   await stubGoogleMaps(page);
-  await page.goto("/");
+  await page.goto("/map");
   await expect
-    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .poll(() => page.evaluate(() => window.__gridLog?.grid !== null))
     .toBe(true);
 
   const types = ["roadmap", "terrain", "satellite", "hybrid"] as const;
@@ -272,9 +272,9 @@ test("grid, hover and selected colours come from tokens for every type and theme
 
 test("the selection pulse plays once on the selected cell", async ({ page }) => {
   await stubGoogleMaps(page);
-  await page.goto("/");
+  await page.goto("/map");
   await expect
-    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .poll(() => page.evaluate(() => window.__gridLog?.grid !== null))
     .toBe(true);
   await selectNearCentre(page);
   const pulse = page.getByTestId("selection-pulse");

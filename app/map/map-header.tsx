@@ -7,18 +7,18 @@ export function MapHeader() {
   return (
     <header
       data-testid="map-header"
-      className="pointer-events-none absolute inset-x-0 top-[calc(1rem_+_env(safe-area-inset-top))] z-30 flex items-center justify-between px-4 [&>*]:pointer-events-auto"
+      className="pointer-events-none absolute inset-x-0 top-[calc(1.5rem_+_env(safe-area-inset-top))] z-30 flex items-center justify-between px-4 [&>*]:pointer-events-auto"
     >
       <NavigationControl />
       <Link
-        to="/"
+        to="/map"
         aria-label={`${brand.name} home`}
         data-testid="brand-home"
         className="group inline-flex h-11 w-11 shrink-0 items-center justify-end focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span
           data-testid="brand-surface"
-          className="flex size-8 items-center justify-center bg-foreground text-card shadow-panel ring-1 ring-border transition-all group-hover:ring-ring"
+          className="flex size-7 items-center justify-center bg-foreground text-card shadow-panel ring-1 ring-border transition-all group-hover:ring-ring"
         >
           <BrandMark className="size-full" />
         </span>

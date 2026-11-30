@@ -21,7 +21,7 @@ function gridToken(page: Page, name: string): Promise<string> {
 
 async function openSettingsMap(page: Page): Promise<void> {
   await stubGoogleMaps(page);
-  await page.goto("/");
+  await page.goto("/map");
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => window.__map?.mounts().length ?? 0))

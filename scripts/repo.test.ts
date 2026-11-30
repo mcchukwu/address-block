@@ -86,7 +86,7 @@ describe("public repository files", () => {
 
   it("shows the copyright, not a coming soon note, in the navigation", () => {
     const navigation = read("app/map/navigation.tsx");
-    expect(navigation).toContain("© {brand.name}");
+    expect(navigation).toContain("© {new Date().getFullYear()} {brand.name}");
     expect(navigation).not.toMatch(/coming soon/i);
   });
 

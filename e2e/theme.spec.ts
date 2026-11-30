@@ -66,7 +66,7 @@ test("uses a stored theme and ignores accent customisation", async ({
 test("the theme setting switches light, dark and system", async ({ page }) => {
   await stubGoogleMaps(page);
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/map");
   await expect(page.getByTestId("map-host")).toBeVisible();
 
   async function openThemeSettings(): Promise<void> {

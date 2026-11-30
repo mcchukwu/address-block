@@ -35,7 +35,7 @@ test("the widget returns the chosen address to the host page", async ({
     .poll(() =>
       picker
         .locator("body")
-        .evaluate(() => window.__gridLog.grid !== null),
+        .evaluate(() => window.__gridLog?.grid !== null),
     )
     .toBe(true);
 

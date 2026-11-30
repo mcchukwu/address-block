@@ -41,7 +41,13 @@ async function openSaved(page: Page) {
 async function waitForMap(page: Page): Promise<void> {
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.__gridLog?.grid !== null &&
+          typeof window.__map?.getCenter === "function",
+      ),
+    )
     .toBe(true);
 }
 

@@ -1,0 +1,36 @@
+@keyframes proof-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .proof-detail {
+    animation: proof-detail-enter var(--motion-base) var(--motion-ease-enter)
+      both;
+  }
+
+  .proof-card-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      120% 120% at 20% 0%,
+      color-mix(in oklch, var(--accent) 26%, transparent),
+      transparent 62%
+    );
+    pointer-events: none;
+  }
+
+  .proof-card-glow > * {
+    position: relative;
+    z-index: 1;
+  }
+}

@@ -38,6 +38,7 @@ export interface MapMountOptions {
   mapType?: MapType;
   colorScheme: "light" | "dark";
   gridZoomThreshold: number;
+  signal?: AbortSignal;
 }
 
 export interface MapEvents {

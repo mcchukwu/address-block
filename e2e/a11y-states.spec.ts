@@ -222,7 +222,7 @@ test.describe("axe on app states", () => {
     await page.route("https://maps.googleapis.com/**", (route) =>
       route.abort("failed"),
     );
-    await page.goto("/");
+    await page.goto("/map");
     const alert = page.getByRole("alert").filter({ hasText: "Map unavailable" });
     await expect(alert).toBeVisible({ timeout: 15_000 });
     await expectNoAxeViolations(page);

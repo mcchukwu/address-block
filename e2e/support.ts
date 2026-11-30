@@ -107,10 +107,16 @@ export async function useSystemTheme(page: Page): Promise<void> {
 
 export async function openMap(page: Page): Promise<void> {
   await stubGoogleMaps(page);
-  await page.goto("/");
+  await page.goto("/map");
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.__gridLog?.grid !== null &&
+          typeof window.__map?.getCenter === "function",
+      ),
+    )
     .toBe(true);
 }
 

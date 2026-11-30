@@ -53,7 +53,7 @@ describe("link preview routing", () => {
   it("keeps the app shell rewrite for people", () => {
     expect(config.rewrites).toContainEqual({
       source: "/(.*)",
-      destination: "/index.html",
+      destination: "/__spa-fallback.html",
     });
   });
 });

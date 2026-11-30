@@ -32,7 +32,13 @@ function near(
 async function waitForMap(page: Page): Promise<void> {
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => window.__gridLog.grid !== null))
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.__gridLog?.grid !== null &&
+          typeof window.__map?.getCenter === "function",
+      ),
+    )
     .toBe(true);
 }
 
@@ -64,7 +70,7 @@ test("a stored selection puts its dotted words in the URL", async ({ page }) => 
     .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
     .toBe(true);
 
-  await page.goto("/");
+  await page.goto("/map");
   await waitForMap(page);
   await expect
     .poll(() => new URL(page.url()).pathname.slice(1), { timeout: 10_000 })

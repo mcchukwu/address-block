@@ -17,7 +17,6 @@ import {
   type MapMountOptions,
   type MapType,
 } from "./types";
-
 export class GoogleMapAdapter {
   public readonly id = "google";
   private readonly hoverEnabled =
@@ -66,6 +65,7 @@ export class GoogleMapAdapter {
       reportFailure(this.events, failure);
       return;
     }
+    if (options.signal?.aborted) return;
     try {
       this.centerValue = options.center;
       this.zoomValue = options.zoom;

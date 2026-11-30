@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./tokens.css";
+@import "./landing.css";
 @import "./map/attribution.css";
 @import "./map/marker.css";
 

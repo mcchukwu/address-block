@@ -1,10 +1,12 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import {
   JAVASCRIPT_BUDGET,
+  LANDING_JAVASCRIPT_BUDGET,
   budgetFailures,
   formatBytes,
+  landingBudgetFailures,
 } from "./budget-rules.ts";
 
 const root = resolve(process.env.BUDGET_DIR ?? "build/client");
@@ -48,8 +50,8 @@ function referencesIn(source) {
   return found;
 }
 
-function initialAssets() {
-  const index = readFileSync(join(root, "index.html"), "utf8");
+function initialAssets(entry = "index.html") {
+  const index = readFileSync(join(root, entry), "utf8");
   const assets = new Set();
   const queue = referencesIn(index).map(assetPath);
   while (queue.length > 0) {
@@ -92,22 +94,45 @@ function limit(name, fallback) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-const initialFiles = initialAssets();
+const landingFiles = initialAssets("index.html");
+const appEntry = existsSync(join(root, "__spa-fallback.html"))
+  ? "__spa-fallback.html"
+  : "index.html";
+const initialFiles = initialAssets(appEntry);
 const totalFiles = allJavaScript();
-if (initialFiles.size === 0 || totalFiles.length === 0) {
+if (
+  landingFiles.size === 0 ||
+  initialFiles.size === 0 ||
+  totalFiles.length === 0
+) {
   process.stderr.write("budget: no JavaScript found in the build\n");
   process.exit(1);
 }
+const landing = [...landingFiles].reduce(
+  (sum, file) => sum + bytesFor(file),
+  0,
+);
 const initial = [...initialFiles].reduce((sum, file) => sum + bytesFor(file), 0);
 const total = totalFiles.reduce((sum, file) => sum + bytesFor(file), 0);
+const landingBudget = {
+  initialBytes: limit(
+    "BUDGET_LANDING_BYTES",
+    LANDING_JAVASCRIPT_BUDGET.initialBytes,
+  ),
+};
 const budget = {
   initialBytes: limit("BUDGET_INITIAL_BYTES", JAVASCRIPT_BUDGET.initialBytes),
   totalBytes: limit("BUDGET_TOTAL_BYTES", JAVASCRIPT_BUDGET.totalBytes),
 };
-const failures = budgetFailures(initial, total, budget);
+const failures = [
+  ...landingBudgetFailures(landing, landingBudget),
+  ...budgetFailures(initial, total, budget),
+];
 
 process.stdout.write(
-  `budget: initial ${formatBytes(initial)} of ${formatBytes(
+  `budget: landing ${formatBytes(landing)} of ${formatBytes(
+    landingBudget.initialBytes,
+  )}, app initial ${formatBytes(initial)} of ${formatBytes(
     budget.initialBytes,
   )}, total ${formatBytes(total)} of ${formatBytes(budget.totalBytes)} (${relative(
     process.cwd(),

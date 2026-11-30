@@ -11,6 +11,15 @@ const PASSING = {
 };
 
 describe("Lighthouse mobile thresholds", () => {
+  it("requires 95 or higher in every category", () => {
+    expect(LIGHTHOUSE_THRESHOLDS).toEqual({
+      performance: 0.95,
+      accessibility: 0.95,
+      "best-practices": 0.95,
+      seo: 0.95,
+    });
+  });
+
   it("passes at every threshold", () => {
     expect(lighthouseFailures(PASSING)).toEqual([]);
   });

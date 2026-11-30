@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { MetaFunction } from "react-router";
 import {
   Links,
   Meta,
@@ -8,9 +9,13 @@ import {
 } from "react-router";
 import "./styles.css";
 import { brand } from "./brand";
-import { mapsApiKey } from "./config";
 import { SettingsEffects } from "./settings/settings-effects";
 import { themeInitScript } from "./theme";
+
+export const meta: MetaFunction = () => [
+  { title: brand.name },
+  { name: "description", content: brand.tagline },
+];
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
@@ -21,14 +26,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <script>{themeInitScript}</script>
-        <title>{brand.name}</title>
-        <meta name="description" content={brand.tagline} />
         <Meta />
         <Links />
-        <script
-          async
-          src={`https://maps.googleapis.com/maps/api/js?key=${mapsApiKey}&v=weekly&loading=async`}
-        />
       </head>
       <body>
         {children}

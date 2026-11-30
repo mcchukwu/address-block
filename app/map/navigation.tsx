@@ -62,7 +62,7 @@ export function NavigationControl() {
             Places, settings and the map.
           </DialogDescription>
 
-          <header className="flex shrink-0 items-center justify-between px-4 pt-[calc(1rem_+_env(safe-area-inset-top))]">
+          <header className="flex shrink-0 items-center justify-between px-4 pt-[calc(1.5rem_+_env(safe-area-inset-top))]">
             <Button
               type="button"
               variant="ghost"
@@ -74,7 +74,7 @@ export function NavigationControl() {
             >
               <MenuGlyph state="close" />
             </Button>
-            <BrandMark className="size-8 shrink-0 text-foreground" />
+            <BrandMark className="size-7 shrink-0 text-foreground" />
           </header>
 
           <div
@@ -101,7 +101,7 @@ export function NavigationControl() {
                   title="Map"
                   icon={<MapIcon aria-hidden="true" className="size-5" />}
                   testId="nav-map"
-                  to="/"
+                  to="/map"
                   onClick={() => setNavOpen(false)}
                 />
                 <NavCard
@@ -120,7 +120,7 @@ export function NavigationControl() {
             </nav>
 
             <p className="mt-auto pt-6 text-xs text-muted-foreground sm:pt-10">
-              © {brand.name}
+              © {new Date().getFullYear()} {brand.name}
             </p>
           </div>
         </DialogContent>

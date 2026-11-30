@@ -53,7 +53,7 @@ function waitForSdk(): Promise<boolean> {
   });
 }
 
-/** Waits for the root script tag, then imports the maps library. */
+/** Waits for the map route's script tag, then imports the maps library. */
 export async function loadGoogleMaps(
   apiKey: string,
 ): Promise<MapFailureKind | null> {

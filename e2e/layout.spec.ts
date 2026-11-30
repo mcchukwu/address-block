@@ -74,7 +74,7 @@ test.describe("layout", () => {
       throw new Error("missing layout box");
     }
 
-    expect(bar.y).toBe(16);
+    expect(bar.y).toBe(24);
     expect(slot.y).toBeGreaterThanOrEqual(bar.y + bar.height);
     expect(Math.abs(slot.y - dockBox.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(slot.width - dockBox.width)).toBeLessThanOrEqual(1);
@@ -89,15 +89,17 @@ test.describe("layout", () => {
     const navigation = page.getByTestId("navigation");
     await expect(navigation).toBeVisible();
     await expect(navigation).toHaveAttribute("data-slot", "dialog-content");
-    await expect(navigation).toContainText(`© ${brand.name}`);
+    await expect(navigation).toContainText(
+      `© ${new Date().getFullYear()} ${brand.name}`,
+    );
     await expect(navigation).not.toContainText(/coming soon/i);
     await settleAnimations(navigation);
     const navMark = await boxOf(
       navigation.locator('[data-brand-mark="mark"]'),
     );
     if (!navMark) throw new Error("navigation brand mark has no box");
-    expect(navMark.width).toBeCloseTo(32, 0);
-    expect(navMark.height).toBeCloseTo(32, 0);
+    expect(navMark.width).toBeCloseTo(28, 0);
+    expect(navMark.height).toBeCloseTo(28, 0);
     const navigationBox = await boxOf(navigation);
     expect(navigationBox?.width).toBeLessThanOrEqual(1440);
     await expect
@@ -164,8 +166,8 @@ test.describe("layout", () => {
       }
       expect(brandBox.width).toBeCloseTo(44, 0);
       expect(brandBox.height).toBeCloseTo(44, 0);
-      expect(surfaceBox.width).toBeCloseTo(32, 0);
-      expect(surfaceBox.height).toBeCloseTo(32, 0);
+      expect(surfaceBox.width).toBeCloseTo(28, 0);
+      expect(surfaceBox.height).toBeCloseTo(28, 0);
       expect(surfaceBox.x + surfaceBox.width).toBeCloseTo(
         controls.x + controls.width,
         0,
@@ -233,7 +235,7 @@ test.describe("layout", () => {
       throw new Error("missing wide laptop layout box");
     }
 
-    expect(header.y).toBe(16);
+    expect(header.y).toBe(24);
     expect(dock.x).toBe(16);
     expect(dock.width).toBe(352);
     expect(Math.abs(dock.y - search.y)).toBeLessThanOrEqual(1);
@@ -271,7 +273,7 @@ test.describe("layout", () => {
       throw new Error("missing layout box");
     }
 
-    expect(bar.y).toBe(16);
+    expect(bar.y).toBe(24);
     expect(slot.y).toBeGreaterThanOrEqual(bar.y + bar.height);
     expect(slot.y - (bar.y + bar.height)).toBeLessThanOrEqual(16);
     expect(slot.x).toBe(16);
