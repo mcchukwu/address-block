@@ -88,7 +88,7 @@ func TestPublishedConstants(t *testing.T) {
 	if AddressVersion != "cell-address-2" {
 		t.Fatalf("address version %q", AddressVersion)
 	}
-	if WordListVersion != "words-3" {
+	if WordListVersion != "words-4" {
 		t.Fatalf("word list version %q", WordListVersion)
 	}
 	if GridBandCount != 3264 {
@@ -114,7 +114,7 @@ func TestEmbeddedDataMatchesCanonicalFiles(t *testing.T) {
 	if got := hex.EncodeToString(sum[:]); got != GridTableSHA256 {
 		t.Fatalf("grid hash %s, want %s", got, GridTableSHA256)
 	}
-	wordsRaw, err := os.ReadFile("words-3.txt")
+	wordsRaw, err := os.ReadFile("words-4.txt")
 	if err != nil {
 		t.Fatalf("read words: %v", err)
 	}

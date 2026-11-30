@@ -5,7 +5,7 @@
 // JavaScript semantics. Run from the repository root:
 //
 //	go -C spec run ./cmd/verify -grid bands-1.json \
-//	  -vectors vectors-1.json -words words-3.txt
+//	  -vectors vectors-1.json -words words-4.txt
 package main
 
 import (
@@ -425,7 +425,7 @@ func loadWords(path string) error {
 func main() {
 	gridPath := flag.String("grid", "spec/bands-1.json", "path to bands-1.json")
 	vectorsPath := flag.String("vectors", "spec/vectors-1.json", "path to vectors-1.json")
-	wordsPath := flag.String("words", "spec/words-3.txt", "path to words-3.txt")
+	wordsPath := flag.String("words", "spec/words-4.txt", "path to words-4.txt")
 	flag.Parse()
 
 	gridRaw, err := os.ReadFile(*gridPath)
@@ -473,7 +473,7 @@ func main() {
 	}
 	if file.AddressVersion != "cell-address-1" ||
 		file.GridVersion != "grid-1" ||
-		file.WordListVersion != "words-3" {
+		file.WordListVersion != "words-4" {
 		fmt.Fprintln(os.Stderr, "unexpected version metadata")
 		os.Exit(1)
 	}

@@ -19,7 +19,7 @@ function readList(path) {
 
 function main() {
   const args = new Set(process.argv.slice(2));
-  const listPath = resolve(process.env.WORDS_LIST ?? "spec/words-3.txt");
+  const listPath = resolve(process.env.WORDS_LIST ?? "spec/words-4.txt");
   const dataPath = resolve(process.env.WORDS_DATA ?? "scripts/word-audit/data");
   const reportPath = resolve(process.env.WORDS_REPORT ?? "build/word-audit.txt");
   const flaggedPath = resolve(

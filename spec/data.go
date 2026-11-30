@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-//go:embed bands-2.json words-3.txt
+//go:embed bands-2.json words-4.txt
 var frozen embed.FS
 
 const (
@@ -31,9 +31,9 @@ const (
 	// AddressGridVersion names the grid that addresses point into.
 	AddressGridVersion = "grid-2"
 	// WordListVersion names the frozen word list.
-	WordListVersion = "words-3"
+	WordListVersion = "words-4"
 	// WordListSHA256 pins the word list bytes.
-	WordListSHA256 = "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380"
+	WordListSHA256 = "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa"
 
 	districtRows = int64(2048)
 	districtCols = int64(4096)
@@ -100,7 +100,7 @@ func init() {
 	bandStarts = table.StartRows
 	bandColumns = table.Columns
 
-	wordRaw, err := frozen.ReadFile("words-3.txt")
+	wordRaw, err := frozen.ReadFile("words-4.txt")
 	if err != nil || len(wordRaw) == 0 || wordRaw[len(wordRaw)-1] != '\n' {
 		panic("address-block: missing frozen word list")
 	}

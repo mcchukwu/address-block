@@ -44,7 +44,7 @@ columns, both within 12 bits. The local block and cell fields are unchanged.
 
 ## Words
 
-The word list is `words-3`, a frozen list of 4,096 lowercase words. The
+The word list is `words-4`, a frozen list of 4,096 lowercase words. The
 canonical integer is split into four 12-bit indices, most significant first:
 
 ```text
@@ -59,8 +59,8 @@ requires exactly four known words. The four-word form has no check character;
 use the base32 form for checked machine entry.
 
 The word list SHA-256 is
-`9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380`.
-The canonical byte source is `words-3.txt`; `words-3.ts` must contain exactly
+`e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa`.
+The canonical byte source is `words-4.txt`; `words-4.ts` must contain exactly
 those lines in order.
 
 ## Base32

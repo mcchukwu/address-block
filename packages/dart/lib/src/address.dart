@@ -5,9 +5,9 @@ import 'grid.dart';
 
 const String addressVersion = 'cell-address-2';
 const String addressGridVersion = 'grid-2';
-const String wordListVersion = 'words-3';
+const String wordListVersion = 'words-4';
 const String wordListSha256 =
-    '9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380';
+    'e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa';
 
 const int _maxCanonical = (1 << 48) - 1;
 const int _cellVersionBit = 1 << 11;

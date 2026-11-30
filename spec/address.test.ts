@@ -55,9 +55,9 @@ describe("cell-address-1 constants", () => {
   });
 
   it("freezes the word list identity", () => {
-    expect(WORD_LIST_VERSION).toBe("words-3");
+    expect(WORD_LIST_VERSION).toBe("words-4");
     expect(WORD_LIST_SHA256).toBe(
-      "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+      "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
     );
     expect(WORDS).toHaveLength(4_096);
   });

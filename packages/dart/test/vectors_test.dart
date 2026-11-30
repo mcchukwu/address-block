@@ -21,9 +21,9 @@ void main() {
   test('pins the published version labels', () {
     expect(gridVersion, 'grid-2');
     expect(addressVersion, 'cell-address-2');
-    expect(wordListVersion, 'words-3');
+    expect(wordListVersion, 'words-4');
     expect(gridTableSha256, startsWith('747b27e952656d4e'));
-    expect(wordListSha256, startsWith('9267b6a72917716a'));
+    expect(wordListSha256, startsWith('e3da4fd6ff4498a0'));
     expect(gridBandCount, 3264);
     expect(gridMinRow, -3316483);
     expect(gridMaxRow, 3316482);

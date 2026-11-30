@@ -111,12 +111,12 @@ function metresPerDegreeLongitude(latitude: number): number {
 }
 
 describe("frozen artifacts", () => {
-  const wordsRaw = readFileSync(join(process.cwd(), "spec", "words-3.txt"), "utf8");
+  const wordsRaw = readFileSync(join(process.cwd(), "spec", "words-4.txt"), "utf8");
   const bandsRaw = readFileSync(join(process.cwd(), "spec", "bands-1.json"));
 
   it("hashes the word list and checks the module against it", () => {
     expect(createHash("sha256").update(wordsRaw).digest("hex")).toBe(
-      "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+      "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
     );
     expect(wordsRaw).toBe(`${WORDS.join("\n")}\n`);
     expect(WORDS).toHaveLength(4_096);
@@ -133,9 +133,9 @@ describe("frozen artifacts", () => {
     expect(CELL_ADDRESS_GRID_VERSION).toBe("grid-1");
     expect(addressVectors.addressVersion).toBe(CELL_ADDRESS_VERSION);
     expect(addressVectors.gridVersion).toBe(CELL_ADDRESS_GRID_VERSION);
-    expect(addressVectors.wordListVersion).toBe("words-3");
+    expect(addressVectors.wordListVersion).toBe("words-4");
     expect(addressVectors.wordListSha256).toBe(
-      "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+      "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
     );
     expect(gridVectors1.gridVersion).toBe("grid-1");
     expect(gridVectors2.gridVersion).toBe("grid-1");
@@ -148,7 +148,7 @@ describe("frozen artifacts", () => {
           "wordListSha256",
         ]),
       ),
-    ).toBe("53c940f8fd8f2bfff01aa9d7dee05afc737790610c0b70b21a58e15c5c53b154");
+    ).toBe("80c49aa8756a1d4eee9cf0a7e0ffc4efdb760de4ed551dfa4085cd919f20c3ea");
     expect(hashValue(withoutKeys(gridVectors1, ["gridVersion"]))).toBe(
       "b8fd046c851bb42900e230622309f88a4de5fa6c6d93b31dd82e712afb407b20",
     );

@@ -41,7 +41,7 @@ describe("word audit report", () => {
 
   it("writes the summary and every finding to the report", () => {
     const report = formatReport({
-      list: "spec/words-3.txt",
+      list: "spec/words-4.txt",
       words: ["bank", "damn"],
       findings: [offensive, ambiguous],
       baseline: new Set(),
@@ -58,7 +58,7 @@ describe("word audit report", () => {
 
   it("marks known findings in the report", () => {
     const report = formatReport({
-      list: "spec/words-3.txt",
+      list: "spec/words-4.txt",
       words: ["damn"],
       findings: [offensive],
       baseline: new Set([findingKey(offensive)]),

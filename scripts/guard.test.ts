@@ -136,7 +136,7 @@ describe("guard", () => {
     expect(rulesFor("spec/verify-2.go", long)).toEqual([]);
     expect(rulesFor("spec/cmd/verify/main.go", long)).toEqual([]);
     expect(rulesFor("spec/cmd/verify-2/main.go", long)).toEqual([]);
-    expect(rulesFor("spec/words-3.ts", long)).toEqual([]);
+    expect(rulesFor("spec/words-4.ts", long)).toEqual([]);
     expect(rulesFor("app/data/cells.ts", long)).toEqual([]);
     expect(rulesFor("app/map/cells.data.ts", long)).toEqual([]);
     expect(rulesFor("app/generated/client.ts", long)).toEqual([]);

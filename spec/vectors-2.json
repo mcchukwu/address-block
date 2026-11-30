@@ -1,8 +1,8 @@
 {
   "addressVersion": "cell-address-2",
   "gridVersion": "grid-2",
-  "wordListVersion": "words-3",
-  "wordListSha256": "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+  "wordListVersion": "words-4",
+  "wordListSha256": "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
   "vectors": [
     {
       "label": "abuja",
@@ -47,7 +47,7 @@
       "base32": "1XHHPSW32GP",
       "words": [
         "demand",
-        "screams",
+        "harness",
         "novel",
         "sauteed"
       ],
@@ -172,7 +172,7 @@
       "canonicalHex": "0x282288867f08",
       "base32": "184A48CZR8S",
       "words": [
-        "cancer",
+        "classic",
         "canvas",
         "least",
         "vacant"
@@ -210,7 +210,7 @@
       "words": [
         "inject",
         "guard",
-        "error",
+        "prevail",
         "often"
       ],
       "bounds": {
@@ -226,9 +226,9 @@
       "canonicalHex": "0x282288002a02",
       "base32": "184A400AG20",
       "words": [
-        "cancer",
+        "classic",
         "canvas",
-        "abandon",
+        "without",
         "occur"
       ],
       "bounds": {

@@ -118,9 +118,9 @@ describe("grid-2 frozen artifacts", () => {
     expect(CELL_ADDRESS_GRID_VERSION).toBe("grid-2");
     expect(addressVectors.addressVersion).toBe(CELL_ADDRESS_VERSION);
     expect(addressVectors.gridVersion).toBe(CELL_ADDRESS_GRID_VERSION);
-    expect(addressVectors.wordListVersion).toBe("words-3");
+    expect(addressVectors.wordListVersion).toBe("words-4");
     expect(addressVectors.wordListSha256).toBe(
-      "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+      "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
     );
     expect(gridVectors3.gridVersion).toBe("grid-2");
     expect(gridVectors4.gridVersion).toBe("grid-2");
@@ -145,7 +145,7 @@ describe("grid-2 frozen artifacts", () => {
           "wordListSha256",
         ]),
       ),
-    ).toBe("78e498e1041ca4d7f43abe8c0ade8bd62abf3b8dc9864082a37877f2cdc60516");
+    ).toBe("08bc1a0e2003dbc0f26e0eb6ae4dabbe8f748a9845f8040e088bdcf8cf55c792");
   });
 });
 
@@ -246,7 +246,7 @@ describe("TypeScript and Go agreement", () => {
         "-vectors",
         "vectors-2.json",
         "-words",
-        "words-3.txt",
+        "words-4.txt",
       ],
       { encoding: "utf8" },
     );

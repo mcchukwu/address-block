@@ -9,7 +9,7 @@ import {
   WORDS,
   WORD_LIST_SHA256,
   WORD_LIST_VERSION,
-} from "./words-3";
+} from "./words-4";
 
 export { WORDS, WORD_LIST_SHA256, WORD_LIST_VERSION };
 
@@ -28,12 +28,12 @@ const BASE32_LENGTH = BASE32_PAYLOAD_LENGTH + 1;
 const WORD_INDEX = new Map<string, number>();
 for (const [index, word] of WORDS.entries()) {
   if (WORD_INDEX.has(word)) {
-    throw new Error(`Duplicate word in words-3: ${word}`);
+    throw new Error(`Duplicate word in words-4: ${word}`);
   }
   WORD_INDEX.set(word, index);
 }
 if (WORDS.length !== 4_096) {
-  throw new Error(`words-3 must contain 4096 words, found ${WORDS.length}`);
+  throw new Error(`words-4 must contain 4096 words, found ${WORDS.length}`);
 }
 
 export function wordsForCanonical(
@@ -43,7 +43,7 @@ export function wordsForCanonical(
   const words = indices.map((index): string => {
     const word = WORDS[index];
     if (word === undefined) {
-      fail("unknown-word", `Word index ${index} is outside words-3.`);
+      fail("unknown-word", `Word index ${index} is outside words-4.`);
     }
     return word;
   });

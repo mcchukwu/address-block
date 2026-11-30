@@ -16,3 +16,10 @@ fmt.Println(address.Words, address.Base32)
 ```
 
 Run `go test ./...` in this directory to check every shared vector.
+
+## Freezing the word list
+
+`spec/word-lists.json` records every published word list version and its
+SHA-256. `npm run words:freeze` fails when the canonical list changes without a
+new registry entry, or when the TypeScript, Go and Dart constants disagree with
+the registry.

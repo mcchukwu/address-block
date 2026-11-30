@@ -1,8 +1,8 @@
 {
   "addressVersion": "cell-address-1",
   "gridVersion": "grid-1",
-  "wordListVersion": "words-3",
-  "wordListSha256": "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380",
+  "wordListVersion": "words-4",
+  "wordListSha256": "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa",
   "check": {
     "alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ*~$=U",
     "modulus": 37,
@@ -209,7 +209,7 @@
       "cellId": "-1025:-292771",
       "canonicalHex": "0x3c132e5ca2ae",
       "base32": "1W2CQ5S8NEA",
-      "words": ["debate", "colonel", "forum", "cease"],
+      "words": ["debate", "sweater", "forum", "cease"],
       "bounds": {
         "south": -0.027809430788431275,
         "west": -7.890021994434593,
@@ -222,7 +222,7 @@
       "cellId": "-1024:-292771",
       "canonicalHex": "0x3c132e5ca2af",
       "base32": "1W2CQ5S8NFM",
-      "words": ["debate", "colonel", "forum", "cedars"],
+      "words": ["debate", "sweater", "forum", "cedars"],
       "bounds": {
         "south": -0.02778229963644256,
         "west": -7.890020151744858,
@@ -235,7 +235,7 @@
       "cellId": "-1024:-292771",
       "canonicalHex": "0x3c132e5ca2af",
       "base32": "1W2CQ5S8NFM",
-      "words": ["debate", "colonel", "forum", "cedars"],
+      "words": ["debate", "sweater", "forum", "cedars"],
       "bounds": {
         "south": -0.02778229963644256,
         "west": -7.890020151744858,
@@ -521,7 +521,7 @@
       "cellId": "-45503:-292703",
       "canonicalHex": "0x3c077b0e441a",
       "base32": "1W0XXGWH0T7",
-      "words": ["deaf", "infant", "apron", "dirty"],
+      "words": ["deaf", "infant", "apron", "melody"],
       "bounds": {
         "south": -1.2345488089424277,
         "west": -7.890011782546688,
@@ -573,7 +573,7 @@
       "cellId": "-45501:-292703",
       "canonicalHex": "0x3c077b0e441e",
       "base32": "1W0XXGWH0YA",
-      "words": ["deaf", "infant", "apron", "disdain"],
+      "words": ["deaf", "infant", "apron", "spark"],
       "bounds": {
         "south": -1.2344945466384503,
         "west": -7.890011782546688,
@@ -586,7 +586,7 @@
       "cellId": "-45501:-292703",
       "canonicalHex": "0x3c077b0e441e",
       "base32": "1W0XXGWH0YA",
-      "words": ["deaf", "infant", "apron", "disdain"],
+      "words": ["deaf", "infant", "apron", "spark"],
       "bounds": {
         "south": -1.2344945466384503,
         "west": -7.890011782546688,
@@ -677,7 +677,7 @@
       "cellId": "0:6679169",
       "canonicalHex": "0xb49ba736000f",
       "base32": "5MKEKKC00F9",
-      "words": ["punch", "recycle", "crazy", "abroad"],
+      "words": ["punch", "recycle", "needle", "abroad"],
       "bounds": {
         "south": 0,
         "west": 179.99999319232285,
@@ -716,7 +716,7 @@
       "cellId": "-3316483:0",
       "canonicalHex": "0x2822a8888008",
       "base32": "184AM8H0089",
-      "words": ["cancer", "catwalk", "license", "ablaze"],
+      "words": ["classic", "catwalk", "license", "ablaze"],
       "bounds": {
         "south": -89.98000434098431,
         "west": 0,
@@ -837,17 +837,17 @@
     },
     {
       "kind": "words",
-      "value": "default\u00a0snuck\u2003nozzle ditto",
+      "value": "default snuck nozzle ditto",
       "cellId": "333854:274660"
     },
     {
       "kind": "base32",
-      "value": "\u00a01wvm-b9wd-19q\r\n",
+      "value": " 1wvm-b9wd-19q\r\n",
       "cellId": "333854:274660"
     },
     {
       "kind": "base32",
-      "value": "1WVMB\u00a09WD1-9Q",
+      "value": "1WVMB 9WD1-9Q",
       "cellId": "333854:274660"
     }
   ],

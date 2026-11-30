@@ -1,6 +1,6 @@
 import { hardFinding, wordsKey, type Finding } from "./finding.ts";
 
-function spellingCandidates(word: string): string[] {
+export function spellingCandidates(word: string): string[] {
   const candidates: string[] = [];
   if (word.endsWith("our")) {
     candidates.push(`${word.slice(0, -3)}or`);

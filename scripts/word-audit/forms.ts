@@ -67,7 +67,7 @@ const NOT_PLURALS = new Set([
   "virus",
 ]);
 
-function pluralBase(word: string, wordSet: ReadonlySet<string>): string | undefined {
+export function pluralBase(word: string, wordSet: ReadonlySet<string>): string | undefined {
   if (NOT_PLURALS.has(word)) {
     return undefined;
   }

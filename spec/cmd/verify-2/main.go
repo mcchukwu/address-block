@@ -4,7 +4,7 @@
 //
 //	go -C spec run ./cmd/verify-2 -grid bands-2.json \
 //	  -grid-vectors grid-vectors-3.json,grid-vectors-4.json \
-//	  -vectors vectors-2.json -words words-3.txt
+//	  -vectors vectors-2.json -words words-4.txt
 package main
 
 import (
@@ -26,9 +26,9 @@ import (
 const (
 	gridVersion     = "grid-2"
 	addressVersion  = "cell-address-2"
-	wordListVersion = "words-3"
+	wordListVersion = "words-4"
 	gridTableSHA    = "747b27e952656d4e631f20a1d5421303c48da2aa94b8bc3533390042ab7bf1c9"
-	wordListSHA     = "9267b6a72917716ad8636424203045f29fedc5a9e7e5be898bdfa9ebdb0e5380"
+	wordListSHA     = "e3da4fd6ff4498a0fdd48eb0bc0e0b588602d0e039dc9d71233e537ed5991ffa"
 
 	gridRowDegrees = 0.00002713115198871344
 	gridMinLat     = -89.98
@@ -696,7 +696,7 @@ func main() {
 		"comma separated grid vector files",
 	)
 	vectorsPath := flag.String("vectors", "spec/vectors-2.json", "path to vectors-2.json")
-	wordsPath := flag.String("words", "spec/words-3.txt", "path to words-3.txt")
+	wordsPath := flag.String("words", "spec/words-4.txt", "path to words-4.txt")
 	flag.Parse()
 
 	minRow = int64(math.Floor(gridMinLat / gridRowDegrees))

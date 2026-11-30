@@ -11,7 +11,7 @@ npm run words
 npm run words:baseline
 ```
 
-`npm run words` reads `spec/words-3.txt` and writes
+`npm run words` reads `spec/words-4.txt` and writes
 `build/word-audit.txt` and `build/word-audit-words.txt`. The report is also
 uploaded as a CI artifact.
 
@@ -42,7 +42,7 @@ Soft flags never fail the command. They are prompts for the human word review.
 
 ## The baseline
 
-The frozen `words-3` list has known findings. `baseline.txt` records them so
+The frozen `words-4` list has known findings. `baseline.txt` records them so
 the list can ship while the review is open. CI fails only on a finding that is
 not in the baseline, so a new bad word cannot slip in. The report still lists
 every finding, known or new.
