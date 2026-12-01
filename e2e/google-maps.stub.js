@@ -46,6 +46,19 @@
     return Math.pow(2, zoom - 20) * 1000000;
   }
 
+  function worldPixels(zoom) {
+    return 256 * Math.pow(2, zoom);
+  }
+
+  function mercatorY(lat) {
+    var sin = Math.sin((lat * Math.PI) / 180);
+    return 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+  }
+
+  function latitudeAtY(y) {
+    return (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+  }
+
   var activeMaps = [];
   var lastMap = null;
 
@@ -59,10 +72,53 @@
     var currentOptions = options;
     var idleTimer = null;
 
+    function minimumZoom() {
+      return typeof currentOptions.minZoom === "number"
+        ? currentOptions.minZoom
+        : 0;
+    }
+
+    function maximumZoom() {
+      return typeof currentOptions.maxZoom === "number"
+        ? currentOptions.maxZoom
+        : 25;
+    }
+
+    function latitudeBounds() {
+      var restriction = currentOptions.restriction;
+      return restriction && restriction.latLngBounds
+        ? restriction.latLngBounds
+        : null;
+    }
+
+    function constrainCenter(lat, lng, atZoom) {
+      var bounds = latitudeBounds();
+      if (!bounds) {
+        return new LatLng(lat, lng);
+      }
+      var world = worldPixels(atZoom);
+      var half = (element.clientHeight || 0) / (2 * world);
+      var north = mercatorY(bounds.north);
+      var south = mercatorY(bounds.south);
+      var low = north + half;
+      var high = south - half;
+      var y = mercatorY(lat);
+      if (low > high) {
+        y = (north + south) / 2;
+      } else {
+        y = Math.min(high, Math.max(low, y));
+      }
+      return new LatLng(latitudeAtY(y), lng);
+    }
+
+    zoom = Math.min(maximumZoom(), Math.max(minimumZoom(), zoom));
+    var initialCenter = constrainCenter(center.lat(), center.lng(), zoom);
+    center = new LatLng(initialCenter.lat(), initialCenter.lng());
+
     stats.mounts.push({
       lat: options.center.lat,
       lng: options.center.lng,
-      zoom: zoom,
+      zoom: options.zoom || 20,
       mapId: options.mapId,
       colorScheme: options.colorScheme || null,
       element: element,
@@ -94,15 +150,22 @@
     };
 
     this.setCenter = function (next) {
-      center = new LatLng(next.lat, next.lng);
-      stats.centers.push({ lat: next.lat, lng: next.lng });
+      var constrained = constrainCenter(next.lat, next.lng, zoom);
+      center = new LatLng(constrained.lat(), constrained.lng());
+      stats.centers.push({
+        lat: constrained.lat(),
+        lng: constrained.lng(),
+      });
       scheduleIdle();
     };
     this.getCenter = function () {
       return center;
     };
     this.setZoom = function (next) {
-      zoom = next;
+      var clamped = Math.min(maximumZoom(), Math.max(minimumZoom(), next));
+      var constrained = constrainCenter(center.lat(), center.lng(), clamped);
+      zoom = clamped;
+      center = new LatLng(constrained.lat(), constrained.lng());
       fire("zoom_changed");
       scheduleIdle();
     };
@@ -118,6 +181,14 @@
     };
     this.setOptions = function (next) {
       currentOptions = Object.assign({}, currentOptions, next);
+      var clamped = Math.min(maximumZoom(), Math.max(minimumZoom(), zoom));
+      var constrained = constrainCenter(center.lat(), center.lng(), clamped);
+      if (clamped !== zoom) {
+        zoom = clamped;
+        fire("zoom_changed");
+        scheduleIdle();
+      }
+      center = new LatLng(constrained.lat(), constrained.lng());
     };
     this.getOptions = function () {
       return currentOptions;
@@ -160,7 +231,8 @@
       fire("dragstart");
     };
     this.__panTo = function (lat, lng) {
-      center = new LatLng(lat, lng);
+      var constrained = constrainCenter(lat, lng, zoom);
+      center = new LatLng(constrained.lat(), constrained.lng());
       scheduleIdle();
     };
 

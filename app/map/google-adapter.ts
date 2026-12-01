@@ -6,7 +6,8 @@ import { GridSync } from "./grid-sync";
 import { loadGoogleMaps } from "./google-sdk";
 import { MapEventHub } from "./map-events";
 import { AuthFailureGuard, reportFailure } from "./map-failure";
-import { installMapListeners } from "./map-listeners";
+import { MapBounds } from "./map-bounds-watch";
+import { hoverAvailable, installMapListeners } from "./map-listeners";
 import { createMap } from "./map-mount";
 import { pixelFor } from "./map-projection";
 import { readBounds, readBoundsParts, readCenter, readZoom } from "./map-view";
@@ -22,10 +23,7 @@ import {
 
 export class GoogleMapAdapter {
   public readonly id = "google";
-  private readonly hoverEnabled =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  private readonly hoverEnabled = hoverAvailable();
   private readonly events = new MapEventHub();
   private readonly camera = new CameraAnimator(
     () => this.map,
@@ -52,6 +50,7 @@ export class GoogleMapAdapter {
   private map: google.maps.Map | null = null;
   private grid: GridLayer | null = null;
   private selectedMarker: SelectedMarker | null = null;
+  private readonly bounds = new MapBounds(() => this.map);
   private gridVisible = false;
   private gridZoomThreshold = 19;
   private gridStrength = 1;
@@ -80,6 +79,7 @@ export class GoogleMapAdapter {
       const map = createMap(el, options, this.mapType);
       this.map = map;
       this.mapType = toMapType(map.getMapTypeId());
+      this.bounds.watch(map, el);
       this.listenerHandles.push(
         ...installMapListeners(map, {
           hoverEnabled: this.hoverEnabled,
@@ -121,6 +121,7 @@ export class GoogleMapAdapter {
     this.cancelCameraAnimation();
     this.authFailure.remove();
     this.sync.cancel();
+    this.bounds.destroy();
     this.accuracy.destroy();
     for (const handle of this.listenerHandles) {
       handle.remove();
@@ -136,13 +137,15 @@ export class GoogleMapAdapter {
   }
   public setCenter(center: LatLng): void {
     this.cancelCameraAnimation();
-    this.centerValue = center;
-    this.map?.setCenter(center);
+    const next = this.bounds.clampCenter(center);
+    this.centerValue = next;
+    this.map?.setCenter(next);
   }
   public setZoom(zoom: number): void {
     this.cancelCameraAnimation();
-    this.zoomValue = zoom;
-    this.map?.setZoom(zoom);
+    const next = this.bounds.clampZoom(zoom);
+    this.zoomValue = next;
+    this.map?.setZoom(next);
   }
   public setGridVisible(visible: boolean): void {
     this.gridVisible = visible;
@@ -163,7 +166,7 @@ export class GoogleMapAdapter {
     this.accuracy.restyle(type);
   }
   public zoomBy(delta: number): void {
-    this.setZoom(Math.min(25, Math.max(0, this.getZoom() + delta)));
+    this.setZoom(this.getZoom() + delta);
   }
   public pixelFor(point: LatLng): { x: number; y: number } | null {
     return pixelFor(this.map, this.getCenter(), point);
@@ -185,9 +188,7 @@ export class GoogleMapAdapter {
   public animateTo(center: LatLng, durationMs: number): void {
     this.camera.animateTo(center, durationMs);
   }
-  public cancelCameraAnimation(): void {
-    this.camera.cancel();
-  }
+  public cancelCameraAnimation(): void { this.camera.cancel(); }
   public on<K extends keyof MapEvents>(
     event: K,
     callback: (payload: MapEvents[K]) => void,

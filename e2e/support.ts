@@ -60,6 +60,16 @@ declare global {
         zoomControlOptions?: { position?: string };
         mapTypeControlOptions?: { position?: string };
         controlSize?: number | null;
+        minZoom?: number | null;
+        restriction?: {
+          latLngBounds: {
+            north: number;
+            south: number;
+            west: number;
+            east: number;
+          };
+          strictBounds?: boolean;
+        } | null;
       };
       getZoom: () => number | null;
       getCenter: () => { lat: number; lng: number } | null;

@@ -4,6 +4,7 @@ import type { CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
 import { useAppStore } from "../store";
 import { addressFor } from "./cell-address";
+import { cellBeyondMapRange } from "./map-bounds";
 
 const COPY_FEEDBACK_MS = 1500;
 
@@ -21,6 +22,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
   const address = addressFor(selectedCell);
   const words = address?.words.join(".") ?? null;
   const resolveKey = address?.base32 ?? "empty";
+  const beyondMap = selectedCell !== null && cellBeyondMapRange(selectedCell);
 
   useEffect(() => {
     setCopied(false);
@@ -117,6 +119,14 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
           >
             Exact spot, 3 m square
           </p>
+          {beyondMap ? (
+            <p
+              data-testid="address-range-note"
+              className="m-0 mt-1 text-sm leading-5 text-muted-foreground"
+            >
+              This spot is beyond the map&apos;s range.
+            </p>
+          ) : null}
         </>
       ) : (
         <p

@@ -1,6 +1,14 @@
 import { cellIdFor, type CellId } from "#spec/grid";
 import { toMapType, type LatLng, type MapType } from "./types";
 
+export function hoverAvailable(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  );
+}
+
 export interface MapListenerCallbacks {
   hoverEnabled: boolean;
   onIdle: () => void;
