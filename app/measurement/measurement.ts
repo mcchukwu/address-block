@@ -124,10 +124,7 @@ export function createMeasurement({
       if (!eventNames.has(event) || !surfaceNames.has(surface)) {
         return;
       }
-      send(
-        event,
-        campaign === null ? { surface } : { campaign, surface },
-      );
+      send(event, campaign === null ? { surface } : { campaign, surface });
     },
   };
 }

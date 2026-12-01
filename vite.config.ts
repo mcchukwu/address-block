@@ -20,6 +20,11 @@ const cacheDir =
 
 export default defineConfig({
   cacheDir,
+  server: {
+    watch: {
+      ignored: ["**/build/**", "**/test-results/**"],
+    },
+  },
   plugins: [
     reactRouter(),
     tailwindcss(),

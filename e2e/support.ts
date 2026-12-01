@@ -104,6 +104,14 @@ export async function stubGoogleMaps(page: Page): Promise<void> {
   );
 }
 
+/** The landing marquee only moves after React attaches its effects. */
+export async function waitForLandingHydration(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const track = document.querySelector('[data-testid="proof-track"]');
+    return track instanceof HTMLElement && track.style.transform !== "";
+  });
+}
+
 
 /** Starts with the system theme so media emulation can switch light and dark. */
 export async function useSystemTheme(page: Page): Promise<void> {

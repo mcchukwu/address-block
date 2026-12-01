@@ -91,9 +91,25 @@ describe("cell address URL", () => {
 });
 
 describe("canonical address URL", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_SITE_ORIGIN", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("uses the canonical domain instead of the current host", () => {
     expect(canonicalAddressUrl("default.jargon.ninja.patient")).toBe(
       "https://wherehood.com/default.jargon.ninja.patient",
+    );
+  });
+
+  it("uses the configured origin when set", () => {
+    vi.stubEnv("VITE_SITE_ORIGIN", "https://preview.example");
+
+    expect(canonicalAddressUrl("default.jargon.ninja.patient")).toBe(
+      "https://preview.example/default.jargon.ninja.patient",
     );
   });
 });

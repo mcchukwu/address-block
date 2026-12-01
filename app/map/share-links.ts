@@ -1,6 +1,6 @@
 import { encodeCellAddress, formatBase32 } from "#spec/address";
 import type { CellId } from "#spec/grid";
-import { brand } from "../brand";
+import { siteOrigin } from "../site-origin";
 import type { LatLng } from "./types";
 
 export type ShareNetwork = "whatsapp" | "telegram" | "x" | "email" | "sms";
@@ -19,7 +19,7 @@ export function cellAddressUrl(origin: string, words: string): string {
 }
 
 export function canonicalAddressUrl(words: string): string {
-  return cellAddressUrl(`https://${brand.domain}`, words);
+  return cellAddressUrl(siteOrigin(import.meta.env.VITE_SITE_ORIGIN), words);
 }
 
 const SHARE_SUFFIX =

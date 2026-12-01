@@ -1,5 +1,6 @@
 import { brand } from "../brand.js";
 import { decodeCellCode, encodeCellCode } from "../map/cell-url.js";
+import { siteOrigin } from "../site-origin.js";
 import { addressImagePath } from "./og-image-path.js";
 import {
   HOME_IMAGE_HEIGHT,
@@ -28,7 +29,7 @@ interface PagePreview {
   actionUrl: string;
 }
 
-function addressPreviewFor(code: string): PagePreview | null {
+function addressPreviewFor(code: string, origin: string): PagePreview | null {
   if (code.length === 0 || code.includes("/")) {
     return null;
   }
@@ -37,7 +38,6 @@ function addressPreviewFor(code: string): PagePreview | null {
     return null;
   }
   const words = encodeCellCode(cell);
-  const origin = `https://${brand.domain}`;
   const canonicalUrl = new URL(`/${words}`, origin).href;
   return {
     title: `${words} · ${brand.name}`,
@@ -52,8 +52,7 @@ function addressPreviewFor(code: string): PagePreview | null {
   };
 }
 
-function homePagePreview(): PagePreview {
-  const origin = `https://${brand.domain}`;
+function homePagePreview(origin: string): PagePreview {
   const preview = homePreview(origin);
   return {
     ...preview,
@@ -126,9 +125,10 @@ export function previewOrApp(
   if (!isCrawler(userAgent)) {
     return appShell();
   }
+  const origin = siteOrigin(process.env.VITE_SITE_ORIGIN);
   if (url.pathname === "/") {
-    return previewResponse(homePagePreview());
+    return previewResponse(homePagePreview(origin));
   }
-  const preview = addressPreviewFor(url.pathname.replace(/^\/+/, ""));
+  const preview = addressPreviewFor(url.pathname.replace(/^\/+/, ""), origin);
   return preview === null ? appShell() : previewResponse(preview);
 }

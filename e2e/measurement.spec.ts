@@ -4,7 +4,11 @@ import type {
   MeasurementProperties,
 } from "../app/measurement/measurement";
 import { SAMPLE_ADDRESS } from "../app/sample-address";
-import { openMap, stubGoogleMaps } from "./support";
+import {
+  openMap,
+  stubGoogleMaps,
+  waitForLandingHydration,
+} from "./support";
 
 interface CapturedEvent {
   event: MeasurementEvent;
@@ -65,6 +69,7 @@ test.describe("measurement", () => {
     await captureEvents(page);
     await stubGoogleMaps(page);
     await page.goto("/?utm_campaign=spring_launch");
+    await waitForLandingHydration(page);
     await page.getByRole("link", { name: "Try an example" }).click();
     await expect(page.getByTestId("map-host")).toBeVisible();
 
@@ -156,6 +161,7 @@ test.describe("measurement", () => {
     await captureEvents(page);
     await stubGoogleMaps(page);
     await page.goto("/");
+    await waitForLandingHydration(page);
 
     await page.getByRole("link", { name: "Try an example" }).click();
     await expect(page.getByTestId("map-host")).toBeVisible();

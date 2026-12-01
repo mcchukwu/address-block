@@ -1,4 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import { brand } from "./app/brand.ts";
+
+const siteOrigin = `https://${brand.domain}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,15 +20,13 @@ export default defineConfig({
   },
   webServer: [
     {
-      command:
-        "E2E_CACHE=1 VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map npm run dev -- --host 127.0.0.1 --port 5273 --strictPort",
+      command: `E2E_CACHE=1 VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map VITE_SITE_ORIGIN=${siteOrigin} npm run dev -- --host 127.0.0.1 --port 5273 --strictPort`,
       url: "http://127.0.0.1:5273",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
-      command:
-        "VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map npm run build && npx vite preview --outDir build/client --host 127.0.0.1 --port 4273 --strictPort",
+      command: `VITE_MAPS_API_KEY=test-key VITE_MAPS_MAP_ID_LIGHT=light-map VITE_MAPS_MAP_ID_DARK=light-map VITE_SITE_ORIGIN=${siteOrigin} npm run build && npx vite preview --outDir build/client --host 127.0.0.1 --port 4273 --strictPort`,
       url: "http://127.0.0.1:4273",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

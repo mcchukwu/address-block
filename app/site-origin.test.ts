@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { brand } from "./brand";
+import { siteOrigin } from "./site-origin";
+
+const FALLBACK = `https://${brand.domain}`;
+
+describe("site origin", () => {
+  it("falls back to the canonical domain when unset", () => {
+    expect(siteOrigin(undefined)).toBe(FALLBACK);
+    expect(siteOrigin("")).toBe(FALLBACK);
+    expect(siteOrigin("   ")).toBe(FALLBACK);
+  });
+
+  it.each([
+    "https://wherehood.com",
+    "https://preview.example",
+    "http://localhost:5173",
+  ])("accepts %s", (value) => {
+    expect(siteOrigin(value)).toBe(value);
+  });
+
+  it("strips a trailing slash", () => {
+    expect(siteOrigin("https://wherehood.com/")).toBe("https://wherehood.com");
+  });
+
+  it.each([
+    "https://wherehood.com/map",
+    "https://wherehood.com?x=1",
+    "https://wherehood.com#top",
+    "ftp://wherehood.com",
+    "wherehood.com",
+    "javascript:alert(1)",
+  ])("falls back for %s", (value) => {
+    expect(siteOrigin(value)).toBe(FALLBACK);
+  });
+});

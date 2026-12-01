@@ -25,6 +25,8 @@ npm run dev
 
 Create `.env.local` with `VITE_MAPS_API_KEY`, `VITE_MAPS_MAP_ID_LIGHT` and `VITE_MAPS_MAP_ID_DARK`. Without keys the app still runs, but the map reports that it cannot load.
 
+Set `VITE_SITE_ORIGIN` to the origin used in share, preview and OG links. It defaults to the canonical domain. Use the current Vercel host or `http://localhost:5173` while the domain is pending. The app itself runs on any host; this only changes the absolute links. The sitemap and robots file stay on the brand domain.
+
 Open http://localhost:5173. Run the full gate with `npm run check` and the browser journeys with `npm run e2e`.
 
 ## Release

@@ -1,3 +1,5 @@
+import { logClientError } from "../error-reporter";
+
 export const CLIENT_ERROR_MAX_BYTES = 2_048;
 const CLIENT_ERROR_MESSAGE_MAX_LENGTH = 160;
 const CLIENT_ERROR_WINDOW_MS = 60_000;
@@ -123,7 +125,7 @@ export async function clientErrorResponse(
     return json(429, { error: "Too many errors." });
   }
 
-  const log = options.log ?? ((line: string) => console.error(line));
+  const log = options.log ?? logClientError;
   log(`client-error ${kind}: ${message}`);
   return new Response(null, { status: 204 });
 }

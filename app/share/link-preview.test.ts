@@ -68,6 +68,35 @@ function expectTags(html: string, words: string): void {
 }
 
 describe("link preview middleware", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_SITE_ORIGIN", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("uses the configured origin for preview tags", async () => {
+    vi.stubEnv("VITE_SITE_ORIGIN", "https://preview.example");
+
+    const address = await previewOrApp(
+      requestFor("default.jargon.ninja.patient"),
+      appShell,
+    ).text();
+    expect(address).toContain(
+      'content="https://preview.example/default.jargon.ninja.patient"',
+    );
+    expect(address).toContain(
+      'content="https://preview.example/og-image/default.jargon.ninja.patient.png"',
+    );
+
+    const home = await previewOrApp(requestFor(""), appShell).text();
+    expect(home).toContain('content="https://preview.example/"');
+    expect(home).toContain(
+      'content="https://preview.example/og-image.png"',
+    );
+  });
+
   it.each(vectors.vectors)(
     "writes the tags for the $label vector from its words",
     async ({ words }) => {
