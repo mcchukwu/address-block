@@ -24,6 +24,16 @@ async function expectUnavailable(page: Page): Promise<void> {
 test.describe("map failure", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
+  test("the unavailable state shows the brand mark once", async ({ page }) => {
+    await page.route("https://maps.googleapis.com/**", (route) =>
+      route.abort("failed"),
+    );
+    await page.goto(`/${WORDS}`);
+    await expectUnavailable(page);
+
+    await expect(page.locator('[data-brand-mark="mark"]')).toHaveCount(1);
+  });
+
   test("a blocked Maps script keeps the words and copy usable, then retries", async ({
     page,
   }) => {

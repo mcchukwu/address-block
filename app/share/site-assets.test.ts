@@ -6,7 +6,7 @@ import { homePreview } from "./site-meta";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const ORIGIN = `https://${brand.domain}`;
-const PUBLIC_PATHS = ["/", "/map", "/embed"];
+const PUBLIC_PATHS = ["/", "/map", "/embed", "/privacy", "/terms"];
 const ROBOTS = "public/robots.txt";
 const SITEMAP = "public/sitemap.xml";
 const HOME_IMAGE = "public/og-image.png";

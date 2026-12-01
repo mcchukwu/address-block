@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+import { REPORT_ADDRESS_URL, STATUS_URL } from "../app/site-links";
+import { PRIVACY_DATA_FLOWS } from "../app/trust/privacy-data-flows";
+import { expectNoAxeViolations, openMap } from "./support";
+
+test("the privacy page lists every data flow and is axe clean", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privacy" }),
+  ).toBeVisible();
+
+  const flows = page.getByTestId("privacy-data-flows").getByRole("listitem");
+  await expect(flows).toHaveCount(PRIVACY_DATA_FLOWS.length);
+  for (const [index, flow] of PRIVACY_DATA_FLOWS.entries()) {
+    await expect(flows.nth(index)).toHaveText(flow);
+  }
+
+  await expectNoAxeViolations(page);
+});
+
+test("the terms page exists and is axe clean", async ({ page }) => {
+  await page.goto("/terms");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Terms" }),
+  ).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+
+  await expectNoAxeViolations(page);
+});
+
+test("the footer links the trust pages, status and report address", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+
+  await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute(
+    "href",
+    "/terms",
+  );
+  await expect(footer.getByRole("link", { name: "Status" })).toHaveAttribute(
+    "href",
+    STATUS_URL,
+  );
+  await expect(
+    footer.getByRole("link", { name: "Report an address" }),
+  ).toHaveAttribute("href", REPORT_ADDRESS_URL);
+});
+
+test("the more menu links the trust pages, status and report address", async ({
+  page,
+}) => {
+  await openMap(page);
+  await page.getByRole("button", { name: "More actions" }).click();
+  const sheet = page.getByTestId("action-sheet");
+
+  await expect(sheet.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+  await expect(sheet.getByRole("link", { name: "Terms" })).toHaveAttribute(
+    "href",
+    "/terms",
+  );
+  await expect(sheet.getByRole("link", { name: "Status" })).toHaveAttribute(
+    "href",
+    STATUS_URL,
+  );
+  await expect(
+    sheet.getByRole("link", { name: "Report an address" }),
+  ).toHaveAttribute("href", REPORT_ADDRESS_URL);
+
+  await expectNoAxeViolations(page);
+});

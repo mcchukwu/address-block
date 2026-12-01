@@ -1,4 +1,3 @@
-import { BrandMark } from "../brand-mark";
 import { Button } from "../ui/button";
 import type { MapFailureKind } from "./types";
 
@@ -18,7 +17,6 @@ export function MapStatus({
         role="alert"
       >
         <div className="max-w-[22rem] rounded-md border border-border bg-card p-6 text-center shadow-panel">
-          <BrandMark className="mx-auto mb-4 size-8 text-accent" />
           <h2 className="mb-2 text-lg font-semibold">Map unavailable</h2>
           <p className="text-sm leading-6 text-muted-foreground">
             The map needs a connection. The words do not.
