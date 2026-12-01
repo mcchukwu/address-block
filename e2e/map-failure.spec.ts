@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellIdFor } from "../spec/grid-2";
@@ -23,6 +25,54 @@ async function expectUnavailable(page: Page): Promise<void> {
 
 test.describe("map failure", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  test("a slow Maps bootstrap is not reported as unavailable", async ({
+    page,
+  }) => {
+    const stub = readFileSync(
+      join(process.cwd(), "e2e", "google-maps.stub.js"),
+      "utf8",
+    );
+    await page.route("https://maps.googleapis.com/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: `window.setTimeout(function () {\n${stub}\n}, 250);`,
+      }),
+    );
+    await page.goto("/");
+    await page.getByRole("link", { name: "Open the map" }).click();
+    await expect(page.getByTestId("map-host")).toBeVisible();
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => typeof window.__map?.getCenter === "function"),
+      )
+      .toBe(true);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("the unavailable panel stays inside the body margin", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.route("https://maps.googleapis.com/**", (route) =>
+      route.abort("failed"),
+    );
+    await page.goto(`/${WORDS}`);
+    await expectUnavailable(page);
+
+    const panel = page
+      .getByRole("alert")
+      .filter({ hasText: "Map unavailable" })
+      .locator("div")
+      .first();
+    const box = await panel.boundingBox();
+    if (box === null) throw new Error("no unavailable panel");
+
+    expect(box.x).toBeGreaterThanOrEqual(16);
+    expect(box.x + box.width).toBeLessThanOrEqual(320 - 16);
+  });
 
   test("the unavailable state shows the brand mark once", async ({ page }) => {
     await page.route("https://maps.googleapis.com/**", (route) =>

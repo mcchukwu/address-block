@@ -79,6 +79,7 @@ function toSuggestion(
 export function createPlacesClient(
   apiKey: string,
   fetchImpl: typeof fetch = fetch,
+  onRequest: (surface: "suggest" | "resolve") => void = () => undefined,
 ): PlacesClient {
   const cache = createRecentCache<PlaceSuggestion[]>(5);
 
@@ -90,6 +91,7 @@ export function createPlacesClient(
       if (cached !== undefined) {
         return cached;
       }
+      onRequest("suggest");
       const response = await fetchImpl(AUTOCOMPLETE_URL, {
         method: "POST",
         headers: {
@@ -118,6 +120,7 @@ export function createPlacesClient(
       return suggestions;
     },
     resolve: async (placeId, sessionToken, signal) => {
+      onRequest("resolve");
       const response = await fetchImpl(placeUrl(placeId, sessionToken), {
         headers: {
           "X-Goog-Api-Key": apiKey,

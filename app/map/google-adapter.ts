@@ -64,13 +64,13 @@ export class GoogleMapAdapter {
   public async mount(
     el: HTMLElement,
     options: MapMountOptions,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const failure = await loadGoogleMaps(options.apiKey);
     if (failure) {
       reportFailure(this.events, failure);
-      return;
+      return false;
     }
-    if (options.signal?.aborted) return;
+    if (options.signal?.aborted) return false;
     try {
       this.centerValue = options.center;
       this.zoomValue = options.zoom;
@@ -112,9 +112,11 @@ export class GoogleMapAdapter {
       this.selectedMarker.setCell(this.selection.cell);
       this.sync.refresh();
       this.events.emit("ready", undefined);
+      return true;
     } catch {
       this.map = null;
       reportFailure(this.events, "mount");
+      return false;
     }
   }
   public destroy(): void {

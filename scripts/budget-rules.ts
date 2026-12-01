@@ -6,17 +6,19 @@ export interface Budget {
 // Measured from the production build before this gate was added. A feature
 // that needs more JavaScript raises the number in the same change. The trust
 // pages and their footer links measured 248.5 kB total when they were added.
+// The Vercel Analytics client measured 150.5 kB initial and 251.3 kB total.
 export const JAVASCRIPT_BUDGET: Budget = {
-  initialBytes: 150_000,
-  totalBytes: 250_000,
+  initialBytes: 151_000,
+  totalBytes: 252_000,
 };
 
 // The prerendered landing page is the entry chunk for most visitors. It is
 // measured on its own, so map code can never hide inside the app budget.
 // Measured at 149.8 kB when the landing page was added and 155.1 kB when the
-// trust page links reached the footer.
+// trust page links reached the footer. The analytics client brought it to
+// 158.0 kB.
 export const LANDING_JAVASCRIPT_BUDGET = {
-  initialBytes: 156_000,
+  initialBytes: 159_000,
 };
 
 export function landingBudgetFailures(

@@ -225,6 +225,7 @@ test.describe("axe on app states", () => {
     await page.goto("/map");
     const alert = page.getByRole("alert").filter({ hasText: "Map unavailable" });
     await expect(alert).toBeVisible({ timeout: 15_000 });
+    await settleAnimations(page.getByTestId("address-dock"));
     await expectNoAxeViolations(page);
   });
 });

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Share2 } from "lucide-react";
 import { cellCenterFor, type CellId } from "#spec/grid";
+import {
+  track,
+  type MeasurementSurface,
+} from "../measurement/measurement";
 import { useAppStore } from "../store";
 import { ActionButton } from "./action-button";
 import { addressFor } from "./cell-address";
@@ -14,6 +18,11 @@ import {
   coordinatesText,
   shortCodeFor,
 } from "./share-links";
+
+type CopySurface = Extract<
+  MeasurementSurface,
+  "link" | "coordinates" | "short_code"
+>;
 
 interface ActionRowProps {
   selectedCell: CellId | null;
@@ -48,10 +57,15 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   const message = buildShareMessage(words, url);
   const cell = address.cellId;
 
-  async function copy(value: string, message: string): Promise<void> {
+  async function copy(
+    value: string,
+    message: string,
+    surface: CopySurface,
+  ): Promise<void> {
     useAppStore.getState().dismissFirstRun();
     try {
       await navigator.clipboard.writeText(value);
+      track("copied", surface);
       setNotice(message);
     } catch {
       setNotice("Could not copy.");
@@ -61,6 +75,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   async function nativeShare(): Promise<void> {
     try {
       await navigator.share({ text: message.text, url: message.url });
+      track("shared", "native");
       setNotice("Shared.");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -71,15 +86,19 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
   }
 
   function copyLink(): void {
-    void copy(url, "Link copied.");
+    void copy(url, "Link copied.", "link");
   }
 
   function copyCoordinates(): void {
-    void copy(coordinatesText(cellCenterFor(cell)), "Coordinates copied.");
+    void copy(
+      coordinatesText(cellCenterFor(cell)),
+      "Coordinates copied.",
+      "coordinates",
+    );
   }
 
   function copyShortCode(): void {
-    void copy(shortCodeFor(cell), "Short code copied.");
+    void copy(shortCodeFor(cell), "Short code copied.", "short_code");
   }
 
   return (

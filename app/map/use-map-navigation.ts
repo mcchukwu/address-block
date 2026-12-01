@@ -1,4 +1,5 @@
 import { cellCenterFor, cellIdFor, type CellId } from "#spec/grid";
+import { track } from "../measurement/measurement";
 import { EDGE_NUDGE_DURATION_MS } from "./cell-view";
 import type { GoogleMapAdapter } from "./google-adapter";
 import type { LatLng } from "./types";
@@ -19,6 +20,7 @@ export function useMapNavigation(
   }
 
   function locateAt(position: LatLng, accuracy: number): void {
+    track("selected", "locate");
     selectCell(cellIdFor(position));
     adapter?.showAccuracy(position, accuracy);
   }

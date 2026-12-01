@@ -1,4 +1,10 @@
-export function Arrow({ className }: { className?: string }) {
+export function Arrow({
+  className,
+  testId,
+}: {
+  className?: string;
+  testId?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -6,6 +12,7 @@ export function Arrow({ className }: { className?: string }) {
       viewBox="0 0 16 16"
       fill="none"
       className={className}
+      data-testid={testId}
     >
       <path
         d="M2.5 8h10M8.5 4l4 4-4 4"

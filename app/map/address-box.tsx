@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { CellId } from "#spec/grid";
 import { Button } from "@/ui/button";
+import { track } from "../measurement/measurement";
 import { useAppStore } from "../store";
 import { addressFor } from "./cell-address";
 import { cellBeyondMapRange } from "./map-bounds";
@@ -56,6 +57,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
     dismissFirstRun();
     try {
       await navigator.clipboard.writeText(words);
+      track("copied", "address");
       showShareCoach();
       setFallback(false);
       setCopied(true);

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { mapsApiKey, type MapColorTheme } from "../config";
 import type { AppCamera } from "../store-schema";
+import { track, type MeasurementSurface } from "../measurement/measurement";
 import { GoogleMapAdapter } from "./google-adapter";
 import type { MapFailureKind, MapType } from "./types";
 
@@ -19,6 +20,7 @@ interface UseGoogleMapInput {
   gridVisible: boolean;
   gridStrength: number;
   gridZoomThreshold: number;
+  surface: Extract<MeasurementSurface, "map" | "embed">;
 }
 
 export function useGoogleMap(input: UseGoogleMapInput): {
@@ -65,13 +67,18 @@ export function useGoogleMap(input: UseGoogleMapInput): {
         gridZoomThreshold: current.gridZoomThreshold,
         signal: controller.signal,
       })
-      .then(() => {
+      .then((mountedNow) => {
         if (disposed) {
+          map.destroy();
+          return;
+        }
+        if (!mountedNow) {
           map.destroy();
           return;
         }
         mounted = true;
         setAdapter(map);
+        track("map_loaded", current.surface);
       });
     return () => {
       disposed = true;

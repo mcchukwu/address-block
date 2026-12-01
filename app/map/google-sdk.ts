@@ -1,6 +1,7 @@
 import type { MapFailureKind } from "./types";
 
-const SDK_TIMEOUT_MS = 5_000;
+const SDK_TIMEOUT_MS = 15_000;
+const READY_POLL_MS = 50;
 const SDK_SCRIPT = "data-address-block-maps";
 const SDK_URL = "https://maps.googleapis.com/maps/api/js";
 
@@ -60,17 +61,22 @@ function loadScript(apiKey: string): Promise<MapFailureKind | null> {
       }
       settled = true;
       window.clearTimeout(timer);
-      script.removeEventListener("load", onLoad);
+      window.clearInterval(poll);
       script.removeEventListener("error", onError);
       if (failure !== null) {
         script.remove();
       }
       resolve(failure);
     };
-    const onLoad = () => finish(hasSdk() ? null : "timeout");
     const onError = () => finish("blocked");
+    // A loaded script can still be bootstrapping the SDK. Waiting for the
+    // namespace avoids reporting a slow first visit as unavailable.
+    const poll = window.setInterval(() => {
+      if (hasSdk()) {
+        finish(null);
+      }
+    }, READY_POLL_MS);
     const timer = window.setTimeout(() => finish("timeout"), SDK_TIMEOUT_MS);
-    script.addEventListener("load", onLoad);
     script.addEventListener("error", onError);
     document.head.append(script);
   });

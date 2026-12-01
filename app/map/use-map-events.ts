@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cellIdFor, type CellId, type GridBounds } from "#spec/grid";
+import { track } from "../measurement/measurement";
 import { useAppStore } from "../store";
 import type { GoogleMapAdapter } from "./google-adapter";
 
@@ -33,6 +34,7 @@ export function useMapEvents(
     });
     const offClick = adapter.on("click", (point) => {
       const cell = cellIdFor(point);
+      track("selected", "map");
       selectRef.current(cell);
       adapter.revealCell(cell);
     });

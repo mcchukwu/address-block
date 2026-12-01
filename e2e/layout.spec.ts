@@ -643,6 +643,22 @@ test.describe("layout", () => {
     expect(total).toBeLessThanOrEqual(400);
   });
 
+  test("dialogs keep the body margin at 320 px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openMap(page);
+    await selectCentre(page);
+
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByTestId("more-qr").click();
+    const dialog = page.getByTestId("qr-dialog");
+    await expect(dialog).toBeVisible();
+
+    const box = await dialog.boundingBox();
+    if (box === null) throw new Error("no dialog box");
+    expect(box.x).toBeGreaterThanOrEqual(16);
+    expect(box.x + box.width).toBeLessThanOrEqual(320 - 16);
+  });
+
   test("there is no page scroll at 320, 390 or 1440 px", async ({ page }) => {
     await openMap(page);
     await selectCentre(page);

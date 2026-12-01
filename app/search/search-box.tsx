@@ -10,6 +10,7 @@ import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { mapsApiKey } from "../config";
 import type { LatLng } from "../map/types";
+import { track } from "../measurement/measurement";
 import { createPlacesClient } from "./places-client";
 import { SearchResults } from "./search-results";
 import { useSearch } from "./use-search";
@@ -25,7 +26,11 @@ export function SearchBox({
   onSelectPlace,
   autoFocus = false,
 }: SearchBoxProps) {
-  const [client] = useState(() => createPlacesClient(mapsApiKey));
+  const [client] = useState(() =>
+    createPlacesClient(mapsApiKey, fetch, (surface) =>
+      track("places_request", surface),
+    ),
+  );
   const search = useSearch({ client, onSelectCell, onSelectPlace });
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

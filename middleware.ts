@@ -1,5 +1,6 @@
 import { next } from "@vercel/functions";
 // Vercel loads the middleware as native ESM, so relative imports keep the .js suffix.
+import { clientErrorResponse } from "./app/measurement/client-error.js";
 import { POSITION_PATH } from "./app/location/position-path.js";
 import { positionResponse } from "./app/location/position-endpoint.js";
 import { addressImageCode } from "./app/share/og-image-path.js";
@@ -12,8 +13,11 @@ export const config = {
     "/((?!assets/|og-image\\.png|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
 };
 
-export default function middleware(request: Request): Response {
+export default async function middleware(request: Request): Promise<Response> {
   const pathname = new URL(request.url).pathname;
+  if (pathname === "/api/client-error") {
+    return clientErrorResponse(request);
+  }
   if (pathname === POSITION_PATH) {
     return positionResponse(request);
   }

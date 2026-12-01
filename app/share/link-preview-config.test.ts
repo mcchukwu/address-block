@@ -35,12 +35,12 @@ describe("link preview routing", () => {
   });
 
   it("answers a crawler with tags and lets a browser continue to the app", async () => {
-    const crawler = middleware(
+    const crawler = await middleware(
       new Request(`${ORIGIN}/${WORDS}`, {
         headers: { "user-agent": "Twitterbot/1.0" },
       }),
     );
-    const browser = middleware(
+    const browser = await middleware(
       new Request(`${ORIGIN}/${WORDS}`, {
         headers: { "user-agent": BROWSER },
       }),
@@ -54,7 +54,7 @@ describe("link preview routing", () => {
   });
 
   it("answers the image endpoint before the app shell", async () => {
-    const response = middleware(
+    const response = await middleware(
       new Request(`${ORIGIN}/og-image/${WORDS}.png`, {
         headers: { "user-agent": BROWSER },
       }),
@@ -67,6 +67,24 @@ describe("link preview routing", () => {
     expect([...bytes.slice(0, 8)]).toEqual([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
     ]);
+  });
+
+  it("routes client errors to the error endpoint", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const response = await middleware(
+        new Request(`${ORIGIN}/api/client-error`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message: "boom" }),
+        }),
+      );
+
+      expect(response.status).toBe(204);
+      expect(log).toHaveBeenCalledWith("client-error error: boom");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("keeps the app shell rewrite for people", () => {

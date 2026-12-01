@@ -1,5 +1,6 @@
 import { Link2, Share2 } from "lucide-react";
 import { Button } from "@/ui/button";
+import { track } from "../measurement/measurement";
 import { ActionButton } from "./action-button";
 import {
   ActionSheet,
@@ -51,7 +52,10 @@ export function ShareMenu({ url, words, onCopyLink }: ShareMenuProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid={`share-${network}`}
-                onClick={close}
+                onClick={() => {
+                  track("shared", network);
+                  close();
+                }}
               >
                 {label}
               </a>

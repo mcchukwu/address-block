@@ -7,11 +7,16 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { Analytics } from "@vercel/analytics/react";
 import "./styles.css";
 import { brand } from "./brand";
+import { ClientErrors } from "./measurement/client-errors";
+import { captureCampaign } from "./measurement/measurement";
 import { serviceWorkerInitScript } from "./service-worker";
 import { SettingsEffects } from "./settings/settings-effects";
 import { themeInitScript } from "./theme";
+
+captureCampaign();
 
 export const meta: MetaFunction = () => [
   { title: brand.name },
@@ -46,7 +51,9 @@ export default function App() {
   return (
     <>
       <SettingsEffects />
+      <ClientErrors />
       <Outlet />
+      <Analytics />
     </>
   );
 }

@@ -13,10 +13,10 @@ export function MapStatus({
   if (failure) {
     return (
       <div
-        className="absolute inset-0 z-20 grid place-items-center bg-background"
+        className="absolute inset-0 z-20 grid place-items-center bg-background px-4"
         role="alert"
       >
-        <div className="max-w-[22rem] rounded-md border border-border bg-card p-6 text-center shadow-panel">
+        <div className="w-full max-w-[22rem] rounded-md border border-border bg-card p-6 text-center shadow-panel">
           <h2 className="mb-2 text-lg font-semibold">Map unavailable</h2>
           <p className="text-sm leading-6 text-muted-foreground">
             The map needs a connection. The words do not.
