@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { defaultPersistedState } from "../app/store-schema";
 import {
   expectNoAxeViolationsIn,
+  openMap,
   settleAnimations,
-  stubGoogleMaps,
 } from "./support";
 
 const STORE_KEY = "address-block:store";
@@ -20,8 +20,7 @@ function gridToken(page: Page, name: string): Promise<string> {
 }
 
 async function openSettingsMap(page: Page): Promise<void> {
-  await stubGoogleMaps(page);
-  await page.goto("/map");
+  await openMap(page);
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => window.__map?.mounts().length ?? 0))

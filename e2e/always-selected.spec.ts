@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellCenterFor, cellIdFor } from "../spec/grid-2";
-import { openMap } from "./support";
+import { CITY_ZOOM } from "../app/map/start-view";
+import { openMap, stubPosition } from "./support";
 
 const LAGOS = { lat: 6.5244, lng: 3.3792 };
+const APPROXIMATE = { lat: 48.86, lng: 2.35 };
 
 function near(
   actual: { lat: number; lng: number } | null,
@@ -42,21 +44,28 @@ async function waitForCentered(
     .toBe(true);
 }
 
-test("a clean visit opens on the default square and writes its address to the URL", async ({
+test("a clean visit opens at the host position and writes no address to the URL", async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
-  await openMap(page);
+  await stubPosition(page, APPROXIMATE);
+  await openMap(page, { clean: true });
 
-  const cell = cellIdFor(LAGOS);
-  const words = encodeCellAddress(cell).words.join(".");
-
-  await expect.poll(() => pathname(page)).toBe(words);
-  await expect(page.getByTestId("cell-address")).toHaveText(words);
-  expect(await page.evaluate(() => window.__gridLog.selected !== null)).toBe(
-    true,
-  );
-  await waitForCentered(page, cellCenterFor(cell));
+  await expect.poll(() => pathname(page)).toBe("map");
+  await expect(page.getByTestId("cell-address")).toHaveCount(0);
+  await expect(page.getByTestId("address-hint")).toBeVisible();
+  expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
+  await expect
+    .poll(async () =>
+      near(
+        await page.evaluate(() => window.__map.getCenter()),
+        APPROXIMATE,
+      ),
+    )
+    .toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => window.__map.getZoom()))
+    .toBe(CITY_ZOOM);
 });
 
 test("brand home resumes the last selected cell and centers it", async ({

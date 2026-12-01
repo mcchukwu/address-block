@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { SAMPLE_ADDRESS } from "../app/sample-address";
 
 interface Feature {
   type: "Feature";
@@ -122,19 +123,43 @@ export async function useSystemTheme(page: Page): Promise<void> {
   });
 }
 
-export async function openMap(page: Page): Promise<void> {
+export async function stubPosition(
+  page: Page,
+  position: { lat: number; lng: number } | null,
+): Promise<void> {
+  await page.route("**/api/position", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(position ?? {}),
+    }),
+  );
+}
+
+/**
+ * Most journeys need a selected cell. They start at the sample address, the
+ * way the old default did. Start view journeys pass clean to see the real
+ * first visit.
+ */
+export async function openMap(
+  page: Page,
+  options: { clean?: boolean; address?: string } = {},
+): Promise<void> {
   await stubGoogleMaps(page);
-  await page.goto("/map");
+  await page.goto(
+    options.clean ? "/map" : `/${options.address ?? SAMPLE_ADDRESS}`,
+  );
   await expect(page.getByTestId("map-host")).toBeVisible();
   await expect
     .poll(() =>
-      page.evaluate(
-        () =>
-          window.__gridLog?.grid !== null &&
-          typeof window.__map?.getCenter === "function",
-      ),
+      page.evaluate(() => typeof window.__map?.getCenter === "function"),
     )
     .toBe(true);
+  if (!options.clean) {
+    await expect
+      .poll(() => page.evaluate(() => window.__gridLog?.selected !== null))
+      .toBe(true);
+  }
 }
 
 /** Waits for open/close transitions so contrast checks see settled colours. */

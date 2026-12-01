@@ -5,6 +5,7 @@ import {
   expectNoAxeViolations,
   expectNoHorizontalScroll,
   stubGoogleMaps,
+  stubPosition,
 } from "./support";
 
 const PRODUCTION = "http://127.0.0.1:4273";
@@ -67,15 +68,15 @@ test("the landing page uses its own title and description", async ({
 
 test("the primary action opens the map", async ({ page }) => {
   await stubGoogleMaps(page);
+  await stubPosition(page, null);
   await page.goto("/");
   const primary = page.getByRole("link", { name: "Find my four words" });
   await expect(primary).toHaveAttribute("href", "/map");
 
   await primary.click();
   await expect(page.getByTestId("map-host")).toBeVisible();
-  await expect
-    .poll(() => pathname(page))
-    .toMatch(/^\/[a-z]+(?:\.[a-z]+){3}$/);
+  await expect.poll(() => pathname(page)).toBe("/map");
+  await expect(page.getByTestId("search-input")).toBeFocused();
 });
 
 test("the secondary action opens the sample address", async ({ page }) => {

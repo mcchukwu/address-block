@@ -67,4 +67,10 @@ describe("map config", () => {
     expect(config.mapsMapId).toBe("DEMO_MAP_ID");
     expect(config.mapsMapIdFor("dark")).toBe("DEMO_MAP_ID");
   });
+
+  it("has no default city", async () => {
+    const config = await import("./config");
+
+    expect("lagosCenter" in config).toBe(false);
+  });
 });

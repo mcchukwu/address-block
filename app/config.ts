@@ -1,5 +1,3 @@
-import type { LatLng } from "./map/types";
-
 export type MapColorTheme = "light" | "dark";
 
 const DEMO_MAP_ID = "DEMO_MAP_ID";
@@ -32,5 +30,3 @@ export const mapsMapId = lightMapId;
 export function mapsMapIdFor(theme: MapColorTheme): string {
   return theme === "dark" && darkMapId !== null ? darkMapId : lightMapId;
 }
-
-export const lagosCenter: LatLng = { lat: 6.5244, lng: 3.3792 };

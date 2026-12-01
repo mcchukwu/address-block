@@ -17,14 +17,25 @@ import { useSearch } from "./use-search";
 interface SearchBoxProps {
   onSelectCell: (cell: CellId) => void;
   onSelectPlace: (point: LatLng) => void;
+  autoFocus?: boolean;
 }
 
-export function SearchBox({ onSelectCell, onSelectPlace }: SearchBoxProps) {
+export function SearchBox({
+  onSelectCell,
+  onSelectPlace,
+  autoFocus = false,
+}: SearchBoxProps) {
   const [client] = useState(() => createPlacesClient(mapsApiKey));
   const search = useSearch({ client, onSelectCell, onSelectPlace });
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { state, isOpen, active, setActive } = search;
+
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [autoFocus]);
 
   useEffect(() => {
     if (!isOpen) {

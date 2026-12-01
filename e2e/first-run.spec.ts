@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { decodeCellAddressWords } from "../spec/address-2";
-import { cellCenterFor } from "../spec/grid-2";
+import { encodeCellAddress, decodeCellAddressWords } from "../spec/address-2";
+import { cellCenterFor, cellIdFor } from "../spec/grid-2";
 import {
   expectNoAxeViolations,
   openMap,
@@ -8,6 +8,15 @@ import {
 } from "./support";
 
 const SAMPLE = "default.jargon.ninja.patient";
+const FIRST_RUN_SAMPLE_CENTER = cellCenterFor(
+  decodeCellAddressWords(SAMPLE.replace(/\./g, " ")),
+);
+const FIRST_RUN_ADDRESS = encodeCellAddress(
+  cellIdFor({
+    lat: FIRST_RUN_SAMPLE_CENTER.lat + 0.001,
+    lng: FIRST_RUN_SAMPLE_CENTER.lng + 0.001,
+  }),
+).words.join(".");
 const IDLE_LINE = "Tap the map to get four words for that spot.";
 const HOW_IT_WORKS =
   "Tap a spot. Get four words. Send them, and the link opens the exact place. The words work offline. The map needs a connection.";
@@ -37,7 +46,7 @@ async function openFirstRun(page: Page): Promise<void> {
       sessionStorage.setItem("first-run-cleared", "1");
     }
   });
-  await openMap(page);
+  await openMap(page, { address: FIRST_RUN_ADDRESS });
   await expect(page.getByTestId("first-run")).toBeVisible();
 }
 
@@ -104,6 +113,7 @@ test.describe("first run", () => {
       );
     });
     await openFirstRun(page);
+    await settleAnimations(page.getByTestId("address-panel"));
 
     const sample = decodeCellAddressWords(SAMPLE.replace(/\./g, " "));
     const sampleCenter = cellCenterFor(sample);

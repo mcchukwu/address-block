@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellBoundsFor, cellCenterFor, cellIdFor } from "../spec/grid-2";
-import { openMap } from "./support";
+import { CITY_ZOOM } from "../app/map/start-view";
+import { openMap, stubPosition } from "./support";
 
 const STORE_KEY = "address-block:store";
 const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
-const LAGOS = { lat: 6.5244, lng: 3.3792 };
+const APPROXIMATE = { lat: 48.86, lng: 2.35 };
 
 function ringFor(cellId: string): number[][] {
   const bounds = cellBoundsFor(cellId);
@@ -42,20 +43,21 @@ async function waitForMap(page: Page): Promise<void> {
     .toBe(true);
 }
 
-test("a clean visit opens at the default cell at the centre of Lagos", async ({
+test("a clean visit opens at the host position without selecting a cell", async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.clear());
-  await openMap(page);
+  await stubPosition(page, APPROXIMATE);
+  await openMap(page, { clean: true });
 
-  const center = await page.evaluate(() => window.__map.getCenter());
-  const expected = cellCenterFor(cellIdFor(LAGOS));
-  expect(near(center, expected)).toBe(true);
-  expect(await page.evaluate(() => window.__map.getZoom())).toBe(20);
-  expect(await page.evaluate(() => window.__gridLog.selected)).not.toBeNull();
-  expect(new URL(page.url()).pathname.slice(1)).toBe(
-    encodeCellAddress(cellIdFor(LAGOS)).words.join("."),
-  );
+  await expect
+    .poll(async () =>
+      near(await page.evaluate(() => window.__map.getCenter()), APPROXIMATE),
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => window.__map.getZoom())).toBe(CITY_ZOOM);
+  expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
+  expect(new URL(page.url()).pathname).toBe("/map");
 });
 
 test("a stored selection puts its dotted words in the URL", async ({ page }) => {

@@ -22,7 +22,11 @@ export function useMapEvents(
     const offIdle = adapter.on("idle", (viewport) => {
       setBoundsParts(adapter.getBoundsParts());
       setZoom(viewport.zoom);
-      useAppStore.getState().rememberCamera(viewport);
+      // A first view has no selected cell. Keeping its camera would store the
+      // approximate position the host gave, which must stay out of storage.
+      if (useAppStore.getState().selectedCell !== null) {
+        useAppStore.getState().rememberCamera(viewport);
+      }
     });
     const offMapType = adapter.on("mapTypeChanged", (type) => {
       useAppStore.getState().setMapType(type);

@@ -4,7 +4,6 @@ import { cellCenterFor } from "#spec/grid";
 import { useAppStore } from "../store";
 import { encodeCellCode } from "./cell-url";
 import type { GoogleMapAdapter } from "./google-adapter";
-import { defaultCell } from "./start-view";
 
 /** A bare map URL resumes the last cell, centers it and canonicalises the URL. */
 export function useResumeSelection(
@@ -18,7 +17,10 @@ export function useResumeSelection(
     if (embedded || code !== undefined) {
       return;
     }
-    const last = useAppStore.getState().selectedCell ?? defaultCell();
+    const last = useAppStore.getState().selectedCell;
+    if (last === null) {
+      return;
+    }
     useAppStore.getState().rememberSelection(last);
     adapter?.setSelectedCell(last);
     adapter?.setCenter(cellCenterFor(last));

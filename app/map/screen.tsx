@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   cellCenterFor,
   cellIdFor,
@@ -20,7 +20,7 @@ import { EXAMPLE_CELL } from "./first-run-content";
 import { SearchBox } from "../search/search-box";
 import { pulseEnabled } from "./pulse";
 import { SelectionPulse } from "./selection-pulse";
-import { startViewFor } from "./start-view";
+import type { StartView } from "./start-view";
 import { useAddressDockHeight } from "./use-address-dock-height";
 import { useCheckSpot } from "./use-check-spot";
 import { useGoogleMap } from "./use-google-map";
@@ -30,6 +30,7 @@ import { useMapTheme } from "./use-map-theme";
 import { useResumeSelection } from "./use-resume-selection";
 import { useSelectionPulse } from "./use-selection-pulse";
 import { useSelectionUrl } from "./use-selection-url";
+import { useStartView } from "./use-start-view";
 
 const GRID_ZOOM_THRESHOLD = 19;
 
@@ -40,15 +41,31 @@ export function MapScreen({
   code?: string;
   embedded?: boolean;
 }) {
+  const startView = useStartView(code);
+  if (startView === null) {
+    return (
+      <main className="relative h-dvh w-full overflow-hidden">
+        <h1 className="sr-only">Map</h1>
+        <MapStatus ready={false} failure={null} />
+      </main>
+    );
+  }
+  return (
+    <MapCanvas code={code} embedded={embedded} startView={startView} />
+  );
+}
+
+function MapCanvas({
+  code,
+  embedded,
+  startView,
+}: {
+  code?: string;
+  embedded: boolean;
+  startView: StartView;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { mainRef, dockRef } = useAddressDockHeight();
-  const [startView] = useState(() => {
-    const stored = useAppStore.getState();
-    return startViewFor(code, {
-      selectedCell: stored.selectedCell,
-      camera: stored.camera,
-    });
-  });
   const theme = useMapTheme();
   const mapType = useAppStore((state) => state.settings.mapType);
   const gridVisible = useAppStore((state) => state.settings.gridVisible);
@@ -165,6 +182,7 @@ export function MapScreen({
           className="absolute top-[calc(4.75rem_+_env(safe-area-inset-top))] left-[calc(1rem_+_env(safe-area-inset-left))] z-40 w-[round(down,calc(100%_-_2rem_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)),4px)] lg:left-1/2 lg:w-[17rem] lg:-translate-x-1/2 xl:w-[22rem]"
         >
           <SearchBox
+            autoFocus={startView.focusSearch}
             onSelectCell={navigation.selectCell}
             onSelectPlace={navigation.selectPlace}
           />

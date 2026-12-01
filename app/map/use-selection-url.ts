@@ -5,7 +5,7 @@ import { useAppStore } from "../store";
 import { decodeCellCode, encodeCellCode } from "./cell-url";
 import type { GoogleMapAdapter } from "./google-adapter";
 import { canonicalAddressUrl } from "./share-links";
-import { defaultCell, type StartView } from "./start-view";
+import type { StartView } from "./start-view";
 
 export interface SelectionUrl {
   selectedCell: CellId | null;
@@ -66,7 +66,10 @@ export function useSelectionUrl(
       if (!syncUrl) {
         return;
       }
-      const last = useAppStore.getState().selectedCell ?? defaultCell();
+      const last = useAppStore.getState().selectedCell;
+      if (last === null) {
+        return;
+      }
       setSelectedCell(last);
       setInvalidCode(false);
       adapter.setSelectedCell(last);

@@ -37,6 +37,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
     map.setGridStrength(current.gridStrength);
     const controller = new AbortController();
     let disposed = false;
+    let mounted = false;
     const offError = map.on("error", (error) => {
       if (!disposed) {
         setFailure(error.kind);
@@ -61,6 +62,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
           map.destroy();
           return;
         }
+        mounted = true;
         setAdapter(map);
       });
     return () => {
@@ -68,7 +70,9 @@ export function useGoogleMap(input: UseGoogleMapInput): {
       controller.abort();
       offError();
       offIdle();
-      cameraRef.current = { center: map.getCenter(), zoom: map.getZoom() };
+      if (mounted) {
+        cameraRef.current = { center: map.getCenter(), zoom: map.getZoom() };
+      }
       map.destroy();
       host.replaceChildren();
       setAdapter(null);

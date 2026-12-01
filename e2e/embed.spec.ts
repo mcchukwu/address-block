@@ -1,10 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellCenterFor, cellIdFor } from "../spec/grid-2";
-import { stubGoogleMaps } from "./support";
+import { stubGoogleMaps, stubPosition } from "./support";
 
 const HOST_ORIGIN = "http://127.0.0.1:5274";
-const WORDS = /^[a-z]+(?:\.[a-z]+){3}$/;
 
 declare global {
   interface Window {
@@ -14,10 +13,20 @@ declare global {
 
 async function openFixture(page: Page) {
   await stubGoogleMaps(page);
+  await stubPosition(page, null);
   await page.goto(`${HOST_ORIGIN}/embed-host.html`);
-  const address = page.locator("#address");
-  await expect(address).toHaveValue(WORDS, { timeout: 15_000 });
-  return address;
+  const picker = pickerFrame(page);
+  await expect(picker.getByTestId("map-host")).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect
+    .poll(() =>
+      picker
+        .locator("body")
+        .evaluate(() => typeof window.__map?.getCenter === "function"),
+    )
+    .toBe(true);
+  return page.locator("#address");
 }
 
 function pickerFrame(page: Page) {
@@ -35,7 +44,7 @@ test("the widget returns the chosen address to the host page", async ({
     .poll(() =>
       picker
         .locator("body")
-        .evaluate(() => window.__gridLog?.grid !== null),
+        .evaluate(() => typeof window.__map?.getCenter === "function"),
     )
     .toBe(true);
 

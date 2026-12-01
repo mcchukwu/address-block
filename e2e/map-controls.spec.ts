@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openMap, stubGoogleMaps, useSystemTheme } from "./support";
+import { openMap, useSystemTheme } from "./support";
 
 async function center(page: Page): Promise<{ lat: number; lng: number }> {
   const point = await page.evaluate(() => window.__map.getCenter());
@@ -138,6 +138,30 @@ test("the menu and map controls share one hover treatment", async ({
   const iconColor = (locator: ReturnType<Page["locator"]>) =>
     locator.evaluate((element) => getComputedStyle(element).color);
 
+  // The same colour can serialise as oklch or oklab depending on the property
+  // that produced it. Compare the rendered pixels, not the spelling.
+  async function sameColor(first: string, second: string): Promise<boolean> {
+    return page.evaluate(
+      ([left, right]) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext("2d");
+        if (!context) {
+          return left === right;
+        }
+        const pixels = (value: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = value;
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data).join(",");
+        };
+        return pixels(left) === pixels(right);
+      },
+      [first, second],
+    );
+  }
+
   async function compare(): Promise<{ background: string; icon: string }> {
     await nav.hover();
     await page.waitForTimeout(200);
@@ -161,11 +185,11 @@ test("the menu and map controls share one hover treatment", async ({
       };
     });
 
-    expect(zoomHover).toBe(navHover);
-    expect(zoomIcon).toBe(navIcon);
-    expect(brandHover).toBe(tokens.foreground);
-    expect(brandIcon).toBe(tokens.card);
-    expect(brandHover).not.toBe(navHover);
+    expect(await sameColor(zoomHover, navHover)).toBe(true);
+    expect(await sameColor(zoomIcon, navIcon)).toBe(true);
+    expect(await sameColor(brandHover, tokens.foreground)).toBe(true);
+    expect(await sameColor(brandIcon, tokens.card)).toBe(true);
+    expect(await sameColor(brandHover, navHover)).toBe(false);
     expect(zoomHover).not.toBe("rgba(0, 0, 0, 0)");
     return { background: navHover, icon: navIcon };
   }
@@ -180,8 +204,10 @@ test("the menu and map controls share one hover treatment", async ({
   const close = page.getByTestId("nav-close");
   await close.hover();
   await page.waitForTimeout(200);
-  expect(await background(close)).toBe(dark.background);
-  expect(await iconColor(close.locator(".menu-glyph"))).toBe(dark.icon);
+  expect(await sameColor(await background(close), dark.background)).toBe(true);
+  expect(await sameColor(await iconColor(close.locator(".menu-glyph")), dark.icon)).toBe(
+    true,
+  );
   await page.keyboard.press("Escape");
 });
 
@@ -209,8 +235,7 @@ test("grid, hover and selected colours come from tokens for every type and theme
 }) => {
   await useSystemTheme(page);
   await page.emulateMedia({ colorScheme: "light" });
-  await stubGoogleMaps(page);
-  await page.goto("/map");
+  await openMap(page);
   await expect
     .poll(() => page.evaluate(() => window.__gridLog?.grid !== null))
     .toBe(true);
@@ -271,11 +296,7 @@ test("grid, hover and selected colours come from tokens for every type and theme
 });
 
 test("the selection pulse plays once on the selected cell", async ({ page }) => {
-  await stubGoogleMaps(page);
-  await page.goto("/map");
-  await expect
-    .poll(() => page.evaluate(() => window.__gridLog?.grid !== null))
-    .toBe(true);
+  await openMap(page);
   await selectNearCentre(page);
   const pulse = page.getByTestId("selection-pulse");
   await expect.poll(() => pulse.count()).toBe(1);
