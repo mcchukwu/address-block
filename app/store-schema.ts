@@ -2,17 +2,14 @@ import { cellCenterFor, cellIdFor, type CellId } from "#spec/grid";
 import { toMapType, type LatLng, type MapType } from "./map/types";
 import { normalizeSavedPlaces, type SavedPlace } from "./saved-places";
 import { firstRunFromStore } from "./store-first-run";
-
 export type MotionPreference = "system" | "reduced" | "full";
 export type ThemePreference = "system" | "light" | "dark";
 export type ControlSide = "left" | "right";
-export type MapControlName = "zoom" | "mapType";
-
+export type MapControlName = "zoom" | "mapType" | "locate" | "checkSpot";
 export interface MapControlSetting {
   visible: boolean;
   side: ControlSide;
 }
-
 interface Settings {
   theme: ThemePreference;
   mapType: MapType;
@@ -21,20 +18,18 @@ interface Settings {
   controls: Record<MapControlName, MapControlSetting>;
   motion: MotionPreference;
 }
-
 export interface AppCamera {
   center: LatLng;
   zoom: number;
 }
-
 export interface PersistedState {
   settings: Settings;
   selectedCell: CellId | null;
   camera: AppCamera | null;
   saved: SavedPlace[];
   firstRun: boolean;
+  shareCoachSeen: boolean;
 }
-
 export const STORE_VERSION = 5;
 
 function defaultSettings(): Settings {
@@ -46,6 +41,8 @@ function defaultSettings(): Settings {
     controls: {
       zoom: { visible: true, side: "right" },
       mapType: { visible: true, side: "right" },
+      locate: { visible: true, side: "right" },
+      checkSpot: { visible: true, side: "right" },
     },
     motion: "system",
   };
@@ -58,6 +55,7 @@ export function defaultPersistedState(): PersistedState {
     camera: null,
     saved: [],
     firstRun: true,
+    shareCoachSeen: false,
   };
 }
 
@@ -161,6 +159,8 @@ export function normalizePersisted(value: unknown): PersistedState {
       controls: {
         zoom: asControl(controls.zoom, fallback.controls.zoom),
         mapType: asControl(controls.mapType, fallback.controls.mapType),
+        locate: asControl(controls.locate, fallback.controls.locate),
+        checkSpot: asControl(controls.checkSpot, fallback.controls.checkSpot),
       },
       motion: asMotion(settings.motion),
     },
@@ -168,6 +168,7 @@ export function normalizePersisted(value: unknown): PersistedState {
     camera,
     saved,
     firstRun: firstRunFromStore(source.firstRun, { selectedCell, camera, saved }),
+    shareCoachSeen: asBoolean(source.shareCoachSeen, false),
   };
 }
 

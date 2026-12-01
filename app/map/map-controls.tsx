@@ -39,6 +39,17 @@ export function MapControls({
   onCheckSpot,
   indicator,
 }: MapControlsProps) {
+  const hasControls =
+    Boolean(indicator) ||
+    controls.zoom.visible ||
+    controls.mapType.visible ||
+    controls.locate.visible ||
+    (showCheckSpot && controls.checkSpot.visible);
+
+  if (!hasControls) {
+    return null;
+  }
+
   return (
     <div
       data-testid="map-controls"
@@ -127,7 +138,7 @@ export function MapControls({
         </div>
       ) : null}
 
-      {showCheckSpot ? (
+      {showCheckSpot && controls.checkSpot.visible ? (
         <Button
           type="button"
           variant="ghost"
@@ -146,7 +157,9 @@ export function MapControls({
         </Button>
       ) : null}
 
-      <LocateControl onLocated={onLocate} />
+      {controls.locate.visible ? (
+        <LocateControl onLocated={onLocate} />
+      ) : null}
     </div>
   );
 }

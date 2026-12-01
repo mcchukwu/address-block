@@ -125,9 +125,7 @@ test("Check spot toggles satellite at zoom 20 and restores the map type", async 
   page,
 }) => {
   await openMap(page);
-  await expect(page.getByTestId("address-panel")).toContainText(
-    "Exact spot, 3 m square",
-  );
+  await expect(page.getByTestId("address-detail")).toHaveCount(0);
   await page.evaluate(() => {
     window.__map.setMapType("roadmap");
     window.__map.setZoom(19);

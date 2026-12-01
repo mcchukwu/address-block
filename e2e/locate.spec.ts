@@ -16,8 +16,12 @@ type LocateStub = "prompt" | "granted" | "denied" | "unavailable" | "timeout";
 
 const LAGOS = { latitude: 9.0765, longitude: 7.3986, accuracy: 30 };
 
-async function stubLocate(page: Page, stub: LocateStub): Promise<void> {
-  await page.addInitScript((mode) => {
+async function stubLocate(
+  page: Page,
+  stub: LocateStub,
+  accuracy = LAGOS.accuracy,
+): Promise<void> {
+  await page.addInitScript(({ mode, accuracy: nextAccuracy }) => {
     const log: LocateLog = { requests: 0, queries: 0 };
     window.__locateLog = log;
 
@@ -64,9 +68,21 @@ async function stubLocate(page: Page, stub: LocateStub): Promise<void> {
     const originalPosition = geolocation.getCurrentPosition.bind(geolocation);
     geolocation.getCurrentPosition = (success, error, options) => {
       log.requests += 1;
-      originalPosition(success, error, options);
+      originalPosition(
+        (position) => {
+          success({
+            coords: {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              accuracy: nextAccuracy,
+            },
+          } as GeolocationPosition);
+        },
+        error,
+        options,
+      );
     };
-  }, stub);
+  }, { mode: stub, accuracy });
 }
 
 async function locateLog(page: Page): Promise<LocateLog> {
@@ -142,6 +158,13 @@ test.describe("locate", () => {
       "Location found. The map is centred on your cell.",
       "Dismiss",
     );
+    await expect(page.getByTestId("locate-accuracy")).toHaveText(
+      "Accurate to about 30 m.",
+    );
+    await expect(page.getByTestId("locate-accuracy")).toHaveAttribute(
+      "data-quality",
+      "close",
+    );
     await expect
       .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
       .toBe(true);
@@ -192,6 +215,17 @@ test.describe("locate", () => {
     expect(circle.center.lng).toBeCloseTo(LAGOS.longitude, 5);
     expect(circle.fillOpacity).toBeGreaterThan(0);
     expect(circle.fillOpacity).toBeLessThan(0.2);
+  });
+
+  test("highlights a low accuracy reading", async ({ page }) => {
+    await stubLocate(page, "granted", 800);
+    await openMap(page);
+    await locateControl(page).click();
+
+    const accuracy = page.getByTestId("locate-accuracy");
+    await expect(accuracy).toHaveText("Accurate to about 800 m.");
+    await expect(accuracy).toHaveAttribute("data-quality", "wide");
+    await expect(accuracy).toHaveClass(/bg-destructive/);
   });
 
   test("denied explains how to allow location and offers a retry", async ({

@@ -22,7 +22,7 @@ export function SettingsForm() {
   const setControlSide = useAppStore((state) => state.setControlSide);
 
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-0">
       <Heading>Appearance</Heading>
       <ThemeRow value={settings.theme} onChange={setTheme} />
       <Heading>Accessibility</Heading>
@@ -79,6 +79,16 @@ export function SettingsForm() {
         value={settings.controls.mapType.side}
         options={SIDES}
         onChange={(side) => setControlSide("mapType", side)}
+      />
+      <SwitchRow
+        label="Show locate control"
+        checked={settings.controls.locate.visible}
+        onChange={(visible) => setControlVisible("locate", visible)}
+      />
+      <SwitchRow
+        label="Show check spot"
+        checked={settings.controls.checkSpot.visible}
+        onChange={(visible) => setControlVisible("checkSpot", visible)}
       />
     </div>
   );

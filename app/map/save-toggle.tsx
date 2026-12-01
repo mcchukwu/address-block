@@ -1,8 +1,8 @@
 import { Star } from "lucide-react";
 import type { CellId } from "#spec/grid";
-import { Button } from "@/ui/button";
 import { SAVED_PLACES_LIMIT } from "../saved-places";
 import { useAppStore } from "../store";
+import { ActionButton } from "./action-button";
 
 interface SaveToggleProps {
   cell: CellId;
@@ -36,20 +36,19 @@ export function SaveToggle({ cell, onNotice }: SaveToggleProps) {
   }
 
   return (
-    <Button
-      type="button"
+    <ActionButton
+      icon={
+        <Star
+          aria-hidden="true"
+          fill={saved ? "currentColor" : "none"}
+        />
+      }
+      label={saved ? "Remove from saved places" : "Save place"}
+      visibleLabel={saved ? "Saved" : "Save place"}
       variant={saved ? "secondary" : "outline"}
-      size="lg"
-      className="min-h-11 w-full gap-2 px-0"
       aria-pressed={saved}
-      aria-label={saved ? "Remove from saved places" : "Save place"}
       data-testid="save-action"
       onClick={toggle}
-    >
-      <Star
-        aria-hidden="true"
-        fill={saved ? "currentColor" : "none"}
-      />
-    </Button>
+    />
   );
 }

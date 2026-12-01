@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Share2 } from "lucide-react";
 import { cellCenterFor, type CellId } from "#spec/grid";
-import { Button } from "@/ui/button";
-import { brand } from "../brand";
 import { useAppStore } from "../store";
+import { ActionButton } from "./action-button";
 import { addressFor } from "./cell-address";
 import { DirectionsMenu } from "./directions-menu";
 import { MoreMenu } from "./more-menu";
 import { SaveToggle } from "./save-toggle";
 import { ShareMenu } from "./share-menu";
 import {
+  buildShareMessage,
   canonicalAddressUrl,
   coordinatesText,
   shortCodeFor,
@@ -45,6 +45,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
 
   const words = address.words.join(".");
   const url = canonicalAddressUrl(words);
+  const message = buildShareMessage(words, url);
   const cell = address.cellId;
 
   async function copy(value: string, message: string): Promise<void> {
@@ -59,7 +60,7 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
 
   async function nativeShare(): Promise<void> {
     try {
-      await navigator.share({ title: brand.name, text: words, url });
+      await navigator.share({ text: message.text, url: message.url });
       setNotice("Shared.");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -85,17 +86,12 @@ export function ActionRow({ selectedCell }: ActionRowProps) {
     <>
       <DirectionsMenu point={cellCenterFor(cell)} />
       {browser.nativeShare ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 w-full gap-2 px-0"
-          aria-label="Share"
+        <ActionButton
+          icon={<Share2 aria-hidden="true" />}
+          label="Share"
           data-testid="share-action"
           onClick={() => void nativeShare()}
-        >
-          <Share2 aria-hidden="true" />
-        </Button>
+        />
       ) : (
         <ShareMenu url={url} words={words} onCopyLink={copyLink} />
       )}

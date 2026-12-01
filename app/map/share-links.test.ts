@@ -1,8 +1,10 @@
 import {
+  buildShareMessage,
   canonicalAddressUrl,
   cellAddressUrl,
   coordinatesText,
   shareHref,
+  shareText,
   shortCodeFor,
 } from "./share-links";
 
@@ -10,6 +12,10 @@ const MESSAGE = {
   url: 'https://example.com/a b?q="x"&y=東京',
   text: 'It\'s "hi" & café 東京',
 };
+
+const WORDS = "default.jargon.ninja.patient";
+const CANONICAL_URL = `https://wherehood.com/${WORDS}`;
+const CHANNELS = ["whatsapp", "telegram", "x", "email", "sms"] as const;
 
 const ENCODED_TEXT = "It's%20%22hi%22%20%26%20caf%C3%A9%20%E6%9D%B1%E4%BA%AC";
 const ENCODED_URL =
@@ -37,6 +43,31 @@ describe("share links", () => {
       expect(shareHref(network, MESSAGE)).toBe(expected);
     },
   );
+});
+
+describe("share message", () => {
+  it("writes the default template without coordinates", () => {
+    expect(shareText(WORDS)).toBe(
+      `${WORDS} is my exact spot, a 3 m square. Tap to open it on the map:`,
+    );
+    expect(shareText(WORDS)).not.toMatch(/-?\d+\.\d+/);
+  });
+
+  it("keeps the text before the URL under 160 characters", () => {
+    const longestWords = "patient.patient.patient.patient";
+
+    expect(shareText(longestWords).length).toBeLessThan(160);
+  });
+
+  it.each(CHANNELS)("builds the %s message", (network) => {
+    const message = buildShareMessage(WORDS, CANONICAL_URL);
+
+    expect({
+      network,
+      ...message,
+      href: shareHref(network, message),
+    }).toMatchSnapshot();
+  });
 });
 
 describe("cell address URL", () => {

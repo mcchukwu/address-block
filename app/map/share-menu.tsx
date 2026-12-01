@@ -1,11 +1,12 @@
 import { Link2, Share2 } from "lucide-react";
 import { Button } from "@/ui/button";
+import { ActionButton } from "./action-button";
 import {
   ActionSheet,
   ActionSheetButton,
   SHEET_ITEM,
 } from "./action-sheet";
-import { shareHref, type ShareNetwork } from "./share-links";
+import { buildShareMessage, shareHref, type ShareNetwork } from "./share-links";
 
 const NETWORKS: ReadonlyArray<{ network: ShareNetwork; label: string }> = [
   { network: "whatsapp", label: "WhatsApp" },
@@ -22,23 +23,18 @@ interface ShareMenuProps {
 }
 
 export function ShareMenu({ url, words, onCopyLink }: ShareMenuProps) {
-  const message = { url, text: words };
+  const message = buildShareMessage(words, url);
 
   return (
     <ActionSheet
       title="Share"
       description="Send this cell to someone."
       trigger={
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 w-full gap-2 px-0"
-          aria-label="Share"
+        <ActionButton
+          icon={<Share2 aria-hidden="true" />}
+          label="Share"
           data-testid="share-action"
-        >
-          <Share2 aria-hidden="true" />
-        </Button>
+        />
       }
     >
       {(close) => (

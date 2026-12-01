@@ -29,6 +29,7 @@ export { STORE_KEY } from "./storage-keys";
 export { migratePersisted } from "./store-schema";
 
 export interface AppState extends PersistedState {
+  shareCoachOpen: boolean;
   setMapType: (mapType: MapType) => void;
   setGridVisible: (visible: boolean) => void;
   setGridStrength: (strength: number) => void;
@@ -40,6 +41,8 @@ export interface AppState extends PersistedState {
   rememberSelection: (cell: PersistedState["selectedCell"]) => void;
   rememberCamera: (camera: AppCamera) => void;
   dismissFirstRun: () => void;
+  showShareCoach: () => void;
+  dismissShareCoach: () => void;
   savePlace: (cell: CellId) => void;
   renamePlace: (cell: CellId, name: string) => void;
   removePlace: (cell: CellId) => void;
@@ -115,6 +118,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       ...defaultPersistedState(),
+      shareCoachOpen: false,
       setMapType: (mapType) =>
         set((state) => ({ settings: { ...state.settings, mapType } })),
       setGridVisible: (gridVisible) =>
@@ -159,6 +163,13 @@ export const useAppStore = create<AppState>()(
           sameCamera(state.camera, camera) ? state : { camera },
         ),
       dismissFirstRun: () => set({ firstRun: false }),
+      showShareCoach: () =>
+        set((state) =>
+          state.shareCoachSeen
+            ? state
+            : { shareCoachSeen: true, shareCoachOpen: true },
+        ),
+      dismissShareCoach: () => set({ shareCoachOpen: false }),
       savePlace: (cell) =>
         set((state) => ({ saved: addSavedPlace(state.saved, cell) })),
       renamePlace: (cell, name) =>
@@ -176,6 +187,7 @@ export const useAppStore = create<AppState>()(
         camera: state.camera,
         saved: state.saved,
         firstRun: state.firstRun,
+        shareCoachSeen: state.shareCoachSeen,
       }),
       migrate: migratePersisted,
       merge: (persisted, current) =>

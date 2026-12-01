@@ -4,6 +4,7 @@ import { useAppStore } from "../store";
 import { ActionRow } from "./action-row";
 import { AddressBox } from "./address-box";
 import { FirstRun } from "./first-run";
+import { ShareCoach } from "./share-coach";
 
 interface AddressDockProps {
   dockRef: RefObject<HTMLElement | null>;
@@ -37,11 +38,12 @@ export function AddressDock({
           <FirstRun onTryExample={onTryExample} />
         ) : null}
         <AddressBox selectedCell={selectedCell} invalidCode={invalidCode} />
+        <ShareCoach />
         <div
           data-testid="action-row"
           role="group"
           aria-label="Actions"
-          className="mt-2 grid grid-cols-4 gap-2 empty:hidden"
+          className="mt-2 grid grid-cols-4 gap-2 empty:hidden lg:grid-cols-2"
         >
           <ActionRow selectedCell={selectedCell} />
         </div>

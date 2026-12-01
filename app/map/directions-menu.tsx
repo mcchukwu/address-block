@@ -1,5 +1,6 @@
 import { Navigation } from "lucide-react";
 import { Button } from "@/ui/button";
+import { ActionButton } from "./action-button";
 import { ActionSheet, SHEET_ITEM } from "./action-sheet";
 import {
   DIRECTIONS_LABELS,
@@ -20,16 +21,11 @@ export function DirectionsMenu({ point }: DirectionsMenuProps) {
       title="Directions"
       description="Open this cell in a maps app."
       trigger={
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 w-full gap-2 px-0"
-          aria-label="Directions"
+        <ActionButton
+          icon={<Navigation aria-hidden="true" />}
+          label="Directions"
           data-testid="directions-action"
-        >
-          <Navigation aria-hidden="true" />
-        </Button>
+        />
       }
     >
       {(close) =>

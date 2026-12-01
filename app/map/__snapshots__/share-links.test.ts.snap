@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`share message > builds the email message 1`] = `
+{
+  "href": "mailto:?subject=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A&body=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A%20https%3A%2F%2Fwherehood.com%2Fdefault.jargon.ninja.patient",
+  "network": "email",
+  "text": "default.jargon.ninja.patient is my exact spot, a 3 m square. Tap to open it on the map:",
+  "url": "https://wherehood.com/default.jargon.ninja.patient",
+}
+`;
+
+exports[`share message > builds the sms message 1`] = `
+{
+  "href": "sms:?body=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A%20https%3A%2F%2Fwherehood.com%2Fdefault.jargon.ninja.patient",
+  "network": "sms",
+  "text": "default.jargon.ninja.patient is my exact spot, a 3 m square. Tap to open it on the map:",
+  "url": "https://wherehood.com/default.jargon.ninja.patient",
+}
+`;
+
+exports[`share message > builds the telegram message 1`] = `
+{
+  "href": "https://t.me/share/url?url=https%3A%2F%2Fwherehood.com%2Fdefault.jargon.ninja.patient&text=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A",
+  "network": "telegram",
+  "text": "default.jargon.ninja.patient is my exact spot, a 3 m square. Tap to open it on the map:",
+  "url": "https://wherehood.com/default.jargon.ninja.patient",
+}
+`;
+
+exports[`share message > builds the whatsapp message 1`] = `
+{
+  "href": "https://wa.me/?text=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A%20https%3A%2F%2Fwherehood.com%2Fdefault.jargon.ninja.patient",
+  "network": "whatsapp",
+  "text": "default.jargon.ninja.patient is my exact spot, a 3 m square. Tap to open it on the map:",
+  "url": "https://wherehood.com/default.jargon.ninja.patient",
+}
+`;
+
+exports[`share message > builds the x message 1`] = `
+{
+  "href": "https://x.com/intent/tweet?url=https%3A%2F%2Fwherehood.com%2Fdefault.jargon.ninja.patient&text=default.jargon.ninja.patient%20is%20my%20exact%20spot%2C%20a%203%20m%20square.%20Tap%20to%20open%20it%20on%20the%20map%3A",
+  "network": "x",
+  "text": "default.jargon.ninja.patient is my exact spot, a 3 m square. Tap to open it on the map:",
+  "url": "https://wherehood.com/default.jargon.ninja.patient",
+}
+`;

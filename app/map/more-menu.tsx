@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Copy, Ellipsis, Hash, MapPin, QrCode } from "lucide-react";
-import { Button } from "@/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/dialog";
+import { ActionButton } from "./action-button";
 import { ActionSheet, ActionSheetButton } from "./action-sheet";
 import { CellQrCode } from "./cell-qr-code";
 
@@ -35,17 +35,12 @@ export function MoreMenu({
         title="More actions"
         description="Copy, share or show this cell."
         trigger={
-          <Button
+          <ActionButton
             ref={triggerRef}
-            type="button"
-            variant="outline"
-            size="lg"
-            className="min-h-11 w-full gap-2 px-0"
-            aria-label="More actions"
+            icon={<Ellipsis aria-hidden="true" />}
+            label="More actions"
             data-testid="more-action"
-          >
-            <Ellipsis aria-hidden="true" />
-          </Button>
+          />
         }
       >
         {(close) => (

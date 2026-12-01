@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LocateFixed } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/ui/button";
 import {
   Dialog,
@@ -12,8 +13,11 @@ import {
 import {
   LOCATE_ACTION,
   LOCATE_COPY,
+  accuracyQuality,
+  accuracyText,
   permissionFor,
   positionFor,
+  type AccuracyQuality,
   type LocateState,
 } from "./locate";
 import { CONTROL_HOVER } from "./control-style";
@@ -21,12 +25,19 @@ import type { LatLng } from "./types";
 
 type ViewState = "idle" | "locating" | LocateState;
 
+const ACCURACY_TONE: Record<AccuracyQuality, string> = {
+  close: "text-success",
+  approximate: "text-warning",
+  wide: "text-destructive",
+};
+
 interface LocateControlProps {
   onLocated: (position: LatLng, accuracy: number) => void;
 }
 
 export function LocateControl({ onLocated }: LocateControlProps) {
   const [state, setState] = useState<ViewState>("idle");
+  const [accuracy, setAccuracy] = useState<number | null>(null);
 
   async function request(): Promise<void> {
     const geolocation = navigator.geolocation;
@@ -35,11 +46,13 @@ export function LocateControl({ onLocated }: LocateControlProps) {
       return;
     }
     setState("locating");
+    setAccuracy(null);
     const outcome = await positionFor((success, error, options) =>
       geolocation.getCurrentPosition(success, error, options),
     );
     if (outcome.kind === "position") {
       onLocated(outcome.position, outcome.accuracy);
+      setAccuracy(outcome.accuracy);
       setState("granted");
       return;
     }
@@ -70,6 +83,7 @@ export function LocateControl({ onLocated }: LocateControlProps) {
     } else if (state === "denied" || state === "timeout") {
       void begin();
     } else {
+      setAccuracy(null);
       setState("idle");
     }
   }
@@ -81,6 +95,9 @@ export function LocateControl({ onLocated }: LocateControlProps) {
       : state === "locating"
         ? "Finding your location."
         : LOCATE_COPY[state];
+  const accuracyNote =
+    state === "granted" && accuracy !== null ? accuracyText(accuracy) : null;
+  const quality = accuracy !== null ? accuracyQuality(accuracy) : null;
   const action =
     state === "idle" || state === "locating" ? null : LOCATE_ACTION[state];
 
@@ -101,6 +118,7 @@ export function LocateControl({ onLocated }: LocateControlProps) {
         open={open}
         onOpenChange={(next) => {
           if (!next) {
+            setAccuracy(null);
             setState("idle");
           }
         }}
@@ -111,6 +129,20 @@ export function LocateControl({ onLocated }: LocateControlProps) {
             <DialogDescription data-testid="locate-copy">
               {copy}
             </DialogDescription>
+            {quality && accuracyNote ? (
+              <p
+                data-testid="locate-accuracy"
+                data-quality={quality}
+                className={cn(
+                  "m-0 text-sm",
+                  ACCURACY_TONE[quality],
+                  quality === "wide" &&
+                    "rounded-md bg-destructive/10 px-2 py-1 ring-1 ring-destructive/30",
+                )}
+              >
+                {accuracyNote}
+              </p>
+            ) : null}
           </DialogHeader>
           {action ? (
             <DialogFooter>

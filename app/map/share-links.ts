@@ -22,6 +22,17 @@ export function canonicalAddressUrl(words: string): string {
   return cellAddressUrl(`https://${brand.domain}`, words);
 }
 
+const SHARE_SUFFIX =
+  "is my exact spot, a 3 m square. Tap to open it on the map:";
+
+export function shareText(words: string): string {
+  return `${words} ${SHARE_SUFFIX}`;
+}
+
+export function buildShareMessage(words: string, url: string): ShareMessage {
+  return { url, text: shareText(words) };
+}
+
 export function shareHref(network: ShareNetwork, message: ShareMessage): string {
   const text = encodeURIComponent(message.text);
   const url = encodeURIComponent(message.url);

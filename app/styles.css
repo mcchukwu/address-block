@@ -160,6 +160,11 @@
     animation: menu-line-bottom-close var(--motion-fast)
       var(--motion-ease-standard);
   }
+
+  .action-button:is(:hover, :focus-within) .action-tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
 }
 
 :root[data-motion="reduced"] *,

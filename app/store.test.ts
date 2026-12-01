@@ -43,6 +43,7 @@ function snapshot(state: {
   camera: unknown;
   saved: unknown;
   firstRun: unknown;
+  shareCoachSeen: unknown;
 }) {
   return {
     settings: state.settings,
@@ -50,6 +51,7 @@ function snapshot(state: {
     camera: state.camera,
     saved: state.saved,
     firstRun: state.firstRun,
+    shareCoachSeen: state.shareCoachSeen,
   };
 }
 
@@ -62,6 +64,8 @@ const defaults = {
     controls: {
       zoom: { visible: true, side: "right" },
       mapType: { visible: true, side: "right" },
+      locate: { visible: true, side: "right" },
+      checkSpot: { visible: true, side: "right" },
     },
     motion: "system",
   },
@@ -69,6 +73,7 @@ const defaults = {
   camera: null,
   saved: [],
   firstRun: true,
+  shareCoachSeen: false,
 };
 
 describe("app store", () => {
@@ -100,6 +105,33 @@ describe("app store", () => {
     const reloaded = await loadStore(Object.fromEntries(storage.values));
 
     expect(reloaded.useAppStore.getState().firstRun).toBe(false);
+  });
+
+  it("shows the share coach once and remembers it after dismissal", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    expect(useAppStore.getState().shareCoachOpen).toBe(false);
+    expect(useAppStore.getState().shareCoachSeen).toBe(false);
+
+    useAppStore.getState().showShareCoach();
+
+    expect(useAppStore.getState().shareCoachOpen).toBe(true);
+    expect(useAppStore.getState().shareCoachSeen).toBe(true);
+    expect(
+      JSON.parse(storage.values.get(STORE_KEY) ?? "{}").state.shareCoachSeen,
+    ).toBe(true);
+
+    useAppStore.getState().dismissShareCoach();
+    expect(useAppStore.getState().shareCoachOpen).toBe(false);
+
+    useAppStore.getState().showShareCoach();
+    expect(useAppStore.getState().shareCoachOpen).toBe(false);
+
+    vi.resetModules();
+    const reloaded = await loadStore(Object.fromEntries(storage.values));
+
+    expect(reloaded.useAppStore.getState().shareCoachSeen).toBe(true);
+    expect(reloaded.useAppStore.getState().shareCoachOpen).toBe(false);
   });
 
   it("does not show the story to a store that already has a selection", async () => {
@@ -144,6 +176,8 @@ describe("app store", () => {
         controls: {
           zoom: { visible: false, side: "left" },
           mapType: { visible: true, side: "right" },
+          locate: { visible: true, side: "right" },
+          checkSpot: { visible: true, side: "right" },
         },
         motion: "reduced",
       },
@@ -151,6 +185,7 @@ describe("app store", () => {
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
       saved: [],
       firstRun: false,
+      shareCoachSeen: false,
     });
     expect(snapshot(useAppStore.getState())).toEqual({
       settings: {
@@ -161,6 +196,8 @@ describe("app store", () => {
         controls: {
           zoom: { visible: false, side: "left" },
           mapType: { visible: true, side: "right" },
+          locate: { visible: true, side: "right" },
+          checkSpot: { visible: true, side: "right" },
         },
         motion: "reduced",
       },
@@ -168,7 +205,23 @@ describe("app store", () => {
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 18 },
       saved: [],
       firstRun: false,
+      shareCoachSeen: false,
     });
+  });
+
+  it("remembers the locate and check spot controls", async () => {
+    const { useAppStore, storage } = await loadStore();
+
+    useAppStore.getState().setControlVisible("locate", false);
+    useAppStore.getState().setControlVisible("checkSpot", false);
+
+    expect(useAppStore.getState().settings.controls.locate.visible).toBe(false);
+    expect(useAppStore.getState().settings.controls.checkSpot.visible).toBe(
+      false,
+    );
+    const saved = JSON.parse(storage.values.get(STORE_KEY) ?? "{}");
+    expect(saved.state.settings.controls.locate.visible).toBe(false);
+    expect(saved.state.settings.controls.checkSpot.visible).toBe(false);
   });
 
   it("keeps a stored theme and ignores accent customisation", async () => {
@@ -307,6 +360,8 @@ describe("app store", () => {
         controls: {
           zoom: { visible: false, side: "left" },
           mapType: { visible: true, side: "right" },
+          locate: { visible: true, side: "right" },
+          checkSpot: { visible: true, side: "right" },
         },
         motion: "full",
       },
@@ -314,6 +369,7 @@ describe("app store", () => {
       camera: { center: { lat: 6.5244, lng: 3.3792 }, zoom: 19 },
       saved: [],
       firstRun: false,
+      shareCoachSeen: false,
     });
   });
 

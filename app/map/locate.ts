@@ -45,6 +45,31 @@ export const LOCATE_ACTION: Record<LocateState, string> = {
   timeout: "Try again",
 };
 
+export function accuracyText(meters: number): string | null {
+  if (!Number.isFinite(meters) || meters <= 0) {
+    return null;
+  }
+  if (meters < 1000) {
+    return `Accurate to about ${Math.round(meters)} m.`;
+  }
+  return `Accurate to about ${(meters / 1000).toFixed(1)} km.`;
+}
+
+export type AccuracyQuality = "close" | "approximate" | "wide";
+
+export function accuracyQuality(meters: number): AccuracyQuality | null {
+  if (!Number.isFinite(meters) || meters <= 0) {
+    return null;
+  }
+  if (meters <= 50) {
+    return "close";
+  }
+  if (meters <= 250) {
+    return "approximate";
+  }
+  return "wide";
+}
+
 export async function permissionFor(
   geolocationAvailable: boolean,
   query: PermissionQuery | null,

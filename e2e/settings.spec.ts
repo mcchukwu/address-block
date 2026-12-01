@@ -408,6 +408,35 @@ test("map controls follow their visibility and side settings", async ({
   await expect(page.getByTestId("map-control-map-type")).toHaveCount(0);
 });
 
+test("locate and check spot follow their visibility settings", async ({
+  page,
+}) => {
+  await openSettingsMap(page);
+  const locate = page.getByTestId("map-control-locate");
+  const checkSpot = page.getByTestId("map-control-check-spot");
+  await expect(locate).toBeVisible();
+  await expect(checkSpot).toBeVisible();
+
+  await openPanel(page);
+  await expect(
+    page.getByText("Show locate control", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Show check spot", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("switch", { name: "Show locate control" }).click();
+  await expect(locate).toHaveCount(0);
+  await expect(checkSpot).toBeVisible();
+
+  await page.getByRole("switch", { name: "Show check spot" }).click();
+  await expect(checkSpot).toHaveCount(0);
+
+  await page.reload();
+  await openSettingsMap(page);
+  await expect(locate).toHaveCount(0);
+  await expect(checkSpot).toHaveCount(0);
+});
+
 test("motion applies at once and survives reload", async ({ page }) => {
   await openSettingsMap(page);
   const html = page.locator("html");
@@ -469,6 +498,8 @@ test("reset restores every default and keeps them after reload", async ({
   await chooseSetting(page, "Zoom control side", "Left");
   await page.getByRole("switch", { name: "Show map type control" }).click();
   await chooseSetting(page, "Map type control side", "Left");
+  await page.getByRole("switch", { name: "Show locate control" }).click();
+  await page.getByRole("switch", { name: "Show check spot" }).click();
   await chooseSetting(page, "Motion", "Reduced");
   await page
     .getByRole("group", { name: "Theme" })
@@ -499,6 +530,8 @@ test("reset restores every default and keeps them after reload", async ({
     .toBe("roadmap");
   await expect(page.getByTestId("map-control-zoom")).toBeVisible();
   await expect(page.getByTestId("map-control-map-type")).toBeVisible();
+  await expect(page.getByTestId("map-control-locate")).toBeVisible();
+  await expect(page.getByTestId("map-control-check-spot")).toBeVisible();
   await expect
     .poll(() => page.getByTestId("map-control-zoom").getAttribute("data-side"))
     .toBe("right");

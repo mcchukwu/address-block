@@ -1,5 +1,44 @@
 import { describe, expect, it, vi } from "vitest";
-import { permissionFor, positionFor, type PositionCallbacks } from "./locate";
+import {
+  accuracyQuality,
+  accuracyText,
+  permissionFor,
+  positionFor,
+  type PositionCallbacks,
+} from "./locate";
+
+describe("accuracy text", () => {
+  it("writes metres", () => {
+    expect(accuracyText(30)).toBe("Accurate to about 30 m.");
+  });
+
+  it("writes kilometres", () => {
+    expect(accuracyText(1500)).toBe("Accurate to about 1.5 km.");
+  });
+
+  it("stays quiet when the browser gives no accuracy", () => {
+    expect(accuracyText(0)).toBeNull();
+    expect(accuracyText(Number.NaN)).toBeNull();
+  });
+});
+
+describe("accuracy quality", () => {
+  it.each([
+    [30, "close"],
+    [50, "close"],
+    [51, "approximate"],
+    [250, "approximate"],
+    [251, "wide"],
+    [1500, "wide"],
+  ] as const)("classifies %i metres as %s", (meters, quality) => {
+    expect(accuracyQuality(meters)).toBe(quality);
+  });
+
+  it("has no quality when the browser gives no accuracy", () => {
+    expect(accuracyQuality(0)).toBeNull();
+    expect(accuracyQuality(Number.NaN)).toBeNull();
+  });
+});
 
 describe("locate permission", () => {
   it("reports unavailable when the browser has no geolocation", async () => {

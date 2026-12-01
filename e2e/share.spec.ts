@@ -65,8 +65,9 @@ test.describe("share and more", () => {
       expect(rel).toContain("noreferrer");
     }
 
-    const message = `${selected.words} ${selected.url}`;
-    const text = encodeURIComponent(selected.words);
+    const prompt = `${selected.words} is my exact spot, a 3 m square. Tap to open it on the map:`;
+    const message = `${prompt} ${selected.url}`;
+    const text = encodeURIComponent(prompt);
     const url = encodeURIComponent(selected.url);
     await expect(
       sheet.getByRole("link", { name: "WhatsApp" }),
@@ -89,6 +90,10 @@ test.describe("share and more", () => {
       "href",
       `sms:?body=${encodeURIComponent(message)}`,
     );
+
+    for (const link of await links.all()) {
+      expect(await link.getAttribute("href")).not.toMatch(/-?\d+\.\d{4,}/);
+    }
 
     await sheet.getByRole("button", { name: "Copy link" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -116,10 +121,69 @@ test.describe("share and more", () => {
     await expect
       .poll(() => page.evaluate(() => window.__shared?.url))
       .toBe(selected.url);
-    expect(await page.evaluate(() => window.__shared?.text)).toBe(
-      selected.words,
-    );
+    const prompt = `${selected.words} is my exact spot, a 3 m square. Tap to open it on the map:`;
+    expect(await page.evaluate(() => window.__shared)).toEqual({
+      text: prompt,
+      url: selected.url,
+    });
     await expect(page.getByTestId("action-sheet")).toHaveCount(0);
+  });
+
+  test("wide screens label the actions and narrow screens show icon tooltips", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openMap(page);
+    await selectCentre(page);
+
+    await expect(page.getByRole("button", { name: "Directions" })).toContainText(
+      "Directions",
+    );
+    await expect(page.getByRole("button", { name: "Share" })).toContainText(
+      "Share",
+    );
+    await expect(
+      page.getByRole("button", { name: "Save place" }),
+    ).toContainText("Save place");
+    await expect(
+      page.getByRole("button", { name: "More actions" }),
+    ).toContainText("More actions");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const share = page.getByRole("button", { name: "Share" });
+    await expect
+      .poll(async () => (await share.innerText()).trim())
+      .toBe("");
+    await share.hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Share");
+  });
+
+  test("the share coach appears after the first copy, dismisses and never returns", async ({
+    page,
+  }) => {
+    await openMap(page);
+    await selectCentre(page);
+
+    const coach = page.getByTestId("share-coach");
+    await expect(coach).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Copy address" }).click();
+    await expect(coach).toBeVisible();
+    await expect(coach).toContainText("Send these words with Share.");
+
+    await page.getByRole("button", { name: "Got it" }).click();
+    await expect(coach).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Copy address" }).click();
+    await expect(coach).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByTestId("map-host")).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => window.__gridLog?.grid !== null))
+      .toBe(true);
+    await page.getByRole("button", { name: "Copy address" }).click();
+    await expect(coach).toHaveCount(0);
   });
 
   test("the more menu copies the link, coordinates and short code", async ({

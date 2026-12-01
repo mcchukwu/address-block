@@ -19,6 +19,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
   const [fallback, setFallback] = useState(false);
   const fallbackRef = useRef<HTMLInputElement>(null);
   const dismissFirstRun = useAppStore((state) => state.dismissFirstRun);
+  const showShareCoach = useAppStore((state) => state.showShareCoach);
   const address = addressFor(selectedCell);
   const words = address?.words.join(".") ?? null;
   const resolveKey = address?.base32 ?? "empty";
@@ -55,6 +56,7 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
     dismissFirstRun();
     try {
       await navigator.clipboard.writeText(words);
+      showShareCoach();
       setFallback(false);
       setCopied(true);
       setNotice("Address copied.");
@@ -113,12 +115,6 @@ export function AddressBox({ selectedCell, invalidCode }: AddressBoxProps) {
               )}
             </Button>
           </div>
-          <p
-            data-testid="address-detail"
-            className="m-0 mt-1 text-sm leading-5 text-muted-foreground"
-          >
-            Exact spot, 3 m square
-          </p>
           {beyondMap ? (
             <p
               data-testid="address-range-note"

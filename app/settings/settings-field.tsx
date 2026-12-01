@@ -61,7 +61,7 @@ export function Row({
 
 export function Heading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="pt-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+    <h3 className="pt-1 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
       {children}
     </h3>
   );
