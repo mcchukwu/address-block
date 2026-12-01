@@ -13,7 +13,13 @@ const shellRevision =
   process.env.GITHUB_SHA ??
   String(Date.now());
 
+// The e2e dev server keeps its own cache so a developer's running dev server
+// cannot stall its first map visit.
+const cacheDir =
+  process.env.E2E_CACHE === "1" ? "node_modules/.vite-e2e" : undefined;
+
 export default defineConfig({
+  cacheDir,
   plugins: [
     reactRouter(),
     tailwindcss(),

@@ -1,4 +1,4 @@
-import { approximatePositionFromHeaders } from "./approximate-position";
+import { approximatePositionFromHeaders } from "./approximate-position.js";
 
 export function positionResponse(request: Request): Response {
   const position = approximatePositionFromHeaders(request.headers);

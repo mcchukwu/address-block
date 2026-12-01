@@ -1,14 +1,10 @@
 import type { MetaFunction } from "react-router";
-import { brand } from "../brand";
+import { HOME_DESCRIPTION, HOME_TITLE } from "../share/site-meta";
 import { LandingPage } from "../landing/landing-page";
 
 export const meta: MetaFunction = () => [
-  { title: `${brand.name}: four words for every 3 metres` },
-  {
-    name: "description",
-    content:
-      "Get four short words for your exact spot. Send the link and it opens the exact place. Free, no account, works offline.",
-  },
+  { title: HOME_TITLE },
+  { name: "description", content: HOME_DESCRIPTION },
 ];
 
 export default function LandingRoute() {

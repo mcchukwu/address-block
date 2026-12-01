@@ -1,5 +1,11 @@
 import { brand } from "../brand.js";
 import { decodeCellCode, encodeCellCode } from "../map/cell-url.js";
+import { addressImagePath } from "./og-image-path.js";
+import {
+  HOME_IMAGE_HEIGHT,
+  HOME_IMAGE_WIDTH,
+  homePreview,
+} from "./site-meta.js";
 
 export const CRAWLER_UA_SOURCE =
   ".*(bot|crawler|spider|slurp|facebookexternalhit|Embedly|embedly|Iframely|iframely|WhatsApp|whatsapp|Telegram|Discord|Slack|LinkedIn|Twitter|Pinterest|Skype|Google-InspectionTool).*";
@@ -10,13 +16,19 @@ export function isCrawler(userAgent: string): boolean {
   return CRAWLER_UA.test(userAgent);
 }
 
-interface LinkPreview {
-  words: string;
+interface PagePreview {
+  title: string;
+  heading: string;
+  description: string;
   canonicalUrl: string;
   imageUrl: string;
+  imageAlt: string;
+  body: string;
+  actionLabel: string;
+  actionUrl: string;
 }
 
-function linkPreviewFor(code: string): LinkPreview | null {
+function addressPreviewFor(code: string): PagePreview | null {
   if (code.length === 0 || code.includes("/")) {
     return null;
   }
@@ -26,10 +38,29 @@ function linkPreviewFor(code: string): LinkPreview | null {
   }
   const words = encodeCellCode(cell);
   const origin = `https://${brand.domain}`;
+  const canonicalUrl = new URL(`/${words}`, origin).href;
   return {
-    words,
-    canonicalUrl: new URL(`/${words}`, origin).href,
-    imageUrl: new URL("/og-image.png", origin).href,
+    title: `${words} · ${brand.name}`,
+    heading: words,
+    description: `${words}. ${brand.tagline}`,
+    canonicalUrl,
+    imageUrl: new URL(addressImagePath(words), origin).href,
+    imageAlt: `${brand.name} card`,
+    body: brand.tagline,
+    actionLabel: `Open in ${brand.name}`,
+    actionUrl: canonicalUrl,
+  };
+}
+
+function homePagePreview(): PagePreview {
+  const origin = `https://${brand.domain}`;
+  const preview = homePreview(origin);
+  return {
+    ...preview,
+    heading: preview.title,
+    body: brand.tagline,
+    actionLabel: "Open the map",
+    actionUrl: new URL("/map", origin).href,
   };
 }
 
@@ -40,54 +71,42 @@ function escapeHtml(value: string): string {
   );
 }
 
-function renderPreview(preview: LinkPreview): string {
-  const title = `${preview.words} · ${brand.name}`;
-  const description = `${preview.words}. ${brand.tagline}`;
-  const imageAlt = `${brand.name} card`;
+function renderPreview(preview: PagePreview): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(description)}" />
+<title>${escapeHtml(preview.title)}</title>
+<meta name="description" content="${escapeHtml(preview.description)}" />
 <link rel="canonical" href="${escapeHtml(preview.canonicalUrl)}" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="${escapeHtml(brand.name)}" />
-<meta property="og:title" content="${escapeHtml(preview.words)}" />
-<meta property="og:description" content="${escapeHtml(description)}" />
+<meta property="og:title" content="${escapeHtml(preview.heading)}" />
+<meta property="og:description" content="${escapeHtml(preview.description)}" />
 <meta property="og:url" content="${escapeHtml(preview.canonicalUrl)}" />
 <meta property="og:image" content="${escapeHtml(preview.imageUrl)}" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />
+<meta property="og:image:width" content="${HOME_IMAGE_WIDTH}" />
+<meta property="og:image:height" content="${HOME_IMAGE_HEIGHT}" />
+<meta property="og:image:alt" content="${escapeHtml(preview.imageAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="${escapeHtml(title)}" />
-<meta name="twitter:description" content="${escapeHtml(description)}" />
+<meta name="twitter:title" content="${escapeHtml(preview.title)}" />
+<meta name="twitter:description" content="${escapeHtml(preview.description)}" />
 <meta name="twitter:image" content="${escapeHtml(preview.imageUrl)}" />
-<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />
+<meta name="twitter:image:alt" content="${escapeHtml(preview.imageAlt)}" />
 </head>
 <body>
 <main>
-<h1>${escapeHtml(preview.words)}</h1>
-<p>${escapeHtml(brand.tagline)}</p>
-<p><a href="${escapeHtml(preview.canonicalUrl)}">Open in ${escapeHtml(brand.name)}</a></p>
+<h1>${escapeHtml(preview.heading)}</h1>
+<p>${escapeHtml(preview.body)}</p>
+<p><a href="${escapeHtml(preview.actionUrl)}">${escapeHtml(preview.actionLabel)}</a></p>
 </main>
 </body>
 </html>
 `;
 }
 
-export function previewOrApp(
-  request: Request,
-  appShell: () => Response,
-): Response {
-  const url = new URL(request.url);
-  const userAgent = request.headers.get("user-agent") ?? "";
-  const preview = linkPreviewFor(url.pathname.replace(/^\/+/, ""));
-  if (preview === null || !isCrawler(userAgent)) {
-    return appShell();
-  }
+function previewResponse(preview: PagePreview): Response {
   return new Response(renderPreview(preview), {
     status: 200,
     headers: {
@@ -96,4 +115,20 @@ export function previewOrApp(
       vary: "user-agent",
     },
   });
+}
+
+export function previewOrApp(
+  request: Request,
+  appShell: () => Response,
+): Response {
+  const url = new URL(request.url);
+  const userAgent = request.headers.get("user-agent") ?? "";
+  if (!isCrawler(userAgent)) {
+    return appShell();
+  }
+  if (url.pathname === "/") {
+    return previewResponse(homePagePreview());
+  }
+  const preview = addressPreviewFor(url.pathname.replace(/^\/+/, ""));
+  return preview === null ? appShell() : previewResponse(preview);
 }

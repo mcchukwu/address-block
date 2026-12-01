@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://wherehood.com/sitemap.xml

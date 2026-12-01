@@ -45,6 +45,8 @@ describe("guard", () => {
     expect(rulesFor("README.md", `# ${brandName}`)).toContain("brand-name");
     expect(rulesFor("spec/README.md", brandName)).toContain("brand-name");
     expect(rulesFor("app/map/a.tsx", brandName)).toEqual([]);
+    expect(rulesFor("public/robots.txt", brandName)).toEqual([]);
+    expect(rulesFor("public/sitemap.xml", brandName)).toEqual([]);
   });
 
   it("keeps vendored word audit data out of the legacy name scan", () => {

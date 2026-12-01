@@ -28,6 +28,9 @@ describe("link preview routing", () => {
     for (const path of ["/assets/map.js", "/og-image.png", "/favicon.ico"]) {
       expect(matcher.test(path), path).toBe(false);
     }
+    expect(matcher.test("/sitemap.xml")).toBe(false);
+    expect(matcher.test(`/og-image/${WORDS}.png`)).toBe(true);
+    expect(matcher.test("/robots.txt")).toBe(false);
     expect(typeof middleware).toBe("function");
   });
 
@@ -48,6 +51,22 @@ describe("link preview routing", () => {
     expect(browser.status).toBe(200);
     expect(browser.headers.get("x-middleware-next")).toBe("1");
     expect(await browser.text()).toBe("");
+  });
+
+  it("answers the image endpoint before the app shell", async () => {
+    const response = middleware(
+      new Request(`${ORIGIN}/og-image/${WORDS}.png`, {
+        headers: { "user-agent": BROWSER },
+      }),
+    );
+    const bytes = new Uint8Array(await response.arrayBuffer());
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("image/png");
+    expect(response.headers.get("cache-control")).toContain("immutable");
+    expect([...bytes.slice(0, 8)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
   });
 
   it("keeps the app shell rewrite for people", () => {

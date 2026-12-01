@@ -5,6 +5,7 @@ import {
   isCrawler,
   previewOrApp,
 } from "./link-preview";
+import { HOME_TITLE } from "./site-meta";
 
 const CRAWLERS = [
   "Twitterbot/1.0",
@@ -50,7 +51,7 @@ function expectTags(html: string, words: string): void {
   expect(html).toContain(`<meta property="og:url" content="${ORIGIN}/${words}" />`);
   expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/${words}" />`);
   expect(html).toContain(
-    `<meta property="og:image" content="${ORIGIN}/og-image.png" />`,
+    `<meta property="og:image" content="${ORIGIN}/og-image/${words}.png" />`,
   );
   expect(html).toContain('<meta property="og:image:width" content="1200" />');
   expect(html).toContain('<meta property="og:image:height" content="630" />');
@@ -61,7 +62,7 @@ function expectTags(html: string, words: string): void {
     `<meta name="twitter:title" content="${words} · ${brand.name}" />`,
   );
   expect(html).toContain(
-    `<meta name="twitter:image" content="${ORIGIN}/og-image.png" />`,
+    `<meta name="twitter:image" content="${ORIGIN}/og-image/${words}.png" />`,
   );
   expect(html).toContain(brand.tagline);
 }
@@ -134,8 +135,38 @@ describe("link preview middleware", () => {
     expect(await response.text()).toBe("app shell");
   });
 
-  it("leaves invalid, missing and non-address paths to the app", async () => {
-    for (const path of ["", "not-a-code", "one.two.three", "assets/map.js"]) {
+  it("writes the home card tags for a crawler", async () => {
+    const response = previewOrApp(requestFor(""), appShell);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(html).toContain(`<title>${HOME_TITLE}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${HOME_TITLE}" />`);
+    expect(html).toContain(
+      `<meta property="og:url" content="${ORIGIN}/" />`,
+    );
+    expect(html).toContain(
+      `<meta property="og:image" content="${ORIGIN}/og-image.png" />`,
+    );
+    expect(html).toContain('<meta property="og:image:width" content="1200" />');
+    expect(html).toContain('<meta property="og:image:height" content="630" />');
+    expect(html).toContain(
+      '<meta name="twitter:card" content="summary_large_image" />',
+    );
+    expect(html).toContain(
+      `<meta name="twitter:image" content="${ORIGIN}/og-image.png" />`,
+    );
+  });
+
+  it("leaves the home page to a browser", async () => {
+    const response = previewOrApp(requestFor("", BROWSER), appShell);
+
+    expect(await response.text()).toBe("app shell");
+  });
+
+  it("leaves invalid and non-address paths to the app", async () => {
+    for (const path of ["not-a-code", "one.two.three", "assets/map.js"]) {
       const response = previewOrApp(requestFor(path), appShell);
       expect(await response.text(), path).toBe("app shell");
     }
@@ -173,7 +204,7 @@ describe("link preview middleware", () => {
           "title: default.jargon.ninja.patient",
           "description: default.jargon.ninja.patient. Four words for every 3 m cell on Earth.",
           "url: https://wherehood.com/default.jargon.ninja.patient",
-          "image: https://wherehood.com/og-image.png",
+          "image: https://wherehood.com/og-image/default.jargon.ninja.patient.png",
           "image:width: 1200",
           "image:height: 630",
           "image:alt: Wherehood card",
