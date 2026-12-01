@@ -1,7 +1,8 @@
 import type { MapFailureKind } from "./types";
 
 const SDK_TIMEOUT_MS = 5_000;
-const READY_POLL_MS = 50;
+const SDK_SCRIPT = "data-address-block-maps";
+const SDK_URL = "https://maps.googleapis.com/maps/api/js";
 
 declare global {
   interface Window {
@@ -36,24 +37,48 @@ export function advancedMarkerElement():
   return advancedMarker;
 }
 
-function waitForSdk(): Promise<boolean> {
+function removeScript(): void {
+  for (const script of document.querySelectorAll(`script[${SDK_SCRIPT}]`)) {
+    script.remove();
+  }
+}
+
+/** Injects a fresh script so retry can request a script that failed before. */
+function loadScript(apiKey: string): Promise<MapFailureKind | null> {
+  removeScript();
   return new Promise((resolve) => {
-    const started = Date.now();
-    const timer = setInterval(() => {
-      if (hasSdk()) {
-        clearInterval(timer);
-        resolve(true);
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `${SDK_URL}?key=${encodeURIComponent(
+      apiKey,
+    )}&v=weekly&loading=async`;
+    script.setAttribute(SDK_SCRIPT, "");
+    let settled = false;
+    const finish = (failure: MapFailureKind | null) => {
+      if (settled) {
         return;
       }
-      if (Date.now() - started >= SDK_TIMEOUT_MS) {
-        clearInterval(timer);
-        resolve(false);
+      settled = true;
+      window.clearTimeout(timer);
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+      if (failure !== null) {
+        script.remove();
       }
-    }, READY_POLL_MS);
+      resolve(failure);
+    };
+    const onLoad = () => finish(hasSdk() ? null : "timeout");
+    const onError = () => finish("blocked");
+    const timer = window.setTimeout(() => finish("timeout"), SDK_TIMEOUT_MS);
+    script.addEventListener("load", onLoad);
+    script.addEventListener("error", onError);
+    document.head.append(script);
   });
 }
 
-/** Waits for the map route's script tag, then imports the maps library. */
+let sdkLoad: Promise<MapFailureKind | null> | null = null;
+
+/** Loads the Maps SDK on a map surface and reloads it after a failure. */
 export async function loadGoogleMaps(
   apiKey: string,
 ): Promise<MapFailureKind | null> {
@@ -63,8 +88,14 @@ export async function loadGoogleMaps(
   if (!apiKey) {
     return "missing-key";
   }
-  if (!(await waitForSdk())) {
-    return "timeout";
+  if (sdkLoad === null) {
+    sdkLoad = loadScript(apiKey).then((failure) =>
+      failure === null ? importMaps() : failure,
+    );
   }
-  return importMaps();
+  const failure = await sdkLoad;
+  if (failure !== null) {
+    sdkLoad = null;
+  }
+  return failure;
 }

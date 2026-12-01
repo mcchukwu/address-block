@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import "./styles.css";
 import { brand } from "./brand";
+import { serviceWorkerInitScript } from "./service-worker";
 import { SettingsEffects } from "./settings/settings-effects";
 import { themeInitScript } from "./theme";
 
@@ -25,7 +26,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="theme-color" content="rgb(11, 31, 20)" />
         <script>{themeInitScript}</script>
+        <script>{serviceWorkerInitScript}</script>
         <Meta />
         <Links />
       </head>

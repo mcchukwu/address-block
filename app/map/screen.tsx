@@ -73,7 +73,7 @@ function MapCanvas({
   const controls = useAppStore((state) => state.settings.controls);
   const motion = useAppStore((state) => state.settings.motion);
   const systemReducedMotion = useReducedMotionPreference();
-  const { adapter, failure } = useGoogleMap({
+  const { adapter, failure, retry } = useGoogleMap({
     hostRef,
     camera: startView.camera,
     mapId: mapsMapIdFor(theme),
@@ -151,7 +151,7 @@ function MapCanvas({
         {pulse ? (
           <SelectionPulse key={pulse.key} x={pulse.x} y={pulse.y} />
         ) : null}
-        <MapStatus ready={adapter !== null} failure={failure} />
+        <MapStatus ready={adapter !== null} failure={failure} onRetry={retry} />
         {adapter && !failure ? (
           <MapControls
             controls={controls}

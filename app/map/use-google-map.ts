@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { mapsApiKey, type MapColorTheme } from "../config";
 import type { AppCamera } from "../store-schema";
 import { GoogleMapAdapter } from "./google-adapter";
@@ -18,9 +24,11 @@ interface UseGoogleMapInput {
 export function useGoogleMap(input: UseGoogleMapInput): {
   adapter: GoogleMapAdapter | null;
   failure: MapFailureKind | null;
+  retry: () => void;
 } {
   const [adapter, setAdapter] = useState<GoogleMapAdapter | null>(null);
   const [failure, setFailure] = useState<MapFailureKind | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const inputRef = useRef(input);
   inputRef.current = input;
   const cameraRef = useRef<AppCamera>(input.camera);
@@ -78,7 +86,7 @@ export function useGoogleMap(input: UseGoogleMapInput): {
       setAdapter(null);
       setFailure(null);
     };
-  }, [input.hostRef, input.mapId, input.mapTheme]);
+  }, [attempt, input.hostRef, input.mapId, input.mapTheme]);
 
   useEffect(() => {
     if (!adapter) {
@@ -89,5 +97,11 @@ export function useGoogleMap(input: UseGoogleMapInput): {
     adapter.setGridStrength(input.gridStrength);
   }, [adapter, input.mapType, input.gridVisible, input.gridStrength]);
 
-  return { adapter, failure };
+  const retry = useCallback(() => {
+    setAdapter(null);
+    setFailure(null);
+    setAttempt((value) => value + 1);
+  }, []);
+
+  return { adapter, failure, retry };
 }

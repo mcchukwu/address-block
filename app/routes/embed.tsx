@@ -5,7 +5,6 @@ import {
   pickerMessageFor,
 } from "../embed/picker-message";
 import { MapScreen } from "../map/screen";
-import { MapsScript } from "../map/maps-script";
 import { useAppStore } from "../store";
 
 export default function EmbedRoute() {
@@ -20,10 +19,5 @@ export default function EmbedRoute() {
     window.parent.postMessage(pickerMessageFor(selectedCell), origin);
   }, [origin, selectedCell]);
 
-  return (
-    <>
-      <MapsScript />
-      <MapScreen embedded />
-    </>
-  );
+  return <MapScreen embedded />;
 }

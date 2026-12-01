@@ -124,6 +124,14 @@
       element: element,
     });
 
+    if (window.__mapsQuota) {
+      setTimeout(function () {
+        if (window.gm_authFailure) {
+          window.gm_authFailure();
+        }
+      }, 0);
+    }
+
     function fire(event, payload) {
       (listeners[event] || []).forEach(function (handler) {
         handler(payload);
