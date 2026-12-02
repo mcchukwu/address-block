@@ -7,12 +7,12 @@
     <loc>https://wherehood.com/map</loc>
   </url>
   <url>
-    <loc>https://wherehood.com/embed</loc>
-  </url>
-  <url>
     <loc>https://wherehood.com/privacy</loc>
   </url>
   <url>
     <loc>https://wherehood.com/terms</loc>
+  </url>
+  <url>
+    <loc>https://wherehood.com/developers</loc>
   </url>
 </urlset>

@@ -18,7 +18,7 @@ const FOCUS =
   "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 const FOOTER_LINK =
-  "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
+  "inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline";
 
 function SiteHeader() {
   return (
@@ -64,6 +64,9 @@ function SiteFooter() {
         </Link>
         <Link to={TERMS_PATH} className={FOOTER_LINK}>
           Terms
+        </Link>
+        <Link to="/developers" className={FOOTER_LINK}>
+          Developers
         </Link>
         <a
           href={STATUS_URL}

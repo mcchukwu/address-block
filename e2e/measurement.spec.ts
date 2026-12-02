@@ -7,6 +7,7 @@ import { SAMPLE_ADDRESS } from "../app/sample-address";
 import {
   openMap,
   stubGoogleMaps,
+  stubPosition,
   waitForLandingHydration,
 } from "./support";
 
@@ -155,7 +156,7 @@ test.describe("measurement", () => {
     expect(count(events, "copied", "link")).toBe(1);
   });
 
-  test("example_tried, dev_interest and embed_used fire once per action", async ({
+  test("example_tried and dev_interest fire once per action", async ({
     page,
   }) => {
     await captureEvents(page);
@@ -178,13 +179,21 @@ test.describe("measurement", () => {
     const popup = await popupPromise;
     await popup.close();
 
-    await page.getByRole("link", { name: "Embed the picker" }).click();
-    await expect(page.getByTestId("map-host")).toBeVisible();
-
     const events = await captured(page);
     expect(count(events, "example_tried", "landing")).toBe(1);
     expect(count(events, "dev_interest", "landing")).toBe(1);
-    expect(count(events, "embed_used", "embed")).toBe(1);
+  });
+
+  test("embed_used fires once when the embed route loads", async ({ page }) => {
+    await captureEvents(page);
+    await stubGoogleMaps(page);
+    await stubPosition(page, null);
+    await page.goto("/embed");
+    await expect(page.getByTestId("map-host")).toBeVisible();
+
+    await expect
+      .poll(async () => count(await captured(page), "embed_used", "embed"))
+      .toBe(1);
   });
 
   test("shared fires once per share action", async ({ page }) => {

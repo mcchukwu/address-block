@@ -1,0 +1,22 @@
+.developers-cell-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--border) 28%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--border) 28%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in oklch, var(--accent) 10%, transparent),
+      transparent 68%
+    );
+  background-size:
+    calc(100% / var(--cell-columns, 12)) calc(100% / var(--cell-rows, 8)),
+    calc(100% / var(--cell-columns, 12)) calc(100% / var(--cell-rows, 8)),
+    100% 100%;
+}

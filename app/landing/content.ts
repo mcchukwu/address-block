@@ -35,8 +35,8 @@ export const PROOF_POINTS = [
     detail: "TypeScript, Go and Dart share one frozen spec and vectors.",
   },
   {
-    label: "Embed anywhere.",
-    detail: "Embed the picker or use the open packages.",
+    label: "Self-host the picker.",
+    detail: "Deploy the open app, or use the packages.",
   },
 ] as const;
 

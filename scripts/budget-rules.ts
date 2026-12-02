@@ -7,9 +7,10 @@ export interface Budget {
 // that needs more JavaScript raises the number in the same change. The trust
 // pages and their footer links measured 248.5 kB total when they were added.
 // The Vercel Analytics client measured 150.5 kB initial and 251.3 kB total.
+// The developers page and its interactive cell explorer brought it to 257.4 kB.
 export const JAVASCRIPT_BUDGET: Budget = {
   initialBytes: 151_000,
-  totalBytes: 252_000,
+  totalBytes: 260_000,
 };
 
 // The prerendered landing page is the entry chunk for most visitors. It is

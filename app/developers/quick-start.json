@@ -1,0 +1,3 @@
+{
+  "source": "import { cellIdFor, encodeCellAddress } from \"address-block\";\n\nconst cell = cellIdFor({ lat: 9.05785, lng: 7.49508 });\nconst { words, base32 } = encodeCellAddress(cell);\n\nconsole.log(words.join(\" \"), base32);\n"
+}

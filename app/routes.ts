@@ -6,6 +6,7 @@ const design = import.meta.env.DEV
 
 export default [
   ...design,
+  route("/developers", "routes/developers.tsx"),
   route("/embed", "routes/embed.tsx"),
   route("/privacy", "routes/privacy.tsx"),
   route("/terms", "routes/terms.tsx"),

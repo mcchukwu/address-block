@@ -17,6 +17,7 @@ export type MeasurementEvent = (typeof MEASUREMENT_EVENTS)[number];
 
 export const MEASUREMENT_SURFACES = [
   "landing",
+  "developers",
   "map",
   "embed",
   "search",

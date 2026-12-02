@@ -111,12 +111,12 @@ export function LandingPage() {
             For builders
           </h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
-            An address field that works where there are no addresses. Embed the
-            picker or use the open packages. Tell us what you need.
+            An address field that works where there are no addresses. Self-host
+            the picker or use the open packages. Tell us what you need.
           </p>
           <div className="mt-6 flex flex-col gap-3 text-sm font-medium sm:flex-row sm:gap-6">
-            <Link to="/embed" className={LINK}>
-              Embed the picker
+            <Link to="/developers" className={LINK}>
+              Developer guide
             </Link>
             <a
               href={CONTACT_URL}
