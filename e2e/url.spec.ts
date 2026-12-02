@@ -132,33 +132,6 @@ test("mixed case dotted words canonicalise", async ({ page }) => {
     .toBe(selected.url);
 });
 
-test("an invalid code shows a panel error and leaves the map usable", async ({
-  page,
-}) => {
-  await openMap(page);
-  await page.goto("/not-a-code");
-  await waitForMap(page);
-  await expect(page.getByTestId("address-panel")).toContainText(
-    "That cell address is not valid.",
-  );
-  expect(await page.evaluate(() => window.__gridLog.selected)).toBeNull();
-  expect(pathname(page)).toBe("not-a-code");
-
-  const point = await page.evaluate(() => window.__map.getCenter());
-  if (!point) throw new Error("no map center");
-  const expected = encodeCellAddress(cellIdFor(point));
-  await page.evaluate((next) => {
-    window.__map.clickAt(next.lat, next.lng);
-  }, point);
-  await expect
-    .poll(() => page.evaluate(() => window.__gridLog.selected !== null))
-    .toBe(true);
-  await expect(page.getByTestId("cell-address")).toHaveText(
-    expected.words.join("."),
-  );
-  expect(pathname(page)).toBe(expected.words.join("."));
-});
-
 test("a normal agent receives the app shell for a word URL", async ({
   request,
 }) => {

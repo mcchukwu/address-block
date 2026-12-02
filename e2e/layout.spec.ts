@@ -757,23 +757,4 @@ test.describe("layout", () => {
     }
   });
 
-  test("an invalid code shows a one line hint", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 900 });
-    await openMap(page);
-    await page.goto("/not-a-code");
-
-    const hint = page.getByTestId("address-hint");
-    await expect(hint).toHaveText("That cell address is not valid.");
-    const lineHeight = await hint.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return {
-        height: element.getBoundingClientRect().height,
-        line: Number.parseFloat(style.lineHeight),
-      };
-    });
-    expect(lineHeight.height).toBeLessThanOrEqual(lineHeight.line + 1);
-    await expect(
-      page.getByRole("button", { name: "Copy address" }),
-    ).toHaveCount(0);
-  });
 });

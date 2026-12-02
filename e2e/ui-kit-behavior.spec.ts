@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openDesign, stubGoogleMaps } from "./support";
+import { openDesign } from "./support";
 
 async function durations(locator: Locator): Promise<string[]> {
   return locator.evaluate((element) => {
@@ -209,12 +209,11 @@ test("reduced motion removes transitions and the presence animation", async ({
   ).toBe(0);
 });
 
-test("the design route is absent from the production build", async ({
+test("the design route falls through to the 404 page in production", async ({
   page,
 }) => {
-  await stubGoogleMaps(page);
   await page.goto("http://127.0.0.1:4273/design");
-  await expect(page.getByTestId("map-host")).toBeVisible();
+  await expect(page.getByTestId("not-found")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: "UI kit" }),
   ).toHaveCount(0);

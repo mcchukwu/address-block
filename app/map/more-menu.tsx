@@ -1,16 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
-import {
-  Activity,
-  Copy,
-  Ellipsis,
-  FileText,
-  Flag,
-  Hash,
-  MapPin,
-  QrCode,
-  Shield,
-} from "lucide-react";
+import { Copy, Ellipsis, Hash, MapPin, QrCode } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,12 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/dialog";
-import {
-  PRIVACY_PATH,
-  REPORT_ADDRESS_URL,
-  STATUS_URL,
-  TERMS_PATH,
-} from "../site-links";
 import { ActionButton } from "./action-button";
 import { ActionSheet, ActionSheetButton } from "./action-sheet";
 import { CellQrCode } from "./cell-qr-code";
@@ -101,35 +84,6 @@ export function MoreMenu({
             >
               <QrCode aria-hidden="true" />
               QR code
-            </ActionSheetButton>
-            <ActionSheetButton asChild data-testid="more-privacy">
-              <Link to={PRIVACY_PATH} onClick={close}>
-                <Shield aria-hidden="true" />
-                Privacy
-              </Link>
-            </ActionSheetButton>
-            <ActionSheetButton asChild data-testid="more-terms">
-              <Link to={TERMS_PATH} onClick={close}>
-                <FileText aria-hidden="true" />
-                Terms
-              </Link>
-            </ActionSheetButton>
-            <ActionSheetButton asChild data-testid="more-status">
-              <a
-                href={STATUS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={close}
-              >
-                <Activity aria-hidden="true" />
-                Status
-              </a>
-            </ActionSheetButton>
-            <ActionSheetButton asChild data-testid="more-report">
-              <a href={REPORT_ADDRESS_URL} onClick={close}>
-                <Flag aria-hidden="true" />
-                Report an address
-              </a>
             </ActionSheetButton>
           </>
         )}

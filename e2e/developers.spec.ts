@@ -17,6 +17,7 @@ import {
   expectNoAxeViolations,
   expectNoHorizontalScroll,
   expectTouchTargets,
+  settleAnimations,
   stubGoogleMaps,
   stubPosition,
   useSystemTheme,
@@ -312,9 +313,13 @@ test("the developers page is axe clean in both themes", async ({ page }) => {
 
   await page.emulateMedia({ colorScheme: "light" });
   await openDevelopers(page);
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await settleAnimations(page.getByTestId("developers"));
   await expectNoAxeViolations(page);
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await settleAnimations(page.getByTestId("developers"));
   await expectNoAxeViolations(page);
 });
 

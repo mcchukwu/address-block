@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { track } from "../measurement/measurement";
 import { SAMPLE_ADDRESS } from "../sample-address";
@@ -20,14 +20,14 @@ const PRIMARY = `inline-flex min-h-12 items-center justify-center rounded-lg bor
 const SECONDARY = `inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-background px-5 text-base font-medium transition-colors hover:bg-muted ${FOCUS}`;
 
 export function LandingPage() {
-  const [returning, setReturning] = useState(false);
   const reported = useRef(false);
 
   useEffect(() => {
-    const isReturning = isReturningVisitor(useAppStore.getState());
-    setReturning(isReturning);
-    if (isReturning && !reported.current) {
-      reported.current = true;
+    if (reported.current) {
+      return;
+    }
+    reported.current = true;
+    if (isReturningVisitor(useAppStore.getState())) {
       track("returned", "landing");
     }
   }, []);
@@ -48,7 +48,7 @@ export function LandingPage() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link to="/map" className={PRIMARY}>
-              {returning ? "Continue" : "Find my four words"}
+              Find my four words
             </Link>
             <Link
               to={`/${SAMPLE_ADDRESS}`}

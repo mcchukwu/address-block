@@ -12,4 +12,5 @@ export default [
   route("/terms", "routes/terms.tsx"),
   route("/", "routes/landing.tsx"),
   route("/:code", "routes/map.tsx"),
+  route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
