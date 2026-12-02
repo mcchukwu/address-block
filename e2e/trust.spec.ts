@@ -53,28 +53,49 @@ test("the footer links the trust pages, status and report address", async ({
   ).toHaveAttribute("href", REPORT_ADDRESS_URL);
 });
 
-test("the more menu links the trust pages, status and report address", async ({
+test("the navigation footer links the trust pages, status and report address", async ({
   page,
 }) => {
   await openMap(page);
-  await page.getByRole("button", { name: "More actions" }).click();
-  const sheet = page.getByTestId("action-sheet");
+  await page.getByTestId("nav-trigger").click();
+  const navigation = page.getByTestId("navigation");
+  await expect(navigation).toBeVisible();
+  const footer = page.getByTestId("nav-footer");
 
-  await expect(sheet.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+  await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute(
     "href",
     "/privacy",
   );
-  await expect(sheet.getByRole("link", { name: "Terms" })).toHaveAttribute(
+  await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute(
     "href",
     "/terms",
   );
-  await expect(sheet.getByRole("link", { name: "Status" })).toHaveAttribute(
+  await expect(footer.getByRole("link", { name: "Status" })).toHaveAttribute(
     "href",
     STATUS_URL,
   );
   await expect(
-    sheet.getByRole("link", { name: "Report an address" }),
+    footer.getByRole("link", { name: "Report an address" }),
   ).toHaveAttribute("href", REPORT_ADDRESS_URL);
+
+  await expectNoAxeViolations(page);
+});
+
+test("the more menu keeps only cell actions", async ({ page }) => {
+  await openMap(page);
+  await page.getByRole("button", { name: "More actions" }).click();
+  const sheet = page.getByTestId("action-sheet");
+
+  await expect(sheet.getByTestId("more-copy-link")).toBeVisible();
+  await expect(sheet.getByTestId("more-copy-coordinates")).toBeVisible();
+  await expect(sheet.getByTestId("more-copy-short-code")).toBeVisible();
+  await expect(sheet.getByTestId("more-qr")).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Privacy" })).toHaveCount(0);
+  await expect(sheet.getByRole("link", { name: "Terms" })).toHaveCount(0);
+  await expect(sheet.getByRole("link", { name: "Status" })).toHaveCount(0);
+  await expect(
+    sheet.getByRole("link", { name: "Report an address" }),
+  ).toHaveCount(0);
 
   await expectNoAxeViolations(page);
 });

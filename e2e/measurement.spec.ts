@@ -114,7 +114,9 @@ test.describe("measurement", () => {
     });
     await stubGoogleMaps(page);
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Continue" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Find my four words" }),
+    ).toBeVisible();
 
     await page.getByRole("link", { name: "Open the map" }).click();
     await expect

@@ -1,9 +1,16 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router";
 import { Bookmark, Map as MapIcon, Settings } from "lucide-react";
 import { brand } from "../brand";
 import { BrandMark } from "../brand-mark";
 import { SavedList } from "../saved/saved-list";
 import { SettingsBody } from "../settings/settings-body";
+import {
+  PRIVACY_PATH,
+  REPORT_ADDRESS_URL,
+  STATUS_URL,
+  TERMS_PATH,
+} from "../site-links";
 import { Button } from "@/ui/button";
 import {
   Dialog,
@@ -16,6 +23,9 @@ import { CONTROL_HOVER } from "./control-style";
 import { MenuGlyph } from "./menu-glyph";
 import { NavCard } from "./nav-card";
 import { Surface } from "./surface";
+
+const FOOTER_LINK =
+  "inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function NavigationControl() {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -119,9 +129,46 @@ export function NavigationControl() {
               </div>
             </nav>
 
-            <p className="mt-auto pt-6 text-xs text-muted-foreground sm:pt-10">
-              © {new Date().getFullYear()} {brand.name}
-            </p>
+            <footer
+              data-testid="nav-footer"
+              className="mt-auto flex flex-col gap-2 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:pt-10"
+            >
+              <nav aria-label="Footer" className="flex flex-wrap gap-x-4">
+                <Link
+                  to={PRIVACY_PATH}
+                  className={FOOTER_LINK}
+                  onClick={() => setNavOpen(false)}
+                >
+                  Privacy
+                </Link>
+                <Link
+                  to={TERMS_PATH}
+                  className={FOOTER_LINK}
+                  onClick={() => setNavOpen(false)}
+                >
+                  Terms
+                </Link>
+                <a
+                  href={STATUS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={FOOTER_LINK}
+                  onClick={() => setNavOpen(false)}
+                >
+                  Status
+                </a>
+                <a
+                  href={REPORT_ADDRESS_URL}
+                  className={FOOTER_LINK}
+                  onClick={() => setNavOpen(false)}
+                >
+                  Report an address
+                </a>
+              </nav>
+              <p className="m-0" suppressHydrationWarning>
+                © {new Date().getFullYear()} {brand.name}
+              </p>
+            </footer>
           </div>
         </DialogContent>
       </Dialog>

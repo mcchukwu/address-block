@@ -91,7 +91,7 @@ test("the secondary action opens the sample address", async ({ page }) => {
   await expect(page.getByTestId("cell-address")).toHaveText(SAMPLE);
 });
 
-test("a visitor with stored state sees Continue", async ({ page }) => {
+test("a returning visitor sees the same primary action", async ({ page }) => {
   await page.addInitScript((key) => {
     localStorage.setItem(
       key,
@@ -112,9 +112,10 @@ test("a visitor with stored state sees Continue", async ({ page }) => {
   await stubGoogleMaps(page);
   await page.goto("/");
 
-  const primary = page.getByRole("link", { name: "Continue" });
+  const primary = page.getByRole("link", { name: "Find my four words" });
   await expect(primary).toBeVisible();
   await expect(primary).toHaveAttribute("href", "/map");
+  await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
   await primary.click();
   await expect(page.getByTestId("map-host")).toBeVisible();
 });

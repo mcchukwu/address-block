@@ -66,7 +66,9 @@ export default defineConfig({
           { url: "index.html", revision: shellRevision },
           { url: "__spa-fallback.html", revision: shellRevision },
         ],
-        navigateFallback: "index.html",
+        // A shared address needs the empty shell, not the prerendered landing
+        // page for "/".
+        navigateFallback: "__spa-fallback.html",
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

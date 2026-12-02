@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellIdFor } from "../spec/grid-2";
+import { stubGoogleMaps } from "./support";
 
 const PRODUCTION = "http://127.0.0.1:4273";
 const WORDS = encodeCellAddress(cellIdFor({ lat: 6.6, lng: 3.5 })).words.join(
@@ -69,6 +70,20 @@ test.describe("offline", () => {
     ).toEqual([]);
   });
 
+  test("a shared address opened under the worker renders only the map", async ({
+    page,
+  }) => {
+    await stubGoogleMaps(page);
+    await page.goto(`${PRODUCTION}/`);
+    await waitForControl(page);
+
+    const response = await page.goto(`${PRODUCTION}/${WORDS}`);
+    expect(response?.fromServiceWorker()).toBe(true);
+    await expect(page.getByTestId("map-host")).toBeVisible();
+    await expect(page.getByTestId("cell-address")).toHaveText(WORDS);
+    await expect(page.getByTestId("landing")).toHaveCount(0);
+  });
+
   test("offline reload opens the shell and decodes an address URL", async ({
     page,
     context,
@@ -81,6 +96,7 @@ test.describe("offline", () => {
     await page.reload();
 
     await expect(page.getByTestId("cell-address")).toHaveText(WORDS);
+    await expect(page.getByTestId("landing")).toHaveCount(0);
     await expect(page.getByTestId("address-hint")).toHaveCount(0);
     await page.getByTestId("copy-address").click();
     await expect(page.getByTestId("copy-status")).toHaveText(

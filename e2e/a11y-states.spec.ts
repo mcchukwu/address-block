@@ -211,12 +211,9 @@ test.describe("axe on app states", () => {
     await expect(qr).toBeHidden();
   });
 
-  test("invalid address and map failure", async ({ page }) => {
-    await openMap(page);
+  test("404 page and map failure", async ({ page }) => {
     await page.goto("/not-a-valid-address-code");
-    await expect(page.getByTestId("address-hint")).toHaveText(
-      "That cell address is not valid.",
-    );
+    await expect(page.getByTestId("not-found")).toBeVisible();
     await expectNoAxeViolations(page);
 
     await page.route("https://maps.googleapis.com/**", (route) =>
