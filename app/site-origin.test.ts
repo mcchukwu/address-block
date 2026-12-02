@@ -6,9 +6,9 @@ const FALLBACK = `https://${brand.domain}`;
 
 describe("site origin", () => {
   it("falls back to the canonical domain when unset", () => {
-    expect(siteOrigin(undefined)).toBe(FALLBACK);
-    expect(siteOrigin("")).toBe(FALLBACK);
-    expect(siteOrigin("   ")).toBe(FALLBACK);
+    expect(siteOrigin(brand.domain, undefined)).toBe(FALLBACK);
+    expect(siteOrigin(brand.domain, "")).toBe(FALLBACK);
+    expect(siteOrigin(brand.domain, "   ")).toBe(FALLBACK);
   });
 
   it.each([
@@ -16,11 +16,11 @@ describe("site origin", () => {
     "https://preview.example",
     "http://localhost:5173",
   ])("accepts %s", (value) => {
-    expect(siteOrigin(value)).toBe(value);
+    expect(siteOrigin(brand.domain, value)).toBe(value);
   });
 
   it("strips a trailing slash", () => {
-    expect(siteOrigin("https://wherehood.com/")).toBe("https://wherehood.com");
+    expect(siteOrigin(brand.domain, "https://wherehood.com/")).toBe("https://wherehood.com");
   });
 
   it.each([
@@ -31,6 +31,6 @@ describe("site origin", () => {
     "wherehood.com",
     "javascript:alert(1)",
   ])("falls back for %s", (value) => {
-    expect(siteOrigin(value)).toBe(FALLBACK);
+    expect(siteOrigin(brand.domain, value)).toBe(FALLBACK);
   });
 });

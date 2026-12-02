@@ -1,5 +1,6 @@
 import { encodeCellAddress, formatBase32 } from "#spec/address";
 import type { CellId } from "#spec/grid";
+import { brand } from "../brand";
 import { siteOrigin } from "../site-origin";
 import type { LatLng } from "./types";
 
@@ -19,7 +20,10 @@ export function cellAddressUrl(origin: string, words: string): string {
 }
 
 export function canonicalAddressUrl(words: string): string {
-  return cellAddressUrl(siteOrigin(import.meta.env.VITE_SITE_ORIGIN), words);
+  return cellAddressUrl(
+    siteOrigin(brand.domain, import.meta.env.VITE_SITE_ORIGIN),
+    words,
+  );
 }
 
 const SHARE_SUFFIX =

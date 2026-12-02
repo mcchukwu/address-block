@@ -125,7 +125,7 @@ export function previewOrApp(
   if (!isCrawler(userAgent)) {
     return appShell();
   }
-  const origin = siteOrigin(process.env.VITE_SITE_ORIGIN);
+  const origin = siteOrigin(brand.domain, process.env.VITE_SITE_ORIGIN);
   if (url.pathname === "/") {
     return previewResponse(homePagePreview(origin));
   }

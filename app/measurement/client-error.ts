@@ -1,4 +1,4 @@
-import { logClientError } from "../error-reporter";
+import { logClientError } from "../error-reporter.js";
 
 export const CLIENT_ERROR_MAX_BYTES = 2_048;
 const CLIENT_ERROR_MESSAGE_MAX_LENGTH = 160;
