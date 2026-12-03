@@ -81,6 +81,29 @@ test("the navigation footer links the trust pages, status and report address", a
   await expectNoAxeViolations(page);
 });
 
+test("the navigation footer stacks links above the copyright on mobile and puts the copyright left on desktop", async ({
+  page,
+}) => {
+  await openMap(page);
+  await page.getByTestId("nav-trigger").click();
+
+  const footer = page.getByTestId("nav-footer");
+  const nav = footer.getByRole("navigation", { name: "Footer" });
+  const copyright = footer.locator("p");
+  const navBox = await nav.boundingBox();
+  const copyrightBox = await copyright.boundingBox();
+
+  if (navBox === null || copyrightBox === null) {
+    throw new Error("footer element has no box");
+  }
+
+  if ((page.viewportSize()?.width ?? 0) >= 640) {
+    expect(copyrightBox.x).toBeLessThan(navBox.x);
+  } else {
+    expect(navBox.y).toBeLessThan(copyrightBox.y);
+  }
+});
+
 test("the more menu keeps only cell actions", async ({ page }) => {
   await openMap(page);
   await page.getByRole("button", { name: "More actions" }).click();

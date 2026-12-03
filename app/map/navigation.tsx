@@ -131,9 +131,12 @@ export function NavigationControl() {
 
             <footer
               data-testid="nav-footer"
-              className="mt-auto flex flex-col gap-2 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:pt-10"
+              className="mt-auto flex flex-col gap-2 pt-6 text-xs text-muted-foreground sm:flex-row-reverse sm:items-center sm:justify-between sm:pt-10"
             >
-              <nav aria-label="Footer" className="flex flex-wrap gap-x-4">
+              <nav
+                aria-label="Footer"
+                className="flex flex-wrap gap-x-4 sm:justify-end"
+              >
                 <Link
                   to={PRIVACY_PATH}
                   className={FOOTER_LINK}

@@ -50,7 +50,7 @@ test.describe("site frame", () => {
       await page.setViewportSize({ width, height });
 
       const frames = [];
-      for (const path of ["/", "/privacy", "/terms"]) {
+      for (const path of ["/", "/status", "/privacy", "/terms"]) {
         frames.push(await frameAt(page, path));
       }
 
@@ -87,7 +87,7 @@ test.describe("site frame", () => {
     page,
   }) => {
     const footers: string[][] = [];
-    for (const path of ["/", "/privacy", "/terms"]) {
+    for (const path of ["/", "/status", "/privacy", "/terms"]) {
       await page.goto(path);
       footers.push(
         await page
@@ -97,7 +97,32 @@ test.describe("site frame", () => {
       );
     }
 
-    expect(footers[1]).toEqual(footers[0]);
-    expect(footers[2]).toEqual(footers[0]);
+    for (const footer of footers.slice(1)) {
+      expect(footer).toEqual(footers[0]);
+    }
+  });
+
+  test("the footer puts links above the copyright on mobile and the copyright left on desktop", async ({
+    page,
+  }) => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+
+      const footer = page.getByTestId("site-footer");
+      const nav = footer.getByRole("navigation", { name: "Footer" });
+      const copyright = footer.locator("p");
+      const navBox = await box(nav);
+      const copyrightBox = await box(copyright);
+
+      if (width >= 640) {
+        expect(copyrightBox.x).toBeLessThan(navBox.x);
+      } else {
+        expect(navBox.y).toBeLessThan(copyrightBox.y);
+      }
+    }
   });
 });

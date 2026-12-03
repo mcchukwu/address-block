@@ -54,12 +54,12 @@ function SiteFooter() {
     <footer
       aria-label="Site"
       data-testid="site-footer"
-      className="mt-auto flex flex-col gap-4 pt-12 pb-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+      className="mt-auto flex flex-col gap-4 pt-12 pb-4 text-sm text-muted-foreground sm:flex-row-reverse sm:items-center sm:justify-between"
     >
-      <p className="m-0" suppressHydrationWarning>
-        © {new Date().getFullYear()} {brand.name}
-      </p>
-      <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+      <nav
+        aria-label="Footer"
+        className="flex flex-wrap gap-x-5 gap-y-2 sm:justify-end"
+      >
         <Link to={PRIVACY_PATH} className={FOOTER_LINK}>
           Privacy
         </Link>
@@ -97,6 +97,9 @@ function SiteFooter() {
           Report an address
         </a>
       </nav>
+      <p className="m-0" suppressHydrationWarning>
+        © {new Date().getFullYear()} {brand.name}
+      </p>
     </footer>
   );
 }
