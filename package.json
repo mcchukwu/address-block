@@ -21,6 +21,7 @@
     "spec:go2": "go -C spec run ./cmd/verify-2 -grid bands-2.json -grid-vectors grid-vectors-3.json,grid-vectors-4.json -vectors vectors-2.json -words words-4.txt",
     "knip": "knip",
     "secrets": "node scripts/secrets.mjs",
+    "links": "node scripts/links.mjs",
     "guard": "node scripts/guard.mjs",
     "words": "node scripts/word-audit/cli.mjs",
     "words:baseline": "node scripts/word-audit/cli.mjs --write-baseline",
