@@ -10,7 +10,8 @@ const VENDORED_WORD_DATA = /^scripts\/word-audit\/data\//;
 // The product name belongs in the app. Technical files use address-block.
 const BRAND_NAME = /\bwherehood\b/i;
 // The app and the two crawler files that speak to the public carry the name.
-const BRAND_SURFACE = /^app\/|^public\/(?:robots\.txt|sitemap\.xml)$/;
+const BRAND_SURFACE =
+  /^app\/|^public\/(?:robots\.txt|sitemap\.xml)$|^vercel\.json$/;
 const EM_DASH = /\u2014/;
 const PLACEHOLDER = /\b(?:TODO|FIXME)\b/;
 const CONSOLE_CALL = /\bconsole\s*(?:\?\.|\.|\[)/;

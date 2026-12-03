@@ -1,5 +1,7 @@
-const DEFAULT_URL = "https://status.wherehood.com";
-const USER_AGENT = "WherehoodLinkCheck/1.0 (+https://wherehood.com)";
+import { brand } from "../app/brand.ts";
+
+const DEFAULT_URL = `https://status.${brand.domain}`;
+const USER_AGENT = `LinkCheck/1.0 (+https://${brand.domain})`;
 const TIMEOUT_MS = 15_000;
 
 function decode(value) {

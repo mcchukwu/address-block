@@ -47,6 +47,7 @@ describe("guard", () => {
     expect(rulesFor("app/map/a.tsx", brandName)).toEqual([]);
     expect(rulesFor("public/robots.txt", brandName)).toEqual([]);
     expect(rulesFor("public/sitemap.xml", brandName)).toEqual([]);
+    expect(rulesFor("vercel.json", brandName)).toEqual([]);
   });
 
   it("keeps vendored word audit data out of the legacy name scan", () => {
