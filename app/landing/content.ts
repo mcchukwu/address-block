@@ -1,7 +1,3 @@
-export const REPOSITORY_URL = "https://github.com/mcchukwu/address-block";
-export const SPEC_URL = `${REPOSITORY_URL}/tree/main/spec`;
-export const CONTACT_URL = `${REPOSITORY_URL}/issues`;
-
 export const STEPS = [
   {
     title: "Tap your spot",

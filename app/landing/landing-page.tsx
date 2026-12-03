@@ -3,9 +3,10 @@ import { Link } from "react-router";
 import { track } from "../measurement/measurement";
 import { SAMPLE_ADDRESS } from "../sample-address";
 import { SitePage } from "../site-frame";
+import { CONTACT_URL } from "../site-links";
 import { useAppStore } from "../store";
 import { CellPreview } from "./cell-preview";
-import { CONTACT_URL, STEPS } from "./content";
+import { STEPS } from "./content";
 import { isReturningVisitor } from "./landing-state";
 import { ProofMarquee } from "./proof-marquee";
 

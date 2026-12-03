@@ -3,10 +3,11 @@ import { Link } from "react-router";
 import { brand } from "./brand";
 import { BrandLockup } from "./brand-lockup";
 import { Arrow } from "./landing/arrow";
-import { REPOSITORY_URL, SPEC_URL } from "./landing/content";
 import {
   PRIVACY_PATH,
   REPORT_ADDRESS_URL,
+  REPOSITORY_URL,
+  SPEC_URL,
   STATUS_URL,
   TERMS_PATH,
 } from "./site-links";

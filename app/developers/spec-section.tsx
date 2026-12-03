@@ -1,4 +1,4 @@
-import { REPOSITORY_URL, SPEC_URL } from "../landing/content";
+import { REPOSITORY_URL, SPEC_URL } from "../site-links";
 import { EYEBROW, PRIMARY, SECONDARY } from "./styles";
 
 const FACTS = [

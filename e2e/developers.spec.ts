@@ -10,7 +10,7 @@ import {
   SAMPLE_OUTPUT,
   SELF_HOSTED_ORIGIN,
 } from "../app/developers/content";
-import { REPOSITORY_URL, SPEC_URL } from "../app/landing/content";
+import { REPOSITORY_URL, SPEC_URL } from "../app/site-links";
 import { encodeCellAddress } from "../spec/address-2";
 import { cellCenterFor, cellIdFor } from "../spec/grid-2";
 import {

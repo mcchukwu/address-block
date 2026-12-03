@@ -1,4 +1,4 @@
-import { SPEC_URL } from "../landing/content";
+import { SPEC_URL } from "../site-links";
 import { SitePage } from "../site-frame";
 import { CellExplorer } from "./cell-explorer";
 import { ContactSection } from "./contact-section";

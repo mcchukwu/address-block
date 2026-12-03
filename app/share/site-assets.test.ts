@@ -9,6 +9,7 @@ const ORIGIN = `https://${brand.domain}`;
 const PUBLIC_PATHS = [
   "/",
   "/map",
+  "/status",
   "/privacy",
   "/terms",
   "/developers",
