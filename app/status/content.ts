@@ -22,7 +22,7 @@ export const MAP_PROVIDER = {
   statusUrl: "https://status.cloud.google.com/",
 } as const;
 
-export const VERCEL_STATUS = {
+const VERCEL_STATUS = {
   name: "Vercel",
   statusLabel: "Vercel status",
   statusUrl: "https://www.vercel-status.com/",
