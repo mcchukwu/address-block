@@ -94,6 +94,10 @@ async function main() {
     if (link.startsWith("tel:")) {
       continue;
     }
+    if (link.includes("/cdn-cgi/l/email-protection")) {
+      process.stdout.write(`skip cloudflare email ${link}\n`);
+      continue;
+    }
 
     const result = await check(link);
     if (result.ok) {
